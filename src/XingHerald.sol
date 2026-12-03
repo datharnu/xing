@@ -74,7 +74,7 @@ contract XingHerald {
             || (status == 2 && block.timestamp >= expiresAt)) revert AlertUnavailable();
 
         ITapeSendHub.KeyView memory inbox = hub.keyFor(inboxProcessor, inboxCircuit);
-        if (!inbox.opened || inbox.current != owner || inbox.endpoint == bytes32(0) || inbox.usable) {
+        if (inbox.current != owner || inbox.endpoint == bytes32(0) || inbox.usable) {
             revert InboxUnavailable();
         }
 

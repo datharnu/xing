@@ -24,7 +24,6 @@ contract XingHeraldTest is IHeraldAccount, ITapeSendHub {
 
     function keyFor(address, uint256) external view returns (KeyView memory key) {
         key.endpoint = bytes32(uint256(1));
-        key.opened = true;
         key.current = address(this);
         key.usable = usable;
     }
@@ -35,7 +34,7 @@ contract XingHeraldTest is IHeraldAccount, ITapeSendHub {
         return messages++;
     }
 
-    function testDeliversPendingAndSettledOnceEach() public {
+    function testDeliversPendingAndSettledOnceEachToUnopenedInbox() public {
         herald.deliver(123);
         require(keccak256(message) == keccak256(abi.encodePacked(
             hex"54530200", '{"v":1,"kind":"message","subject":"Xing payment update","body":"Pending request #123. Open your Xing account to review."}'
