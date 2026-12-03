@@ -1,55 +1,56 @@
 # Xing
 
-Xing is a proposed payment account for AI agents on X Layer. The agent submits requests. The owner or the account's bounded auto-pay policy authorizes settlement to the exact recipient and amount stored with the request.
+**The wallet where the agent holds nothing.** AI agents request payments on X Layer. A Xing account uses nine TapeOut circuits to screen each request, then pays the stored recipient and amount only after owner approval or bounded auto-pay.
 
-This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The X Layer fork rehearsal published all nine circuits, settled 5 USDT0 through the deployed token implementation, and replayed 60 account decisions. The Xing processor, nine circuits, registry, and factory are deployed on X Layer mainnet. The local web console is implemented. The live demo account completed its payment scenarios and replayed 255 on-chain decisions. Hosted access is pending. The Foundry suite uses test doubles for the token and TapeOut processor.
+**Live on X Layer mainnet · chain 196 · USDT0.** The demo agent received 0.001 OKB for gas and held zero USDT0.
 
-```sh
-forge test
-python3 -B -m unittest discover -s circuits -v
-python3 -B circuits/rehearse.py
-```
+- **Web console:** Public URL pending. In the local app, choose **Open app → Open live demo**. The demo requires no wallet.
+- **First proof:** [Replay the trust reset](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19). Two clean payments earned tier 2. The anomalous request dropped the recipient to tier 0 and stayed pending.
+- **Video:** Recording pending. [Demo script](docs/demo-script.md).
 
-The rehearsal requires Foundry's Anvil and Cast plus access to the X Layer RPC. It creates a disposable local fork and uses Anvil's unlocked test account.
+## Mainnet deployment
 
-- [Circuit specification](docs/circuit-spec.md)
-- [TapeOut verification](docs/tapeout-verification.md)
+- [TapeOut processor](https://www.oklink.com/x-layer/address/0x5817b9cd1c6bff45934f4c184734be5d95e20e5a) · `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`
+- [Circuit registry](https://www.oklink.com/x-layer/address/0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c) · `0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c`
+- [Xing factory](https://www.oklink.com/x-layer/address/0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88) · `0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88`
+- [Demo account](https://www.oklink.com/x-layer/address/0xc4caddfec442d6de398e54edebd43c22cef02a5b) · `0xc4caddfec442d6de398e54edebd43c22cef02a5b`
 
-To extend the fork rehearsal through account deployment, an agent request, an unauthorized settlement check, owner settlement, and receipt validation:
+Xing created a dedicated processor instance through the TapeOut factory to publish the nine original circuit netlists under one address. TapeOut's deployed processor implementation evaluates the circuits. The Xing registry pins each published netlist hash.
 
-```sh
-XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
-```
+| ID | Circuit | How Xing uses it |
+| --- | --- | --- |
+| 1 | Payee Book | Screens known, cooling, and blocked recipients |
+| 2 | Spend Window | Screens per-payment, daily, and auto-pay limits |
+| 3 | Duplicate Guard | Checks recently admitted recipient/amount pairs |
+| 4 | Mandate Check | Evaluates whether a live mandate covers auto-pay |
+| 5 | Match Verifier | Checks every byte of the stored recipient and amount during settlement |
+| 6 | Anomaly Guard | Flags invoices above the payee's typical amount |
+| 7 | Velocity Guard | Steps the request counter latch |
+| 8 | Trust Ladder | Steps each payee's tier on settlement, anomaly, or rejection |
+| 9 | Panic Latch | Steps the consecutive-block latch and can freeze the account |
 
-This mode uses the deployed TapeOut processor implementation on the fork and a local test ERC-20. It prints measured request and settlement gas after a matching receipt.
+[Publication receipts and pinned hashes](deployments/xlayer.json) · [Circuit rules and bit layouts](docs/circuit-spec.md)
 
-To exercise the X Layer USDT0 contract and the factory's initial deposit on the
-fork, set `XLAYER_FORK_USDT0_HOLDER` to a public address with at least 5 USDT0
-at the fork block. The script impersonates that address only inside Anvil.
+## Who it is for
 
-```sh
-XLAYER_FORK_USDT0_HOLDER=0xYOUR_PUBLIC_ADDRESS \
-XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
-```
+Xing is for individuals and small teams running agents that handle subscriptions, bills, purchases, or API spend. Agent platforms can integrate the same request and receipt flow for customers who want verifiable spending limits. The planned distribution is through agent integrations, MCP, and the public demo.
 
-## X Layer deployment readiness
+**Revenue model.** Xing plans a small fee per screened request and a team tier for multiple agents, mandate management, and audit history. The current mainnet demo collects no Xing fees. Payee history and earned trust let owners delegate more routine payments as evidence accumulates.
 
-```sh
-python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS
-```
+## What the mainnet demo proves
 
-Read-only mode checks chain ID, token precision, owner balances, publication
-fees from the fork, and the local netlist hashes. Publication fees exclude gas.
+- **Unknown payee:** the [request needed review](https://www.oklink.com/x-layer/tx/0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf) and the owner [settled 0.05 USDT0](https://www.oklink.com/x-layer/tx/0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc).
+- **Trust:** two clean settlements earned tier 2. The [0.16 USDT0 anomaly](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) reset it to tier 0 and required review.
+- **Mandate:** Xing [auto-paid 0.04 USDT0](https://www.oklink.com/x-layer/tx/0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d). The [0.11 USDT0 request](https://www.oklink.com/x-layer/tx/0x2faf61b6513f8e10d8697be474b5bf66cd50586b182a7edd1e356cd430a30d23) exceeded its 0.08 USDT0 cap and required review.
+- **Wallet signing:** the owner signed a [0.01 USDT0 deposit](https://www.oklink.com/x-layer/tx/0x38f44e9ddda168e715cf2525a1aae4e6a171f4f5f16d5aeead1a2999f21bfe7a) through the Web UI. The recorded settlements above used the terminal signer.
 
-The separate broadcast mode uses a local Foundry keystore, publishes the nine
-circuits, verifies their stored bytes, and deploys the registry and factory.
-It saves confirmed receipts and addresses to `deployments/xlayer.json`. Keep
-that manifest between attempts. If a command times out after submitting a
-transaction, reconcile the transaction on-chain before retrying. The completed mainnet deployment is recorded in [the deployment manifest](deployments/xlayer.json).
+Six request transactions and three manual settlement transactions emitted **255 replayed circuit evaluations**, including 208 byte-slice Match Verifier checks across four successful settlements. One settlement ran automatically within its request transaction. Replay uses the recorded block, processor, circuit ID, and input bytes. Stateful decisions also record the latch pre-state in `Decision` and the validated next state in `LatchState`. The Web UI independently matched all eight evaluations for the anomaly transaction.
 
-## Web console
+[Mainnet receipts and replay results](deployments/xlayer-demo.json) · [Verification notes](docs/tapeout-verification.md)
 
-From the repository root:
+## Run Xing locally
+
+Use Node.js 22 and Foundry for the web console and contract tests.
 
 ```sh
 cd web
@@ -57,47 +58,28 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Next.js, then select **Open app**. Choose
-**Open live demo** for read-only mainnet activity or **Connect wallet**
-to create an account or sign requests, approvals, and rejections.
-Direct read-only links support `/app?demo=1`, `/app?tx=0x…`, and
-`/app?account=0x…`. The server proxies read-only calls to X Layer.
-Set `XLAYER_RPC_URL` in the server environment if using another provider.
+Open the URL shown by Next.js, then **Open app → Open live demo**. Read-only links support `/app?demo=1`, `/app?tx=0x…`, and `/app?account=0x…`. The server uses the public X Layer RPC by default. Set the server-side `XLAYER_RPC_URL` to use another provider. [Hosting and phone checks](docs/hosting.md)
 
-## Mainnet demo account
-
-The deployment owner uses its existing `xing-owner` keystore. Create a
-separate encrypted local request-only signer, then create the demo account:
+From the repo root, run the Foundry suite and exhaustive local netlist tests:
 
 ```sh
-cast wallet new xing-agent
-python3 -B circuits/demo.py setup
+forge test
+python3 -B -m unittest discover -s circuits -v
 ```
 
-Setup deposits 5 USDT0 into the owner-controlled account and gives the agent
-up to 0.001 native OKB for request gas. The agent receives no USDT0. Run the
-live scenarios after setup:
+The Foundry suite uses test doubles for the token and processor. The fork rehearsal uses the deployed TapeOut processor implementation and can exercise the real X Layer USDT0 contract using a public holder address with at least 5 USDT0. Anvil impersonates the holder only within the disposable fork.
 
 ```sh
-python3 -B circuits/demo.py scenarios
+XLAYER_FORK_USDT0_HOLDER=0xYOUR_PUBLIC_HOLDER_ADDRESS \
+XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
 ```
 
-Payments return to the owner wallet, which doubles as the demo recipient.
-The scenario runner waits for the next velocity window when needed and
-records public receipts and replay results in `deployments/xlayer-demo.json`.
-If a signed call times out, reconcile the on-chain transaction before retrying.
+Use `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` for a read-only deployment funding check. [Source contracts](src/) · [Circuit tools](circuits/) · [Console](web/)
 
-### Mainnet demo evidence
+## Current limits
 
-The demo account is `0xc4caddfec442d6de398e54edebd43c22cef02a5b`.
-The [mainnet demo journal](deployments/xlayer-demo.json) records the USDT0
-deposit, separate agent gas funding, requests, and settlement receipts.
-
-- [Unknown-recipient request](https://www.oklink.com/x-layer/tx/0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf) required review, and the owner [settled 0.05 USDT0](https://www.oklink.com/x-layer/tx/0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc).
-- Two clean settlements raised the saved payee to tier 2. The [0.16 USDT0 anomalous request](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) required review and reset the tier to 0.
-- The mandate [auto-settled 0.04 USDT0](https://www.oklink.com/x-layer/tx/0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d). A [0.11 USDT0 request](https://www.oklink.com/x-layer/tx/0x2faf61b6513f8e10d8697be474b5bf66cd50586b182a7edd1e356cd430a30d23) exceeded its 0.08 USDT0 cap and stayed pending.
-
-The terminal runner matched all 255 decisions at the recorded blocks.
-The Web UI independently displayed and replayed all eight decisions from
-the anomaly transaction. Demo payments returned to the owner-controlled
-recipient.
+- **No third-party audit.** Mainnet demo balances are small.
+- The recorded demo payments returned to the owner's separate wallet outside the Xing account. A settlement to a recipient address distinct from that wallet is pending.
+- The request-only agent needs native OKB for transaction gas. The agent has no access to the account's USDT0 balance or owner methods.
+- Hosted phone verification is pending. The local console was checked at phone width.
+- The nine on-chain netlist hashes are pinned and checked against the publication bytes. Formal proof certificates and TapeSend alerts are pending.
