@@ -21,7 +21,7 @@ OrderGuard TAPEOUT_FEE() returned 1300000000000000 wei (0.0013 OKB per circuit, 
 
 A zero-input, two-output probe used the original netlist 0x0000000000000000000001000001 (NAND(0,0), NAND(1,1)). With the exact fee and a simulated native balance, OrderGuard reached ERC1155InsufficientBalance for token ID 0, quantity 2, and balance 0. This verifies acceptance of two output pins through netlist validation and confirms the burn requirement for two NAND gates. The simulated call published no circuit. An earlier malformed probe had a missing byte and is superseded by the corrected 14-byte probe.
 
-OrderGuard factory() returned 0x1f09DAeFA827f02CBb40967cc91b259763760761, matching the factory address listed in TAP-02 for X Layer. The live factory deployFee() returned 10000000 wei (0.00000000001 OKB), payable separately from gas, transistor minting and circuit publication.
+OrderGuard factory() returned 0x1f09DAeFA827f02CBb40967cc91b259763760761, matching the factory address listed in TAP-02 for X Layer. The live factory deployFee() returned 10000000 base units. The zero-value creation simulation reached an ERC-20 allowance check for that amount, superseding the earlier interpretation as a native OKB fee.
 
 ## Historical fork rehearsal
 
@@ -38,3 +38,5 @@ An earlier latest-block factory simulation reverted with empty data while using 
 A second latest-block rehearsal with a fresh code-free sender also reverted during factory creation. A direct mainnet eth_call using the historical createCPU signature and the live deployFee likewise reverted. The live proxy implementation was 0x336e9f0f4c3fee7c8c803377e4dea00293f4ae2a, distinct from the documented historical implementation 0x74956236Ab64eD143933040B4137E8A352e4d17b. This establishes an implementation change but does not establish the new signature or cause of the revert.
 
 The user's selector inspection found the historical createCPU selector (0x47f9b5fd) in the live implementation and classified its dispatcher as nonpayable. The rehearsal now simulates zero value first and uses deployFee only if zero value fails and the paid call simulates successfully. Current-block execution of this change is pending.
+
+The latest fork zero-value simulation reverted with ERC20InsufficientAllowance(factory, 0, 10000000). The factory is the spender. The fee token address and decimals remain to be confirmed from the transferFrom call. The fee-paying native call still reverted with empty data.
