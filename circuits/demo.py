@@ -91,8 +91,12 @@ def status_at(account, request_id):
     return int(fields[3].split()[0])
 
 
-def timestamp():
-    return int(str(json.loads(chain.cast("block", "latest", "--json"))["timestamp"]), 0)
+def timestamp(block="latest"):
+    tag = hex(block) if isinstance(block, int) else block
+    result = json.loads(chain.cast("rpc", "eth_getBlockByNumber", tag, "false"))
+    if not isinstance(result, dict) or "timestamp" not in result:
+        raise RuntimeError(f"RPC did not return a timestamp for block {tag}")
+    return int(result["timestamp"], 16)
 
 
 def scenario(journal, account, agent_address, agent_keystore):
@@ -150,7 +154,7 @@ def scenario(journal, account, agent_address, agent_keystore):
         if number_at(account, "trustTier(address)(uint8)", owner) != 2:
             raise RuntimeError("Expected tier 2 after two clean payments")
         block = int(str(steps["request:trust-second"]["receipt"]["blockNumber"]), 0)
-        last_window = int(str(json.loads(chain.cast("block", block, "--json"))["timestamp"]), 0) // WINDOW_SECONDS
+        last_window = timestamp(block) // WINDOW_SECONDS
         now = timestamp()
         if now // WINDOW_SECONDS <= last_window:
             wait_until = (last_window + 1) * WINDOW_SECONDS
@@ -158,7 +162,8 @@ def scenario(journal, account, agent_address, agent_keystore):
             while timestamp() < wait_until:
                 time.sleep(5)
     request("anomaly", 160_000, 2)
-    if number_at(account, "trustTier(address)(uint8)", owner) != 0:
+    anomaly_block = int(str(steps["request:anomaly"]["receipt"]["blockNumber"]), 0)
+    if number_at(account, "trustTier(address)(uint8)", owner, "--block", anomaly_block) != 0:
         raise RuntimeError("Expected the anomaly to reset trust to tier 0")
 
     if "setDemoMandate" not in steps:
@@ -171,7 +176,9 @@ def scenario(journal, account, agent_address, agent_keystore):
     for key, item in steps.items():
         if not key.startswith(("request:", "settle:")):
             continue
-        replayed += chain.replay_receipt(item["receipt"], account)
+        count = chain.replay_receipt(item["receipt"], account)
+        replayed += count
+        print(f"Replayed {count} decisions for {key}", flush=True)
     if replayed < 52:
         raise RuntimeError("Expected recorded screening and settlement decisions")
     journal.remember("verifiedDemo", {"account": account, "recipient": owner, "replayedDecisions": replayed})
