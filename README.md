@@ -2,7 +2,7 @@
 
 Xing is a proposed payment account for AI agents on X Layer. The agent submits requests. The owner or the account's bounded auto-pay policy authorizes settlement to the exact recipient and amount stored with the request.
 
-This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The X Layer fork rehearsal published all nine circuits, settled 5 USDT0 through the deployed token implementation, and replayed 60 account decisions. The Xing processor, nine circuits, registry, and factory are deployed on X Layer mainnet. Demo account creation, the live settlement scenarios, and the app are pending. The Foundry suite uses test doubles for the token and TapeOut processor.
+This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The X Layer fork rehearsal published all nine circuits, settled 5 USDT0 through the deployed token implementation, and replayed 60 account decisions. The Xing processor, nine circuits, registry, and factory are deployed on X Layer mainnet. The local web console is implemented. Hosted access and the live demo-account scenarios are pending. The Foundry suite uses test doubles for the token and TapeOut processor.
 
 ```sh
 forge test
@@ -46,3 +46,19 @@ circuits, verifies their stored bytes, and deploys the registry and factory.
 It saves confirmed receipts and addresses to `deployments/xlayer.json`. Keep
 that manifest between attempts. If a command times out after submitting a
 transaction, reconcile the transaction on-chain before retrying. The completed mainnet deployment is recorded in [the deployment manifest](deployments/xlayer.json).
+
+## Web console
+
+From the repository root:
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+Open the local URL printed by Next.js. Use an injected X Layer wallet to
+create an account or sign a request, approval, or rejection. The decision
+log can be opened without a wallet with `?tx=0x…`. Public account views
+accept `?account=0x…`. The server proxies read-only calls to X Layer.
+Set `XLAYER_RPC_URL` in the server environment if using another provider.
