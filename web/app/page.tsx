@@ -222,16 +222,41 @@ export default function Console() {
     </aside>
 
     <main className="frame">
-      <header className="topbar"><span className="breadcrumb"><span>Console</span><span aria-hidden="true">/</span>{view}</span>
+      <header className="topbar"><span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{account ? short(account) : "Xing payments"}</span>
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
           <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button></div>
       </header>
+      {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
+        <div className="account-cover">
+          <span className="cover-cut" aria-hidden="true" />
+          <div className="cover-meta"><Badge><Icon name="shield" />{deployment.circuits.length} on-chain circuits</Badge><Badge>X Layer</Badge></div>
+        </div>
+        <div className="identity-wrap">
+          <div className="identity-avatar" aria-hidden="true"><span className="identity-mark" /><span className="identity-lock"><Icon name="shield" /></span></div>
+          <div className="identity">
+            <div className="identity-title"><h1 id="account-title">Xing payments</h1><span>USDT0</span></div>
+            <div className="identity-actions">
+              <button className="primary" onClick={() => setView("Account")}>
+                <Icon name="Account" />{account ? "Manage account" : "Create account"}
+              </button>
+              <Link type="address" value={deployment.factory}>View factory</Link>
+            </div>
+            <p>Review agent payment requests and verify the exact recipient and amount on X Layer.</p>
+            <div className="identity-status">
+              <Badge tone={snapshot?.frozen ? "bad" : account ? "good" : "neutral"}>
+                <i />{snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
+              </Badge>
+              <span><Icon name="shield" />Owner-controlled funds</span>
+            </div>
+          </div>
+        </div>
+      </section>}
       <div className="workspace">
-        {view === "Requests" && <section className="hero">
-          <div className="hero-content"><Badge>Agent payments</Badge><h1>Payment requests</h1>
-            <p>Review what your agent asks to pay. Every decision can be replayed on TapeOut.</p></div>
-          <div className="hero-footer"><span>Owner-controlled USDT0</span><Link type="address" value={deployment.factory}>Xing factory</Link></div>
-        </section>}
+        {view === "Requests" && <div className="worktabs" aria-label="Filter requests">
+          <button aria-pressed={filter === "All"} onClick={() => setFilter("All")}><Icon name="Requests" />All requests</button>
+          <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>Pending review</button>
+          <button onClick={() => setView("Decision log")}><Icon name="Decision log" />Decision log</button>
+        </div>}
         {view !== "Requests" && <div className="page-heading"><h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p></div>}
 
         {busy && <p className="notice" role="status">{busy}…</p>}
@@ -239,6 +264,14 @@ export default function Console() {
         {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
 
         {view === "Requests" && <>
+          <div className={`setup-strip ${snapshot?.frozen ? "frozen-strip" : ""}`}>
+            <span className="strip-icon"><Icon name="shield" /></span>
+            <div><strong>{snapshot?.frozen ? "Payments are frozen" : account ? "TapeOut screening is active" : "Set up your Xing account"}</strong>
+              <p>{snapshot?.frozen ? "The owner can unfreeze the account to resume settlement." : account ? "Requests are screened on chain before they can be settled." : "Connect your wallet to set spending limits and authorize the agent that can submit requests."}</p></div>
+            {!account && <button className="primary" disabled={!!busy} onClick={() => wallet ? setView("Account") : void run("Connecting wallet", connect)}>
+              <Icon name="wallet" />{wallet ? "Continue setup" : "Connect wallet"}
+            </button>}
+          </div>
           <div className="metrics">
             <div><span>Account balance</span><strong>{snapshot ? money(snapshot.balance) : "—"} <small>USDT0</small></strong></div>
             <div><span>Requests received</span><strong>{snapshot ? String(snapshot.count) : "—"}</strong></div>
@@ -247,7 +280,6 @@ export default function Console() {
           <div className="columns">
             <Panel title="Request queue" aside={snapshot ? <button className="quiet" disabled={!!busy} onClick={() => account && void run("Refreshing requests", () => openAccount(account))}>Refresh</button> : null}>
               {snapshot && snapshot.count > 0n ? <>
-                <div className="filters" aria-label="Filter requests">{(["All", "Pending"] as const).map((item) => <button key={item} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}</div>
                 <div className="queue">
                   {visible.map((row) => <button key={String(row.id)} className="queue-row" aria-pressed={selected?.id === row.id}
                     onClick={() => { setSelected(row); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined); }}>
