@@ -19,7 +19,9 @@ const addressOf = (value: string) => {
   return getAddress(value.trim());
 };
 
-function Icon({ name }: { name: View | "wallet" | "arrow" | "shield" }) {
+type IconName = View | "wallet" | "arrow" | "shield" | "menu" | "sidebar" | "search" | "close" | "theme";
+
+function Icon({ name }: { name: IconName }) {
   const paths = {
     Requests: "M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h4",
     "Decision log": "M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4",
@@ -27,6 +29,11 @@ function Icon({ name }: { name: View | "wallet" | "arrow" | "shield" }) {
     wallet: "M3 6h17v13H3z M20 10h-6v5h6 M16 12.5h1",
     arrow: "M6 18 18 6 M8 6h10v10",
     shield: "M12 3 20 6v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3z M8 12l3 3 5-6",
+    menu: "M4 6h16 M4 12h16 M4 18h16",
+    sidebar: "M3 5h18v14H3z M9 5v14",
+    search: "M15.5 15.5 20 20 M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0",
+    close: "M6 6l12 12 M18 6 6 18",
+    theme: "M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M5 19l1.5-1.5 M17.5 6.5 19 5 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
   };
   return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
@@ -112,6 +119,11 @@ export default function Console() {
   const [transaction, setTransaction] = useState<Hex>();
   const [confirm, setConfirm] = useState<"settle" | "reject">();
   const running = useRef(false);
+  const navigation = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLDialogElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [light, setLight] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const isOwner = !!wallet && wallet === snapshot?.owner;
   const isAgent = !!wallet && wallet === snapshot?.agent;
 
@@ -131,6 +143,49 @@ export default function Console() {
     setAccount(address); setSnapshot(state); setCursor(state.count); setRows(list);
     setSelected(undefined); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
     window.history.replaceState(null, "", `?account=${address}`);
+  }
+
+  useEffect(() => {
+    const theme = window.localStorage.getItem("xing-theme") === "light";
+    setLight(theme);
+    document.documentElement.dataset.theme = theme ? "light" : "dark";
+    setCollapsed(window.localStorage.getItem("xing-sidebar-collapsed") === "true");
+
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (search.current?.open) search.current.close();
+        else {
+          navigation.current?.close();
+          search.current?.showModal();
+        }
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  function toggleTheme() {
+    const next = light ? "dark" : "light";
+    setLight(next === "light");
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("xing-theme", next);
+  }
+
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    window.localStorage.setItem("xing-sidebar-collapsed", String(!collapsed));
+  }
+
+  function navigate(next: View) {
+    navigation.current?.close();
+    search.current?.close();
+    setView(next);
   }
 
   useEffect(() => {
@@ -214,16 +269,73 @@ export default function Console() {
 
   const visible = rows.filter((row) => filter === "All" || row.status === 2);
   const statusTone = (status: number) => status === 2 ? "warn" : status === 3 ? "good" : status === 1 || status === 4 ? "bad" : "neutral";
-  return <div className="shell">
-    <aside className="sidebar">
-      <a href="/" className="brand" aria-label="Xing home"><span className="brand-mark" aria-hidden="true" />Xing</a>
-      <nav aria-label="Console">{views.map((name) => <button key={name} aria-current={view === name ? "page" : undefined} onClick={() => setView(name)}><Icon name={name} />{name}</button>)}</nav>
-      <div className="sidebar-footer"><Icon name="shield" /><div><strong>TapeOut processor</strong><Link type="address" value={deployment.processor} /></div></div>
-    </aside>
+  function sidebarContent(mobile: boolean) {
+    return <>
+      <div className="sidebar-top">
+        <a href="/" className="brand" aria-label="Xing home"><span className="brand-mark" aria-hidden="true" /><span className="sidebar-label">Xing</span></a>
+        <button type="button" className="icon-button sidebar-toggle" aria-label={mobile ? "Close navigation" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={mobile ? () => navigation.current?.close() : toggleSidebar}><Icon name={mobile ? "close" : "sidebar"} /></button>
+      </div>
+      <nav className="sidebar-nav" aria-label="Console">
+        <button title="Search" onClick={() => { setError(""); navigation.current?.close(); search.current?.showModal(); }}>
+          <Icon name="search" /><span className="sidebar-label">Search</span><kbd>⌘ K</kbd>
+        </button>
+        {views.map((name) => <button title={name} key={name} aria-current={view === name ? "page" : undefined}
+          onClick={() => navigate(name)}><Icon name={name} /><span className="sidebar-label">{name}</span>
+          {name === "Requests" && snapshot && <small className="sidebar-label">{String(snapshot.count)}</small>}</button>)}
+      </nav>
+      <div className="sidebar-section">
+        <span className="sidebar-label">Payment accounts</span>
+        <button className="sidebar-account" title="Xing payments" onClick={() => navigate("Requests")}>
+          <span className="identity-mark" aria-hidden="true" /><strong className="sidebar-label">Xing payments</strong>
+          <small className="sidebar-label">USDT0</small>
+        </button>
+      </div>
+      <div className="sidebar-footer">
+        <div className="processor-link"><Icon name="shield" /><div className="sidebar-label"><strong>TapeOut processor</strong><Link type="address" value={deployment.processor} /></div></div>
+        <button type="button" className="icon-button" title={light ? "Switch to dark theme" : "Switch to light theme"}
+          aria-label={light ? "Switch to dark theme" : "Switch to light theme"} onClick={toggleTheme}><Icon name="theme" /></button>
+      </div>
+    </>;
+  }
+
+  return <div className="shell" data-collapsed={collapsed}>
+    <aside className="sidebar desktop-sidebar" aria-label="App navigation">{sidebarContent(false)}</aside>
+    <dialog className="sidebar mobile-sidebar" ref={navigation} aria-label="App navigation"
+      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="sidebar-drawer">{sidebarContent(true)}</div>
+    </dialog>
+    <dialog className="search-dialog" ref={search} aria-labelledby="search-title"
+      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="search-body">
+        <div className="split"><h2 id="search-title">Search Xing</h2>
+          <button type="button" className="icon-button" aria-label="Close search" onClick={() => search.current?.close()}><Icon name="close" /></button></div>
+        <form className="inline-form" onSubmit={(event) => submit(event, "Searching on X Layer", async (form) => {
+          const query = String(form.get("query")).trim();
+          if (isHash(query)) {
+            const result = await readProof(query);
+            setProof(result);
+            window.history.replaceState(null, "", `?tx=${query}`);
+            navigate("Decision log");
+          } else {
+            await openAccount(addressOf(query));
+            navigate("Requests");
+          }
+        })}>
+          <Field name="query" label="Account address or transaction hash" placeholder="0x…" />
+          <button className="primary" disabled={!!busy}>Open</button>
+        </form>
+        {busy && <p className="notice" role="status">{busy}…</p>}
+        {error && <p className="notice danger" role="alert">{error}</p>}
+      </div>
+    </dialog>
 
     <main className="frame">
-      <header className="topbar"><span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{account ? short(account) : "Xing payments"}</span>
+      <header className="topbar" data-scrolled={scrolled}>
+        <button type="button" className="icon-button menu-toggle" aria-label="Open navigation" onClick={() => navigation.current?.showModal()}><Icon name="menu" /></button>
+        <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Requests" ? "Xing payments" : view}</span>
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
+          <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
           <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button></div>
       </header>
       {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
@@ -257,7 +369,12 @@ export default function Console() {
           <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>Pending review</button>
           <button onClick={() => setView("Decision log")}><Icon name="Decision log" />Decision log</button>
         </div>}
-        {view !== "Requests" && <div className="page-heading"><h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p></div>}
+        {view !== "Requests" && <div className="page-heading">
+          <div className="compact-identity"><span className="identity-mark" aria-hidden="true" /><div>
+            <h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p>
+          </div></div>
+          <button className="secondary" onClick={() => navigate("Requests")}>View payment requests</button>
+        </div>}
 
         {busy && <p className="notice" role="status">{busy}…</p>}
         {error && <p className="notice danger" role="alert">{error}</p>}
@@ -277,7 +394,7 @@ export default function Console() {
             <div><span>Requests received</span><strong>{snapshot ? String(snapshot.count) : "—"}</strong></div>
             <div><span>Screening circuits</span><strong>{deployment.circuits.length} <small>TapeOut</small></strong></div>
           </div>
-          <div className="columns">
+          <div className="columns request-grid">
             <Panel title="Request queue" aside={snapshot ? <button className="quiet" disabled={!!busy} onClick={() => account && void run("Refreshing requests", () => openAccount(account))}>Refresh</button> : null}>
               {snapshot && snapshot.count > 0n ? <>
                 <div className="queue">
