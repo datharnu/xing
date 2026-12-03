@@ -101,9 +101,15 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
   </div>;
 }
 
-export default function Console({ demo }: { demo: { account: string; anomaly: string } }) {
+type Demo = {
+  account: string; anomaly: string; manual: string; automatic: string;
+  replayed: number; requestTransactions: Record<string, string>;
+};
+
+export default function Console({ demo }: { demo: Demo }) {
   const [view, setView] = useState<View>("Requests");
   const [wallet, setWallet] = useState<Address>();
+  const [demoMode, setDemoMode] = useState(true);
   const [account, setAccount] = useState<Address>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [rows, setRows] = useState<Payment[]>([]);
@@ -124,8 +130,8 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
   const [collapsed, setCollapsed] = useState(false);
   const [light, setLight] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const isOwner = !!wallet && wallet === snapshot?.owner;
-  const isAgent = !!wallet && wallet === snapshot?.agent;
+  const isOwner = !demoMode && !!wallet && wallet === snapshot?.owner;
+  const isAgent = !demoMode && !!wallet && wallet === snapshot?.agent;
 
   async function run(label: string, action: () => Promise<void>) {
     if (running.current) return;
@@ -137,12 +143,14 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
     finally { setBusy(""); running.current = false; }
   }
 
-  async function openAccount(address: Address) {
+  async function openAccount(address: Address, readOnlyDemo = false) {
     const state = await accountSnapshot(address);
     const list = await payments(address, state.count, state.now);
-    setAccount(address); setSnapshot(state); setCursor(state.count); setRows(list);
+    setAccount(address); setSnapshot(state); setCursor(state.count); setRows(list); setDemoMode(readOnlyDemo);
     setSelected(undefined); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
-    window.history.replaceState(null, "", `?account=${address}`);
+    if (!readOnlyDemo || window.location.search) {
+      window.history.replaceState(null, "", `?account=${address}${readOnlyDemo ? "" : "&workspace=1"}`);
+    }
   }
 
   useEffect(() => {
@@ -186,17 +194,29 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
     navigation.current?.close();
     search.current?.close();
     setView(next);
+    if (next === "Requests" && demoMode && !account) {
+      void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true));
+    }
   }
 
   useEffect(() => {
     const parameters = new URLSearchParams(window.location.search);
     const account = parameters.get("account");
     const tx = parameters.get("tx");
+    const workspace = parameters.get("workspace") === "1";
+    const knownDemoProof = !!tx && [demo.anomaly, demo.manual, demo.automatic].includes(tx.toLowerCase());
     if (tx && isHash(tx)) {
+      setDemoMode(!workspace && knownDemoProof);
       setView("Decision log");
       void run("Reading decision log", async () => setProof(await readProof(tx)));
     } else if (account && isAddress(account, { strict: false })) {
-      void run("Reading account", () => openAccount(getAddress(account)));
+      const readOnlyDemo = !workspace && account.toLowerCase() === demo.account.toLowerCase();
+      setDemoMode(readOnlyDemo);
+      void run("Reading account", () => openAccount(getAddress(account), readOnlyDemo));
+    } else if (workspace) {
+      setDemoMode(false);
+    } else {
+      void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true));
     }
   }, []);
 
@@ -206,7 +226,15 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
     const active = getAddress(address);
     setWallet(active);
     const registered = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [active] });
-    if (registered !== zeroAddress) await openAccount(getAddress(registered));
+    if (registered !== zeroAddress) {
+      await openAccount(getAddress(registered));
+      navigate("Requests");
+    } else if (demoMode) {
+      setDemoMode(false); setAccount(undefined); setSnapshot(undefined); setRows([]); setCursor(0n);
+      setSelected(undefined); setRequestProof(undefined); setConfirm(undefined);
+      window.history.replaceState(null, "", "?workspace=1");
+      navigate("Account");
+    }
   }
 
   async function switchPage(next: bigint) {
@@ -218,7 +246,10 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
 
   async function findDecision(row: Payment, from?: bigint) {
     if (!account || !snapshot) return;
-    const found = await findRequest(account, row.id, from ?? snapshot.block);
+    const recorded = demoMode ? demo.requestTransactions[String(row.id)] : undefined;
+    const found = recorded && isHash(recorded)
+      ? { hash: recorded, previous: undefined, floor: 0n }
+      : await findRequest(account, row.id, from ?? snapshot.block);
     if (found.hash) {
       const result = await readProof(found.hash);
       setRequestProof(result);
@@ -236,7 +267,7 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
   }
 
   async function send(to: Address, data: Hex) {
-    if (!wallet) throw new Error("Connect the wallet that is authorized for this action.");
+    if (demoMode || !wallet) throw new Error("Open your workspace and connect the authorized wallet.");
     const hash = await write(to, data, wallet);
     setTransaction(hash);
     return hash;
@@ -336,7 +367,8 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
         <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Requests" ? "Xing payments" : view}</span>
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
           <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
-          <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button></div>
+          {demoMode ? <a className="wallet" href="?workspace=1"><Icon name="wallet" />My workspace</a>
+            : <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button>}</div>
       </header>
       {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
         <div className="account-cover">
@@ -348,17 +380,18 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
           <div className="identity">
             <div className="identity-title"><h1 id="account-title">Xing payments</h1><span>USDT0</span></div>
             <div className="identity-actions">
-              <button className="primary" onClick={() => setView("Account")}>
-                <Icon name="Account" />{account ? "Manage account" : "Create account"}
-              </button>
+              {demoMode ? <a className="primary" href={`?tx=${demo.anomaly}`}><Icon name="Decision log" />Replay trust reset</a>
+                : <button className="primary" onClick={() => setView("Account")}>
+                  <Icon name="Account" />{account ? "Manage account" : "Create account"}
+                </button>}
               <Link type="address" value={deployment.factory}>View factory</Link>
             </div>
             <p>Review agent payment requests and verify the exact recipient and amount on X Layer.</p>
             <div className="identity-status">
               <Badge tone={snapshot?.frozen ? "bad" : account ? "good" : "neutral"}>
-                <i />{snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
+                <i />{demoMode ? "Live mainnet demo" : snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
               </Badge>
-              <span><Icon name="shield" />Owner-controlled funds</span>
+              <span><Icon name="shield" />{demoMode ? "Read-only · no wallet required" : "Owner-controlled funds"}</span>
             </div>
           </div>
         </div>
@@ -373,7 +406,8 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
           <div className="compact-identity"><span className="identity-mark" aria-hidden="true" /><div>
             <h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p>
           </div></div>
-          <button className="secondary" onClick={() => navigate("Requests")}>View payment requests</button>
+          {demoMode ? <a className="secondary" href="/">Back to mainnet demo</a>
+            : <button className="secondary" onClick={() => navigate("Requests")}>View payment requests</button>}
         </div>}
 
         {busy && <p className="notice" role="status">{busy}…</p>}
@@ -381,30 +415,33 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
         {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
 
         {view === "Requests" && <>
-          {!account && !wallet && <section className="demo-actions" aria-labelledby="demo-actions-title">
-            <div><strong id="demo-actions-title">Mainnet demo</strong><p>Browse the live requests or replay the anomaly that reset earned trust.</p></div>
-            <div className="actions"><a className="secondary" href={`?account=${demo.account}`}>Open mainnet demo <Icon name="arrow" /></a>
-              <a className="quiet" href={`?tx=${demo.anomaly}`}>Replay anomaly <Icon name="arrow" /></a></div>
-          </section>}
-          <div className={`setup-strip ${snapshot?.frozen ? "frozen-strip" : ""}`}>
+          {demoMode ? <section className="demo-actions" aria-labelledby="demo-actions-title">
+            <div><strong id="demo-actions-title">{demo.replayed} recorded decisions matched</strong><p>Follow a real payment or replay the request that reset the recipient’s trust tier.</p></div>
+            <div className="actions"><a className="secondary" href={`?tx=${demo.manual}`}>Manual settlement <Icon name="arrow" /></a>
+              <a className="secondary" href={`?tx=${demo.automatic}`}>Mandate auto-pay <Icon name="arrow" /></a></div>
+          </section> : <div className={`setup-strip ${snapshot?.frozen ? "frozen-strip" : ""}`}>
             <span className="strip-icon"><Icon name="shield" /></span>
             <div><strong>{snapshot?.frozen ? "Payments are frozen" : account ? "TapeOut screening is active" : "Set up your Xing account"}</strong>
               <p>{snapshot?.frozen ? "The owner can unfreeze the account to resume settlement." : account ? "Requests are screened on chain before they can be settled." : "Connect your wallet to set spending limits and authorize the agent that can submit requests."}</p></div>
             {!account && <button className="primary" disabled={!!busy} onClick={() => wallet ? setView("Account") : void run("Connecting wallet", connect)}>
               <Icon name="wallet" />{wallet ? "Continue setup" : "Connect wallet"}
             </button>}
-          </div>
+          </div>}
           <div className="metrics">
             <div><span>Account balance</span><strong>{snapshot ? money(snapshot.balance) : "—"} <small>USDT0</small></strong></div>
             <div><span>Requests received</span><strong>{snapshot ? String(snapshot.count) : "—"}</strong></div>
             <div><span>Screening circuits</span><strong>{deployment.circuits.length} <small>TapeOut</small></strong></div>
           </div>
           <div className="columns request-grid">
-            <Panel title="Request queue" aside={snapshot ? <button className="quiet" disabled={!!busy} onClick={() => account && void run("Refreshing requests", () => openAccount(account))}>Refresh</button> : null}>
+            <Panel title="Request queue" aside={snapshot ? <button className="quiet" disabled={!!busy} onClick={() => account && void run("Refreshing requests", () => openAccount(account, demoMode))}>Refresh</button> : null}>
               {snapshot && snapshot.count > 0n ? <>
                 <div className="queue">
                   {visible.map((row) => <button key={String(row.id)} className="queue-row" aria-pressed={selected?.id === row.id}
-                    onClick={() => { setSelected(row); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined); }}>
+                    onClick={() => { setSelected(row); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
+                      if (window.matchMedia("(max-width: 810px)").matches) {
+                        window.requestAnimationFrame(() => document.getElementById("request-details")?.scrollIntoView({ block: "start" }));
+                      }
+                    }}>
                     <span><strong>Request #{String(row.id)}</strong><small className="mono">{short(row.payee)}</small></span>
                     <span><strong className="mono">{money(row.amount)} USDT0</strong><Badge tone={statusTone(row.status)}>{statuses[row.status]}</Badge></span>
                   </button>)}
@@ -412,14 +449,15 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
                 </div>
                 <div className="actions"><button className="quiet" disabled={!!busy || cursor === snapshot.count} onClick={() => void run("Loading newer requests", () => switchPage(cursor + 8n))}>Newer</button>
                   <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button></div>
-              </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : "Open a Xing account"}</strong>
-                <p>{snapshot ? "Requests from the authorized agent will appear here." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
-                {!snapshot && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
+              </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : demoMode ? "Live requests" : "Open a Xing account"}</strong>
+                <p>{snapshot ? "Requests from the authorized agent will appear here." : demoMode ? busy ? "Loading the demo account on X Layer." : "The demo account could not be loaded." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
+                {!snapshot && demoMode && !busy && <button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry</button>}
+                {!snapshot && !demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
                   <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button></form>}
               </div>}
             </Panel>
             <Panel title={selected ? `Request #${String(selected.id)}` : "Request details"} aside={selected && <Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
-              {selected ? <div className="detail"><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
+              {selected ? <div className="detail" id="request-details"><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
                 <dl><dt>Recipient</dt><dd className="mono">{selected.payee}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
                 {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
                   <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>Approve and settle</button>
@@ -456,8 +494,9 @@ export default function Console({ demo }: { demo: { account: string; anomaly: st
         </div>}
 
         {view === "Account" && <div className="columns">
-          <Panel title={account ? "Account details" : "Create an account"} aside={snapshot && <Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? "Frozen" : "Active"}</Badge>}>
-            {!account ? <form className="form" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
+          <Panel title={account || demoMode ? "Account details" : "Create an account"} aside={snapshot && <Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? "Frozen" : "Active"}</Badge>}>
+            {demoMode && !account ? <div className="empty">Open the mainnet demo to load its account details.</div>
+              : !account ? <form className="form" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
               <Field name="agent" label="Request-only agent address" placeholder="0x…" />
               <div className="field-grid"><Field name="deposit" label="Initial deposit (USDT0)" defaultValue="0" numeric />
                 <Field name="single" label="Per-payment limit (USDT0)" defaultValue="1" numeric />

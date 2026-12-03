@@ -57,7 +57,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Next.js. Use an injected X Layer wallet to
+Open the local URL printed by Next.js to see the read-only mainnet demo. Select **My workspace** and use an injected X Layer wallet to
 create an account or sign a request, approval, or rejection. The decision
 log can be opened without a wallet with `?tx=0x…`. Public account views
 accept `?account=0x…`. The server proxies read-only calls to X Layer.

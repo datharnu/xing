@@ -219,6 +219,7 @@ small { font-size: 12px; }
 .queue-row > span { display: grid; gap: 3px; }
 .queue-row > span:last-child { justify-items: end; }
 .queue-row small { color: var(--muted); }
+#request-details { scroll-margin-top: 70px; }
 .payment-amount { font-weight: 500; font-size: 32px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 dl { display: grid; grid-template-columns: minmax(75px, auto) minmax(0, 1fr); gap: 7px 10px; }
 dt { color: var(--muted); }
