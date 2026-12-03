@@ -40,3 +40,5 @@ A second latest-block rehearsal with a fresh code-free sender also reverted duri
 The user's selector inspection found the historical createCPU selector (0x47f9b5fd) in the live implementation and classified its dispatcher as nonpayable. The rehearsal now simulates zero value first and uses deployFee only if zero value fails and the paid call simulates successfully. Current-block execution of this change is pending.
 
 The latest fork zero-value simulation reverted with ERC20InsufficientAllowance(factory, 0, 10000000). The factory is the spender. The fee token address and decimals remain to be confirmed from the transferFrom call. The fee-paying native call still reverted with empty data.
+
+A direct call trace identified the fee asset as BEM at 0x60e62Efa9405d6873C5deaBD4E6CC91c25363952. The factory attempted transferFrom(sender, 0x571d447f4f24688eC35Ccf07f1D6993655F6aF15, 10000000). The rehearsal now funds and approves the exact fee on the local fork when the factory reports insufficient allowance. Current-block creation, minting, and publication after this change remain to be confirmed.

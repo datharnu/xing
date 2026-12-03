@@ -11,6 +11,8 @@ from combinational import build, evaluate
 
 FACTORY = "0x1f09DAeFA827f02CBb40967cc91b259763760761"
 FORK = "http://127.0.0.1:18545"
+BEM = "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952"
+PROTOCOL_WALLET = "0x571d447f4f24688eC35Ccf07f1D6993655F6aF15"
 
 
 def cast(*args):
@@ -57,6 +59,22 @@ def event(receipt, address, signature):
     return matches[0]
 
 
+def fund_bem_on_fork(sender, amount):
+    holder = os.environ.get("XLAYER_FORK_BEM_HOLDER", PROTOCOL_WALLET)
+    balance = int(call(BEM, "balanceOf(address)(uint256)", holder).split()[0])
+    if balance < amount:
+        raise RuntimeError(
+            f"Fork BEM holder {holder} has {balance} base units, need {amount}. "
+            "Set XLAYER_FORK_BEM_HOLDER to a public address holding enough BEM."
+        )
+    cast("rpc", "anvil_impersonateAccount", holder)
+    cast("rpc", "anvil_setBalance", holder, hex(10**18))
+    send(holder, BEM, "transfer(address,uint256)(bool)", sender, amount, value=0)
+    funded = int(call(BEM, "balanceOf(address)(uint256)", sender).split()[0])
+    if funded < amount:
+        raise RuntimeError("Fork BEM transfer did not fund the rehearsal sender")
+
+
 def rehearse():
     sender = "0x" + secrets.token_hex(20)
     if cast("code", sender) != "0x":
@@ -72,7 +90,13 @@ def rehearse():
         cast("call", FACTORY, create_signature, *create_args, "--from", sender, "--value", 0)
     except RuntimeError as zero_value_error:
         creation_value = number(FACTORY, "deployFee()(uint256)")
-        if creation_value == 0:
+        if "ERC20InsufficientAllowance" in str(zero_value_error):
+            fee = creation_value
+            fund_bem_on_fork(sender, fee)
+            send(sender, BEM, "approve(address,uint256)(bool)", FACTORY, fee, value=0)
+            print(f"Approved factory to spend {fee} BEM base units on the fork", flush=True)
+            creation_value = 0
+        elif creation_value == 0:
             raise
         try:
             cast("call", FACTORY, create_signature, *create_args,
