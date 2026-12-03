@@ -75,6 +75,34 @@ def fund_bem_on_fork(sender, amount):
         raise RuntimeError("Fork BEM transfer did not fund the rehearsal sender")
 
 
+def send_with_fee(sender, address, signature, args, fee):
+    value = 0
+    try:
+        cast("call", address, signature, *args, "--from", sender, "--value", 0)
+    except RuntimeError as zero_value_error:
+        details = str(zero_value_error).lower()
+        allowance = f"erc20insufficientallowance({address.lower()}, 0, {fee}"
+        if fee and allowance in details:
+            fund_bem_on_fork(sender, fee)
+            send(sender, BEM, "approve(address,uint256)(bool)", address, fee, value=0)
+            print(f"Approved {address} to spend {fee} BEM base units on the fork", flush=True)
+        elif fee:
+            value = fee
+        else:
+            raise
+        try:
+            cast("call", address, signature, *args, "--from", sender, "--value", value)
+        except RuntimeError as retry_error:
+            raise RuntimeError(
+                f"Fee simulation failed for {signature}.\n"
+                f"Zero value: {zero_value_error}\nRetry: {retry_error}"
+            ) from None
+
+    receipt = send(sender, address, signature, *args, value=value)
+    print(f"{signature}: {value} wei attached", flush=True)
+    return receipt
+
+
 def rehearse():
     sender = "0x" + secrets.token_hex(20)
     if cast("code", sender) != "0x":
@@ -85,30 +113,8 @@ def rehearse():
     circuits = build()
     create_signature = "createCPU(string,string,string,uint256,uint256)"
     create_args = ("Xing", "XING", "Request-only agent payment screening", 10000, 0)
-    creation_value = 0
-    try:
-        cast("call", FACTORY, create_signature, *create_args, "--from", sender, "--value", 0)
-    except RuntimeError as zero_value_error:
-        creation_value = number(FACTORY, "deployFee()(uint256)")
-        if "ERC20InsufficientAllowance" in str(zero_value_error):
-            fee = creation_value
-            fund_bem_on_fork(sender, fee)
-            send(sender, BEM, "approve(address,uint256)(bool)", FACTORY, fee, value=0)
-            print(f"Approved factory to spend {fee} BEM base units on the fork", flush=True)
-            creation_value = 0
-        elif creation_value == 0:
-            raise
-        try:
-            cast("call", FACTORY, create_signature, *create_args,
-                 "--from", sender, "--value", creation_value)
-        except RuntimeError as fee_error:
-            raise RuntimeError(
-                f"Processor creation failed with zero value and the reported fee.\n"
-                f"Zero value: {zero_value_error}\nReported fee: {fee_error}"
-            ) from None
-
-    deployment = send(sender, FACTORY, create_signature, *create_args, value=creation_value)
-    print(f"Processor creation value: {creation_value} wei", flush=True)
+    creation_fee = number(FACTORY, "deployFee()(uint256)")
+    deployment = send_with_fee(sender, FACTORY, create_signature, create_args, creation_fee)
     topics = event(deployment, FACTORY, "CPUCreated(address,address,address,string,uint256,uint256)")
     processor, transistors = ("0x" + topic[-40:] for topic in topics[1:3])
     print(f"Fork processor {processor}, transistors {transistors}", flush=True)
@@ -116,14 +122,16 @@ def rehearse():
     nand_count = sum(len(circuit.gates) for circuit in circuits.values())
     mint_fee = number(transistors, "protocolFee()(uint256)")
     publication_fee = number(processor, "TAPEOUT_FEE()(uint256)")
-    send(sender, transistors, "mint(uint256,uint256)", 0, nand_count, value=mint_fee)
-    print(f"Minted {nand_count} NAND transistors for {mint_fee} wei", flush=True)
+    send_with_fee(sender, transistors, "mint(uint256,uint256)", (0, nand_count), mint_fee)
+    print(f"Minted {nand_count} NAND transistors (reported fee: {mint_fee} base units)", flush=True)
 
     for name, circuit in circuits.items():
         netlist = circuit.encode()
         encoded = "0x" + netlist.hex()
-        receipt = send(sender, processor, "tapeout(bytes,uint32,uint32)", encoded, circuit.width, 2,
-                       value=publication_fee)
+        receipt = send_with_fee(
+            sender, processor, "tapeout(bytes,uint32,uint32)",
+            (encoded, circuit.width, 2), publication_fee,
+        )
         topics = event(receipt, processor, "TapedOut(uint256,address,uint32,uint32)")
         circuit_id = int(topics[1], 16)
         actual = call(processor, "netlist(uint256)(bytes)", circuit_id)
