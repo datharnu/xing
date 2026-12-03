@@ -2,7 +2,7 @@
 
 Xing is a proposed payment account for AI agents on X Layer. The agent submits requests. The owner or the account's bounded auto-pay policy authorizes settlement to the exact recipient and amount stored with the request.
 
-This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The X Layer fork rehearsal published all nine circuits, settled 5 USDT0 through the deployed token implementation, and replayed 60 account decisions. The Xing processor, nine circuits, registry, and factory are deployed on X Layer mainnet. The local web console is implemented. Hosted access and the live demo-account scenarios are pending. The Foundry suite uses test doubles for the token and TapeOut processor.
+This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The X Layer fork rehearsal published all nine circuits, settled 5 USDT0 through the deployed token implementation, and replayed 60 account decisions. The Xing processor, nine circuits, registry, and factory are deployed on X Layer mainnet. The local web console is implemented. The live demo account completed its payment scenarios and replayed 255 on-chain decisions. Hosted access is pending. The Foundry suite uses test doubles for the token and TapeOut processor.
 
 ```sh
 forge test
@@ -85,3 +85,18 @@ Payments return to the owner wallet, which doubles as the demo recipient.
 The scenario runner waits for the next velocity window when needed and
 records public receipts and replay results in `deployments/xlayer-demo.json`.
 If a signed call times out, reconcile the on-chain transaction before retrying.
+
+### Mainnet demo evidence
+
+The demo account is `0xc4caddfec442d6de398e54edebd43c22cef02a5b`.
+The [mainnet demo journal](deployments/xlayer-demo.json) records the USDT0
+deposit, separate agent gas funding, requests, and settlement receipts.
+
+- [Unknown-recipient request](https://www.oklink.com/x-layer/tx/0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf) required review, and the owner [settled 0.05 USDT0](https://www.oklink.com/x-layer/tx/0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc).
+- Two clean settlements raised the saved payee to tier 2. The [0.16 USDT0 anomalous request](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) required review and reset the tier to 0.
+- The mandate [auto-settled 0.04 USDT0](https://www.oklink.com/x-layer/tx/0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d). A [0.11 USDT0 request](https://www.oklink.com/x-layer/tx/0x2faf61b6513f8e10d8697be474b5bf66cd50586b182a7edd1e356cd430a30d23) exceeded its 0.08 USDT0 cap and stayed pending.
+
+The terminal runner matched all 255 decisions at the recorded blocks.
+The Web UI independently displayed and replayed all eight decisions from
+the anomaly transaction. Demo payments returned to the owner-controlled
+recipient.

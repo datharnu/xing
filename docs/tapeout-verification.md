@@ -70,4 +70,15 @@ The user's latest-block X Layer fork rehearsal used the real USDT0 contract at 0
 
 ## X Layer mainnet deployment
 
-The completed chain-196 deployment recorded processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`, registry `0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c`, and Xing factory `0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88`. Circuit IDs 1 through 9 were published and their stored bytes were checked against Xing's original netlists. See the [deployment manifest](../deployments/xlayer.json) for the transaction hashes and netlist hashes. The demo account and live settlement scenarios are pending.
+The completed chain-196 deployment recorded processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`, registry `0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c`, and Xing factory `0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88`. Circuit IDs 1 through 9 were published and their stored bytes were checked against Xing's original netlists. See the [deployment manifest](../deployments/xlayer.json) for the transaction hashes and netlist hashes. The demo account and live settlement scenarios are recorded below.
+
+## Mainnet demo scenarios
+
+The deployed account received 5 USDT0. Its separate agent received at most
+0.001 OKB for transaction gas and held zero USDT0. The owner wallet also served
+as the demo recipient. The six request transactions and three manual settlements
+in the [mainnet demo journal](../deployments/xlayer-demo.json) reproduced the
+manual review, trust promotion and anomaly reset, mandate auto-payment, and
+above-cap fallback cases. All 255 recorded circuit decisions matched during
+historical replay. A second replay in the Web UI matched all eight decisions
+from the live anomaly request.
