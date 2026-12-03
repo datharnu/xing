@@ -100,9 +100,11 @@ def rehearse():
 
 def main():
     rpc = os.environ.get("XLAYER_RPC_URL", "https://rpc.xlayer.tech")
-    with subprocess.Popen(
-        ["anvil", "--fork-url", rpc, "--chain-id", "196", "--port", "18545", "--silent"]
-    ) as anvil:
+    command = ["anvil", "--fork-url", rpc, "--chain-id", "196", "--port", "18545", "--silent"]
+    fork_block = os.environ.get("XLAYER_FORK_BLOCK")
+    if fork_block:
+        command.extend(["--fork-block-number", str(int(fork_block))])
+    with subprocess.Popen(command) as anvil:
         try:
             for _ in range(60):
                 if anvil.poll() is not None:
