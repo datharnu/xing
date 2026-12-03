@@ -68,28 +68,40 @@ contract XingHerald {
         IHeraldCircuit(senderProcessor).transferFrom(address(this), owner, senderCircuit);
     }
 
-    function deliver(uint256 id) external {
-        (,, uint256 expiresAt, uint8 status) = account.payments(id);
+    function deliver(uint256 id) public virtual {
+        (uint8 status, bytes32 endpoint, bytes memory payload) = _alert(id);
+        _send(id, status, endpoint, keccak256(abi.encode(block.chainid, address(account), id, status)), payload);
+    }
+
+    function _alert(uint256 id) internal view returns (uint8 status, bytes32 endpoint, bytes memory payload) {
+        (address payee, uint256 amount, uint256 expiresAt, uint8 paymentStatus) = account.payments(id);
+        status = paymentStatus;
         if (!enabled || status < 1 || status > 3 || delivered[id][status]
             || (status == 2 && block.timestamp >= expiresAt)) revert AlertUnavailable();
 
         ITapeSendHub.KeyView memory inbox = hub.keyFor(inboxProcessor, inboxCircuit);
-        if (inbox.current != owner || inbox.endpoint == bytes32(0) || inbox.usable) {
-            revert InboxUnavailable();
-        }
-
+        if (inbox.current != owner || inbox.endpoint == bytes32(0) || inbox.usable) revert InboxUnavailable();
+        endpoint = inbox.endpoint;
         string memory label = status == 1 ? "Blocked" : status == 2 ? "Pending" : "Settled";
-        bytes32 ref = keccak256(abi.encode(block.chainid, address(account), id, status));
-        bytes memory payload = abi.encodePacked(
+        payload = _payload(label, id, amount, payee);
+    }
+
+    function _payload(string memory label, uint256 id, uint256, address)
+        internal pure virtual returns (bytes memory)
+    {
+        return abi.encodePacked(
             hex"54530200", '{"v":1,"kind":"message","subject":"Xing payment update","body":"',
             label, ' request #', _decimal(id), '. Open your Xing account to review."}'
         );
-        delivered[id][status] = true;
-        uint256 index = hub.send(senderProcessor, senderCircuit, inbox.endpoint, ref, payload);
-        emit AlertDelivered(id, status, inbox.endpoint, index);
     }
 
-    function _decimal(uint256 value) private pure returns (string memory) {
+    function _send(uint256 id, uint8 status, bytes32 endpoint, bytes32 ref, bytes memory payload) internal {
+        delivered[id][status] = true;
+        uint256 index = hub.send(senderProcessor, senderCircuit, endpoint, ref, payload);
+        emit AlertDelivered(id, status, endpoint, index);
+    }
+
+    function _decimal(uint256 value) internal pure returns (string memory) {
         bytes memory digits = new bytes(78);
         uint256 cursor = digits.length;
         do {
