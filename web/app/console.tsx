@@ -1,0 +1,530 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { encodeFunctionData, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
+import {
+  accountAbi, accountSnapshot, amount, deployment, explain, explorer, factory, factoryAbi, findRequest,
+  getAddress, money, names, payments, provider, reader, readProof, replay, short, statuses, token,
+  tokenAbi, write, zeroAddress, type Payment, type Proof,
+} from "../lib/chain";
+
+type View = "Requests" | "Decision log" | "Account";
+type Snapshot = Awaited<ReturnType<typeof accountSnapshot>>;
+const views: View[] = ["Requests", "Decision log", "Account"];
+const explanation = (error: unknown) => error instanceof Error ? error.message.split("\n\n")[0] : "Something went wrong.";
+const addressOf = (value: string) => {
+  if (!isAddress(value.trim(), { strict: false }) || getAddress(value.trim()) === zeroAddress) {
+    throw new Error("Enter a valid public 0x address.");
+  }
+  return getAddress(value.trim());
+};
+
+type IconName = View | "wallet" | "arrow" | "shield" | "menu" | "sidebar" | "search" | "close" | "theme";
+
+function Icon({ name }: { name: IconName }) {
+  const paths = {
+    Requests: "M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h4",
+    "Decision log": "M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4",
+    Account: "M4 8h16v12H4z M3 8l9-5 9 5 M8 11v6 M16 11v6",
+    wallet: "M3 6h17v13H3z M20 10h-6v5h6 M16 12.5h1",
+    arrow: "M6 18 18 6 M8 6h10v10",
+    shield: "M12 3 20 6v6c0 4-4 7-8 9-4-2-8-5-8-9V6l8-3z M8 12l3 3 5-6",
+    menu: "M4 6h16 M4 12h16 M4 18h16",
+    sidebar: "M3 5h18v14H3z M9 5v14",
+    search: "M15.5 15.5 20 20 M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0",
+    close: "M6 6l12 12 M18 6 6 18",
+    theme: "M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M5 19l1.5-1.5 M17.5 6.5 19 5 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+  };
+  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
+}
+
+function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: string }) {
+  return <span className={`badge ${tone}`}>{children}</span>;
+}
+
+function Link({ type, value, children }: { type: "tx" | "address"; value: string; children?: ReactNode }) {
+  return <a className="external" href={`${explorer}/${type}/${value}`} target="_blank" rel="noreferrer">
+    {children ?? short(value)} <Icon name="arrow" />
+  </a>;
+}
+
+function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
+  return <section className="panel"><div className="panel-head"><h2>{title}</h2>{aside}</div>{children}</section>;
+}
+
+function Field({ name, label, placeholder, defaultValue, numeric }: {
+  name: string; label: string; placeholder?: string; defaultValue?: string; numeric?: boolean;
+}) {
+  return <label className="field"><span>{label}</span><input name={name} placeholder={placeholder}
+    defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
+}
+
+function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
+  const [result, setResult] = useState<{ text: string; tone: string }>();
+  const [busy, setBusy] = useState(false);
+  const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
+  const match = decisions.filter((item) => item.slot === 4);
+  async function runReplay() {
+    setBusy(true);
+    setResult(undefined);
+    try {
+      let matched = 0;
+      for (const decision of decisions) if (await replay(decision, proof.block)) matched++;
+      setResult({ text: `${matched} of ${decisions.length} decisions matched`, tone: matched === decisions.length ? "good" : "bad" });
+    } catch (error) {
+      setResult({ text: explanation(error), tone: "bad" });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <div className="proof">
+    <div className="split proof-meta"><Link type="tx" value={proof.hash} /><span className="mono muted">Block {String(proof.block)}</span></div>
+    {proof.receipts.map((receipt) => <div className="receipt split" key={String(receipt.id)}>
+      <Badge tone="good">Receipt #{String(receipt.id)}</Badge><span className="mono">{money(receipt.amount)} USDT0</span>
+    </div>)}
+    {decisions.filter((item) => item.slot !== 4).map((item) => <details className="decision" key={item.logIndex}>
+      <summary><div><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong><small>{explain(item)}</small></div>
+        <Badge tone={!item.valid || item.output === "0x01" ? "bad" : item.output === "0x02" ? "warn" : "good"}>
+          {!item.valid ? "Error" : item.output === "0x01" ? "Block" : item.output === "0x02" ? "Manual" : "Clear"}
+        </Badge></summary>
+      <dl className="bytes"><dt>Input</dt><dd>{item.inputs}</dd><dt>Output</dt><dd>{item.output}</dd>
+        {item.preState !== "0x" && <><dt>Latch before</dt><dd>{item.preState}</dd><dt>Latch after</dt><dd>{item.nextState ?? "Unavailable"}</dd></>}
+      </dl>
+    </details>)}
+    {match.length > 0 && <details className="decision"><summary><div><strong>Match verifier</strong>
+      <small>{match.length} slices of the stored recipient and amount</small></div><Badge tone={match.every((item) => item.valid && item.output === "0x00") ? "good" : "bad"}>
+        {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}
+      </Badge></summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
+      <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>}
+    <div className="actions"><button className="secondary" disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
+      {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}</div>
+  </div>;
+}
+
+export default function Console({ demo }: { demo: { account: string; anomaly: string } }) {
+  const [view, setView] = useState<View>("Requests");
+  const [wallet, setWallet] = useState<Address>();
+  const [account, setAccount] = useState<Address>();
+  const [snapshot, setSnapshot] = useState<Snapshot>();
+  const [rows, setRows] = useState<Payment[]>([]);
+  const [cursor, setCursor] = useState(0n);
+  const [selected, setSelected] = useState<Payment>();
+  const [proof, setProof] = useState<Proof>();
+  const [requestProof, setRequestProof] = useState<Proof>();
+  const [searchBlock, setSearchBlock] = useState<bigint>();
+  const [searchHint, setSearchHint] = useState("");
+  const [filter, setFilter] = useState<"All" | "Pending">("All");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const [transaction, setTransaction] = useState<Hex>();
+  const [confirm, setConfirm] = useState<"settle" | "reject">();
+  const running = useRef(false);
+  const navigation = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLDialogElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [light, setLight] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const isOwner = !!wallet && wallet === snapshot?.owner;
+  const isAgent = !!wallet && wallet === snapshot?.agent;
+
+  async function run(label: string, action: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
+    setBusy(label);
+    setError("");
+    try { await action(); }
+    catch (failure) { setError(explanation(failure)); }
+    finally { setBusy(""); running.current = false; }
+  }
+
+  async function openAccount(address: Address) {
+    const state = await accountSnapshot(address);
+    const list = await payments(address, state.count, state.now);
+    setAccount(address); setSnapshot(state); setCursor(state.count); setRows(list);
+    setSelected(undefined); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
+    window.history.replaceState(null, "", `?account=${address}`);
+  }
+
+  useEffect(() => {
+    const theme = window.localStorage.getItem("xing-theme") === "light";
+    setLight(theme);
+    document.documentElement.dataset.theme = theme ? "light" : "dark";
+    setCollapsed(window.localStorage.getItem("xing-sidebar-collapsed") === "true");
+
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (search.current?.open) search.current.close();
+        else {
+          navigation.current?.close();
+          search.current?.showModal();
+        }
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
+  function toggleTheme() {
+    const next = light ? "dark" : "light";
+    setLight(next === "light");
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("xing-theme", next);
+  }
+
+  function toggleSidebar() {
+    setCollapsed(!collapsed);
+    window.localStorage.setItem("xing-sidebar-collapsed", String(!collapsed));
+  }
+
+  function navigate(next: View) {
+    navigation.current?.close();
+    search.current?.close();
+    setView(next);
+  }
+
+  useEffect(() => {
+    const parameters = new URLSearchParams(window.location.search);
+    const account = parameters.get("account");
+    const tx = parameters.get("tx");
+    if (tx && isHash(tx)) {
+      setView("Decision log");
+      void run("Reading decision log", async () => setProof(await readProof(tx)));
+    } else if (account && isAddress(account, { strict: false })) {
+      void run("Reading account", () => openAccount(getAddress(account)));
+    }
+  }, []);
+
+  async function connect() {
+    const [address] = await provider().request({ method: "eth_requestAccounts" });
+    if (!address) throw new Error("The wallet did not return an address.");
+    const active = getAddress(address);
+    setWallet(active);
+    const registered = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [active] });
+    if (registered !== zeroAddress) await openAccount(getAddress(registered));
+  }
+
+  async function switchPage(next: bigint) {
+    if (!account || !snapshot) return;
+    const list = await payments(account, next, snapshot.now);
+    setRows(list); setCursor(next); setSelected(undefined); setRequestProof(undefined);
+    setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
+  }
+
+  async function findDecision(row: Payment, from?: bigint) {
+    if (!account || !snapshot) return;
+    const found = await findRequest(account, row.id, from ?? snapshot.block);
+    if (found.hash) {
+      const result = await readProof(found.hash);
+      setRequestProof(result);
+      setSearchHint(""); setSearchBlock(undefined);
+    } else {
+      setSearchBlock(found.previous);
+      setSearchHint(`No receipt in the searched blocks, down to ${String(found.floor)}.`);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>, label: string, action: (form: FormData) => Promise<void>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    void run(label, () => action(data));
+  }
+
+  async function send(to: Address, data: Hex) {
+    if (!wallet) throw new Error("Connect the wallet that is authorized for this action.");
+    const hash = await write(to, data, wallet);
+    setTransaction(hash);
+    return hash;
+  }
+
+  async function create(form: FormData) {
+    if (!wallet) throw new Error("Connect the owner wallet first.");
+    const agent = addressOf(String(form.get("agent")));
+    const deposit = amount(String(form.get("deposit")));
+    const single = amount(String(form.get("single")));
+    const daily = amount(String(form.get("daily")));
+    const autoPay = amount(String(form.get("autoPay")));
+    if (agent === wallet || single === 0n || daily < single || autoPay > single) {
+      throw new Error("Use a separate agent address and limits where automatic ≤ per payment ≤ daily.");
+    }
+    if (deposit > 0n) {
+      const balance = await reader.readContract({ address: token, abi: tokenAbi, functionName: "balanceOf", args: [wallet] });
+      if (balance < deposit) throw new Error("Your owner wallet has less USDT0 than this deposit.");
+      const allowance = await reader.readContract({ address: token, abi: tokenAbi, functionName: "allowance", args: [wallet, factory] });
+      if (allowance < deposit) {
+        if (allowance !== 0n) await send(token, encodeFunctionData({ abi: tokenAbi, functionName: "approve", args: [factory, 0n] }));
+        await send(token, encodeFunctionData({ abi: tokenAbi, functionName: "approve", args: [factory, deposit] }));
+      }
+    }
+    await send(factory, encodeFunctionData({ abi: factoryAbi, functionName: "create",
+      args: [agent, { single, daily, autoPay, expiry: 3600n, duplicateWindow: 3600n }, [], deposit] }));
+    const address = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [wallet] });
+    await openAccount(address); setView("Requests");
+  }
+
+  const visible = rows.filter((row) => filter === "All" || row.status === 2);
+  const statusTone = (status: number) => status === 2 ? "warn" : status === 3 ? "good" : status === 1 || status === 4 ? "bad" : "neutral";
+  function sidebarContent(mobile: boolean) {
+    return <>
+      <div className="sidebar-top">
+        <a href="/" className="brand" aria-label="Xing home"><span className="brand-mark" aria-hidden="true" /><span className="sidebar-label">Xing</span></a>
+        <button type="button" className="icon-button sidebar-toggle" aria-label={mobile ? "Close navigation" : collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={mobile ? () => navigation.current?.close() : toggleSidebar}><Icon name={mobile ? "close" : "sidebar"} /></button>
+      </div>
+      <nav className="sidebar-nav" aria-label="Console">
+        <button title="Search" onClick={() => { setError(""); navigation.current?.close(); search.current?.showModal(); }}>
+          <Icon name="search" /><span className="sidebar-label">Search</span><kbd>⌘ K</kbd>
+        </button>
+        {views.map((name) => <button title={name} key={name} aria-current={view === name ? "page" : undefined}
+          onClick={() => navigate(name)}><Icon name={name} /><span className="sidebar-label">{name}</span>
+          {name === "Requests" && snapshot && <small className="sidebar-label">{String(snapshot.count)}</small>}</button>)}
+      </nav>
+      <div className="sidebar-section">
+        <span className="sidebar-label">Payment accounts</span>
+        <button className="sidebar-account" title="Xing payments" onClick={() => navigate("Requests")}>
+          <span className="identity-mark" aria-hidden="true" /><strong className="sidebar-label">Xing payments</strong>
+          <small className="sidebar-label">USDT0</small>
+        </button>
+      </div>
+      <div className="sidebar-footer">
+        <div className="processor-link"><Icon name="shield" /><div className="sidebar-label"><strong>TapeOut processor</strong><Link type="address" value={deployment.processor} /></div></div>
+        <button type="button" className="icon-button" title={light ? "Switch to dark theme" : "Switch to light theme"}
+          aria-label={light ? "Switch to dark theme" : "Switch to light theme"} onClick={toggleTheme}><Icon name="theme" /></button>
+      </div>
+    </>;
+  }
+
+  return <div className="shell" data-collapsed={collapsed}>
+    <aside className="sidebar desktop-sidebar" aria-label="App navigation">{sidebarContent(false)}</aside>
+    <dialog className="sidebar mobile-sidebar" ref={navigation} aria-label="App navigation"
+      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="sidebar-drawer">{sidebarContent(true)}</div>
+    </dialog>
+    <dialog className="search-dialog" ref={search} aria-labelledby="search-title"
+      onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+      <div className="search-body">
+        <div className="split"><h2 id="search-title">Search Xing</h2>
+          <button type="button" className="icon-button" aria-label="Close search" onClick={() => search.current?.close()}><Icon name="close" /></button></div>
+        <form className="inline-form" onSubmit={(event) => submit(event, "Searching on X Layer", async (form) => {
+          const query = String(form.get("query")).trim();
+          if (isHash(query)) {
+            const result = await readProof(query);
+            setProof(result);
+            window.history.replaceState(null, "", `?tx=${query}`);
+            navigate("Decision log");
+          } else {
+            await openAccount(addressOf(query));
+            navigate("Requests");
+          }
+        })}>
+          <Field name="query" label="Account address or transaction hash" placeholder="0x…" />
+          <button className="primary" disabled={!!busy}>Open</button>
+        </form>
+        {busy && <p className="notice" role="status">{busy}…</p>}
+        {error && <p className="notice danger" role="alert">{error}</p>}
+      </div>
+    </dialog>
+
+    <main className="frame">
+      <header className="topbar" data-scrolled={scrolled}>
+        <button type="button" className="icon-button menu-toggle" aria-label="Open navigation" onClick={() => navigation.current?.showModal()}><Icon name="menu" /></button>
+        <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Requests" ? "Xing payments" : view}</span>
+        <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
+          <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
+          <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button></div>
+      </header>
+      {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
+        <div className="account-cover">
+          <span className="cover-cut" aria-hidden="true" />
+          <div className="cover-meta"><Badge><Icon name="shield" />{deployment.circuits.length} on-chain circuits</Badge><Badge>X Layer</Badge></div>
+        </div>
+        <div className="identity-wrap">
+          <div className="identity-avatar" aria-hidden="true"><span className="identity-mark" /><span className="identity-lock"><Icon name="shield" /></span></div>
+          <div className="identity">
+            <div className="identity-title"><h1 id="account-title">Xing payments</h1><span>USDT0</span></div>
+            <div className="identity-actions">
+              <button className="primary" onClick={() => setView("Account")}>
+                <Icon name="Account" />{account ? "Manage account" : "Create account"}
+              </button>
+              <Link type="address" value={deployment.factory}>View factory</Link>
+            </div>
+            <p>Review agent payment requests and verify the exact recipient and amount on X Layer.</p>
+            <div className="identity-status">
+              <Badge tone={snapshot?.frozen ? "bad" : account ? "good" : "neutral"}>
+                <i />{snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
+              </Badge>
+              <span><Icon name="shield" />Owner-controlled funds</span>
+            </div>
+          </div>
+        </div>
+      </section>}
+      <div className="workspace">
+        {view === "Requests" && <div className="worktabs" aria-label="Filter requests">
+          <button aria-pressed={filter === "All"} onClick={() => setFilter("All")}><Icon name="Requests" />All requests</button>
+          <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>Pending review</button>
+          <button onClick={() => setView("Decision log")}><Icon name="Decision log" />Decision log</button>
+        </div>}
+        {view !== "Requests" && <div className="page-heading">
+          <div className="compact-identity"><span className="identity-mark" aria-hidden="true" /><div>
+            <h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p>
+          </div></div>
+          <button className="secondary" onClick={() => navigate("Requests")}>View payment requests</button>
+        </div>}
+
+        {busy && <p className="notice" role="status">{busy}…</p>}
+        {error && <p className="notice danger" role="alert">{error}</p>}
+        {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
+
+        {view === "Requests" && <>
+          {!account && !wallet && <section className="demo-actions" aria-labelledby="demo-actions-title">
+            <div><strong id="demo-actions-title">Mainnet demo</strong><p>Browse the live requests or replay the anomaly that reset earned trust.</p></div>
+            <div className="actions"><a className="secondary" href={`?account=${demo.account}`}>Open mainnet demo <Icon name="arrow" /></a>
+              <a className="quiet" href={`?tx=${demo.anomaly}`}>Replay anomaly <Icon name="arrow" /></a></div>
+          </section>}
+          <div className={`setup-strip ${snapshot?.frozen ? "frozen-strip" : ""}`}>
+            <span className="strip-icon"><Icon name="shield" /></span>
+            <div><strong>{snapshot?.frozen ? "Payments are frozen" : account ? "TapeOut screening is active" : "Set up your Xing account"}</strong>
+              <p>{snapshot?.frozen ? "The owner can unfreeze the account to resume settlement." : account ? "Requests are screened on chain before they can be settled." : "Connect your wallet to set spending limits and authorize the agent that can submit requests."}</p></div>
+            {!account && <button className="primary" disabled={!!busy} onClick={() => wallet ? setView("Account") : void run("Connecting wallet", connect)}>
+              <Icon name="wallet" />{wallet ? "Continue setup" : "Connect wallet"}
+            </button>}
+          </div>
+          <div className="metrics">
+            <div><span>Account balance</span><strong>{snapshot ? money(snapshot.balance) : "—"} <small>USDT0</small></strong></div>
+            <div><span>Requests received</span><strong>{snapshot ? String(snapshot.count) : "—"}</strong></div>
+            <div><span>Screening circuits</span><strong>{deployment.circuits.length} <small>TapeOut</small></strong></div>
+          </div>
+          <div className="columns request-grid">
+            <Panel title="Request queue" aside={snapshot ? <button className="quiet" disabled={!!busy} onClick={() => account && void run("Refreshing requests", () => openAccount(account))}>Refresh</button> : null}>
+              {snapshot && snapshot.count > 0n ? <>
+                <div className="queue">
+                  {visible.map((row) => <button key={String(row.id)} className="queue-row" aria-pressed={selected?.id === row.id}
+                    onClick={() => { setSelected(row); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined); }}>
+                    <span><strong>Request #{String(row.id)}</strong><small className="mono">{short(row.payee)}</small></span>
+                    <span><strong className="mono">{money(row.amount)} USDT0</strong><Badge tone={statusTone(row.status)}>{statuses[row.status]}</Badge></span>
+                  </button>)}
+                  {!visible.length && <p className="empty">No pending requests on this page.</p>}
+                </div>
+                <div className="actions"><button className="quiet" disabled={!!busy || cursor === snapshot.count} onClick={() => void run("Loading newer requests", () => switchPage(cursor + 8n))}>Newer</button>
+                  <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button></div>
+              </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : "Open a Xing account"}</strong>
+                <p>{snapshot ? "Requests from the authorized agent will appear here." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
+                {!snapshot && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
+                  <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button></form>}
+              </div>}
+            </Panel>
+            <Panel title={selected ? `Request #${String(selected.id)}` : "Request details"} aside={selected && <Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
+              {selected ? <div className="detail"><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
+                <dl><dt>Recipient</dt><dd className="mono">{selected.payee}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
+                {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
+                  <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>Approve and settle</button>
+                  <button className="secondary" disabled={!!busy} onClick={() => setConfirm("reject")}>Reject</button>
+                </div>}
+                {confirm && <div className="confirm" role="group" aria-label="Confirm payment decision"><p>{confirm === "settle" ? `Send ${money(selected.amount)} USDT0 to the recipient shown above?` : "Reject this request on X Layer?"}</p>
+                  <div className="actions"><button className="primary" disabled={!!busy} onClick={() => account && void run("Confirm in wallet", async () => {
+                    const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: confirm, args: [selected.id] }));
+                    await openAccount(account);
+                    if (confirm === "settle") { setProof(await readProof(hash)); setView("Decision log"); }
+                  })}>Confirm</button><button className="quiet" onClick={() => setConfirm(undefined)}>Cancel</button></div></div>}
+                <div className="actions"><button className="secondary" disabled={!!busy}
+                  onClick={() => void run("Finding request receipt", () => findDecision(selected, searchBlock))}>{searchBlock !== undefined ? "Search earlier blocks" : "Read screening decisions"}</button></div>
+                {searchHint && <p className="muted">{searchHint}</p>}
+                {requestProof && <ProofView key={requestProof.hash} proof={requestProof} onlyId={selected.id} />}
+              </div> : <div className="empty"><span className="empty-icon"><Icon name="shield" /></span><strong>Select a request</strong>
+                <p>The exact recipient, amount, and circuit decisions will appear here.</p></div>}
+            </Panel>
+          </div>
+        </>}
+
+        {view === "Decision log" && <div className="columns">
+          <Panel title="Transaction decisions"><form className="form" onSubmit={(event) => submit(event, "Reading decision log", async (form) => {
+            const hash = String(form.get("hash")).trim();
+            if (!isHash(hash)) throw new Error("Enter a complete transaction hash.");
+            setProof(undefined); setProof(await readProof(hash));
+            window.history.replaceState(null, "", `?tx=${hash}`);
+          })}><Field name="hash" label="Transaction hash" placeholder="0x…" /><button className="primary" disabled={!!busy}>Inspect transaction</button></form>
+            {proof ? <ProofView key={proof.hash} proof={proof} /> : <div className="empty">Paste a request or settlement transaction to view its proof.</div>}
+          </Panel>
+          <Panel title="Published circuits" aside={<Badge tone="good">Mainnet</Badge>}><div className="registry">
+            {deployment.circuits.map((circuit, index) => <div key={circuit.id}><span>{names[index]}</span><Link type="tx" value={circuit.transactionHash}>#{circuit.id}</Link></div>)}
+          </div></Panel>
+        </div>}
+
+        {view === "Account" && <div className="columns">
+          <Panel title={account ? "Account details" : "Create an account"} aside={snapshot && <Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? "Frozen" : "Active"}</Badge>}>
+            {!account ? <form className="form" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
+              <Field name="agent" label="Request-only agent address" placeholder="0x…" />
+              <div className="field-grid"><Field name="deposit" label="Initial deposit (USDT0)" defaultValue="0" numeric />
+                <Field name="single" label="Per-payment limit (USDT0)" defaultValue="1" numeric />
+                <Field name="daily" label="Daily limit (USDT0)" defaultValue="5" numeric />
+                <Field name="autoPay" label="Automatic limit (USDT0)" defaultValue="0" numeric /></div>
+              <p className="muted">The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.</p>
+              <button className="primary" disabled={!wallet || !!busy}>Create Xing account</button>
+              {!wallet && <small className="muted">Connect the owner wallet to continue.</small>}
+            </form> : snapshot && <div className="detail"><dl><dt>Account</dt><dd><Link type="address" value={account} /></dd>
+              <dt>Owner</dt><dd><Link type="address" value={snapshot.owner} /></dd><dt>Agent</dt><dd><Link type="address" value={snapshot.agent} /></dd>
+              <dt>Balance</dt><dd className="mono">{money(snapshot.balance)} USDT0</dd>
+              <dt>Daily limit</dt><dd className="mono">{money(snapshot.limits[1])} USDT0</dd></dl>
+              {isOwner && <button className="secondary" disabled={!!busy} onClick={() => void run("Confirm account status in wallet", async () => {
+                await send(account, encodeFunctionData({ abi: accountAbi, functionName: snapshot.frozen ? "unfreeze" : "freeze" }));
+                await openAccount(account);
+              })}>{snapshot.frozen ? "Unfreeze account" : "Freeze account"}</button>}
+            </div>}
+          </Panel>
+          {account && isOwner && <div className="stack">
+            <Panel title="Move funds"><form className="form" onSubmit={(event) => submit(event, "Confirm USDT0 transfer in wallet", async (form) => {
+              const value = amount(String(form.get("amount")));
+              if (value === 0n) throw new Error("Enter an amount above zero.");
+              const withdraw = form.get("direction") === "withdraw";
+              await send(withdraw ? account : token, withdraw
+                ? encodeFunctionData({ abi: accountAbi, functionName: "withdraw", args: [value] })
+                : encodeFunctionData({ abi: tokenAbi, functionName: "transfer", args: [account, value] }));
+              await openAccount(account);
+            })}><label className="field"><span>Action</span><select name="direction"><option value="deposit">Deposit to Xing</option><option value="withdraw">Withdraw to owner</option></select></label>
+              <Field name="amount" label="Amount (USDT0)" numeric /><button className="primary" disabled={!!busy}>Continue in wallet</button></form></Panel>
+            <Panel title="Payee book"><form className="form" onSubmit={(event) => submit(event, "Confirm payee update in wallet", async (form) => {
+              const payee = addressOf(String(form.get("payee")));
+              const status = Number(form.get("status"));
+              await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setPayee", args: [payee, status] }));
+              if (status === 2) await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setRisk",
+                args: [payee, amount(String(form.get("typical"))), amount(String(form.get("cap")))] }));
+            })}><Field name="payee" label="Recipient address" placeholder="0x…" />
+              <label className="field"><span>Payee status</span><select name="status"><option value="2">Saved</option><option value="1">Cooling off</option><option value="3">Blocked</option><option value="0">Remove</option></select></label>
+              <div className="field-grid"><Field name="typical" label="Typical amount (USDT0)" defaultValue="0" numeric />
+                <Field name="cap" label="Trust cap (USDT0)" defaultValue="0" numeric /></div>
+              <small className="muted">Saving a payee asks for a second confirmation to set its risk limits.</small>
+              <button className="secondary" disabled={!!busy}>Update payee</button></form></Panel>
+            <Panel title="Auto-pay mandate"><form className="form" onSubmit={(event) => submit(event, "Confirm mandate in wallet", async (form) => {
+              const payee = addressOf(String(form.get("payee")));
+              if (form.get("action") === "revoke") {
+                await send(account, encodeFunctionData({ abi: accountAbi, functionName: "revokeMandate", args: [payee] }));
+                return;
+              }
+              const expiry = (await reader.getBlock({ blockTag: "latest" })).timestamp + 86400n;
+              await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setMandate",
+                args: [payee, amount(String(form.get("cap"))), amount(String(form.get("budget"))), expiry] }));
+            })}><Field name="payee" label="Saved recipient address" placeholder="0x…" />
+              <label className="field"><span>Action</span><select name="action"><option value="set">Set a 24-hour mandate</option><option value="revoke">Revoke mandate</option></select></label>
+              <div className="field-grid"><Field name="cap" label="Per-payment cap (USDT0)" defaultValue="0" numeric />
+                <Field name="budget" label="Total budget (USDT0)" defaultValue="0" numeric /></div>
+              <button className="secondary" disabled={!!busy}>Confirm in wallet</button></form></Panel>
+          </div>}
+          {account && isAgent && <Panel title="Submit a request"><form className="form" onSubmit={(event) => submit(event, "Confirm agent request in wallet", async (form) => {
+            const recipient = addressOf(String(form.get("recipient")));
+            const reference = String(form.get("reference"));
+            const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: "request",
+              args: [recipient, amount(String(form.get("amount"))), reference ? keccak256(stringToHex(reference)) : zeroHash, zeroHash] }));
+            await openAccount(account); setProof(await readProof(hash)); setView("Decision log");
+          })}><Field name="recipient" label="Recipient address" placeholder="0x…" /><Field name="amount" label="Amount (USDT0)" numeric />
+            <Field name="reference" label="Invoice reference (hashed on submission)" /><button className="primary" disabled={!!busy}>Submit for screening</button></form></Panel>}
+        </div>}
+        <footer className="footer"><span>Xing on X Layer</span><Link type="address" value={deployment.registry}>Circuit registry</Link></footer>
+      </div>
+    </main>
+  </div>;
+}

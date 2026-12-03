@@ -173,6 +173,9 @@ small { font-size: 12px; }
   border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: transparent; font-weight: 500; }
 .worktabs button:hover, .worktabs button[aria-pressed="true"] { color: var(--ink); background: var(--surface); }
 .worktabs button[aria-pressed="true"] { border-color: var(--line); }
+.demo-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px 15px;
+  padding: 12px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.demo-actions p { color: var(--muted); font-size: 13px; margin-top: 2px; }
 .setup-strip { margin: 7px 24px -20px; padding: 12px 15px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center;
   border: 1px solid #7593ff38; border-radius: 15px 15px 0 0; background: var(--strip); }
 .setup-strip.frozen-strip { border-color: #ff929246; background: var(--strip-danger); }
