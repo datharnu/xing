@@ -75,15 +75,8 @@ export function amount(value: string) {
   return parseUnits(value.trim(), 6);
 }
 
-export function provider() {
-  const browser = window as Window & { ethereum?: EIP1193Provider; okxwallet?: EIP1193Provider };
-  const injected = browser.okxwallet ?? browser.ethereum;
-  if (!injected) throw new Error("Open Xing inside a Web3 wallet browser or enable a wallet extension.");
-  return injected;
-}
-
-export async function write(address: Address, data: Hex, signer: Address) {
-  const wallet = createWalletClient({ chain: xLayer, transport: custom(provider()) });
+export async function write(address: Address, data: Hex, signer: Address, provider: EIP1193Provider) {
+  const wallet = createWalletClient({ chain: xLayer, transport: custom(provider) });
   const [active] = await wallet.getAddresses();
   if (!active || getAddress(active) !== getAddress(signer)) throw new Error("Switch back to the connected wallet address.");
   if (await wallet.getChainId() !== xLayer.id) {
@@ -95,6 +88,10 @@ export async function write(address: Address, data: Hex, signer: Address) {
       await wallet.addChain({ chain: xLayer });
       await wallet.switchChain({ id: xLayer.id });
     }
+  }
+  const [activeForSigning] = await wallet.getAddresses();
+  if (!activeForSigning || getAddress(activeForSigning) !== getAddress(signer)) {
+    throw new Error("The wallet account changed before signing. Review the action again.");
   }
   const hash = await wallet.sendTransaction({ account: signer, to: address, data });
   let receipt;

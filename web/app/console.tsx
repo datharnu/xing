@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { encodeFunctionData, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
   accountAbi, accountSnapshot, amount, deployment, explain, explorer, factory, factoryAbi, findRequest,
-  getAddress, money, names, payments, provider, reader, readProof, replay, short, statuses, token,
+  getAddress, money, names, payments, reader, readProof, replay, short, statuses, token,
   tokenAbi, write, zeroAddress, type Payment, type Proof,
 } from "../lib/chain";
+import { discoverWallets, DISCONNECTED, noWalletError, WALLET_KEY, type WalletOption } from "../lib/wallet";
 
 type View = "Requests" | "Decision log" | "Account";
 type Snapshot = Awaited<ReturnType<typeof accountSnapshot>>;
@@ -109,6 +110,13 @@ type Demo = {
 export default function Console({ demo, initialMode }: { demo: Demo; initialMode: "demo" | "workspace" }) {
   const [view, setView] = useState<View>("Requests");
   const [wallet, setWallet] = useState<Address>();
+  const [walletOption, setWalletOption] = useState<WalletOption>();
+  const [walletChoices, setWalletChoices] = useState<WalletOption[]>([]);
+  const [walletMenu, setWalletMenu] = useState(false);
+  const walletMenuRoot = useRef<HTMLDivElement>(null);
+  const walletButton = useRef<HTMLButtonElement>(null);
+  const connection = useRef<{ address: Address; option: WalletOption } | null>(null);
+  const walletRevision = useRef(0);
   const [demoMode, setDemoMode] = useState(initialMode === "demo");
   const [account, setAccount] = useState<Address>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -143,9 +151,10 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     finally { setBusy(""); running.current = false; }
   }
 
-  async function openAccount(address: Address, readOnlyDemo = false) {
+  async function openAccount(address: Address, readOnlyDemo = false, stillActive = () => true) {
     const state = await accountSnapshot(address);
     const list = await payments(address, state.count, state.now);
+    if (!stillActive()) return;
     setAccount(address); setSnapshot(state); setCursor(state.count); setRows(list); setDemoMode(readOnlyDemo);
     setSelected(undefined); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
     if (!readOnlyDemo || window.location.search) {
@@ -212,44 +221,141 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     } else if (account && isAddress(account, { strict: false })) {
       const readOnlyDemo = !workspace && account.toLowerCase() === demo.account.toLowerCase();
       setDemoMode(readOnlyDemo);
-      void run("Reading account", () => openAccount(getAddress(account), readOnlyDemo));
+      void run("Reading account", async () => {
+        await openAccount(getAddress(account), readOnlyDemo);
+        if (workspace) await restoreWorkspace();
+      });
     } else if (workspace) {
       setDemoMode(false);
-      void restoreWorkspace();
+      void run("Opening workspace", restoreWorkspace);
     } else {
       void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true));
     }
   }, []);
 
+  function clearWorkspace() {
+    setAccount(undefined); setSnapshot(undefined); setRows([]); setCursor(0n);
+    setSelected(undefined); setRequestProof(undefined); setSearchBlock(undefined);
+    setSearchHint(""); setConfirm(undefined); setProof(undefined); setTransaction(undefined);
+    setFilter("All"); setError("");
+  }
+
+  function disconnectWallet() {
+    ++walletRevision.current;
+    connection.current = null;
+    window.sessionStorage.setItem(WALLET_KEY, DISCONNECTED);
+    setWallet(undefined); setWalletOption(undefined); setWalletChoices([]); setWalletMenu(false);
+    clearWorkspace();
+    setDemoMode(false);
+    window.history.replaceState(null, "", "?workspace=1");
+    navigate("Requests");
+    window.requestAnimationFrame(() => walletButton.current?.focus());
+  }
+
   async function restoreWorkspace() {
-    let active: string | undefined;
+    const preferred = window.sessionStorage.getItem(WALLET_KEY);
+    if (preferred === DISCONNECTED) return;
+    let active: Address | undefined;
+    let option: WalletOption | undefined;
     try {
-      [active] = await provider().request({ method: "eth_accounts" });
+      const choices = await discoverWallets();
+      option = preferred ? choices.find((item) => item.id === preferred) : choices.length === 1 ? choices[0] : undefined;
+      if (!option) return;
+      [active] = await option.provider.request({ method: "eth_accounts" });
     } catch {
       return;
     }
-    if (active) await run("Opening workspace", () => loadWallet(getAddress(active)));
+    if (active && option) await loadWallet(getAddress(active), option);
   }
 
-  async function connect() {
-    const [address] = await provider().request({ method: "eth_requestAccounts" });
+  async function connect(choice?: WalletOption) {
+    const choices = choice ? [choice] : await discoverWallets();
+    if (!choices.length) throw noWalletError();
+    if (choices.length > 1) {
+      setWalletChoices(choices);
+      setWalletMenu(true);
+      return;
+    }
+    const option = choices[0];
+    const [address] = await option.provider.request({ method: "eth_requestAccounts" });
     if (!address) throw new Error("The wallet did not return an address.");
-    await loadWallet(getAddress(address));
+    await loadWallet(getAddress(address), option);
   }
 
-  async function loadWallet(active: Address) {
-    setWallet(active);
-    const registered = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [active] });
-    if (registered !== zeroAddress) {
-      await openAccount(getAddress(registered));
-      navigate("Requests");
-    } else if (demoMode) {
-      setDemoMode(false); setAccount(undefined); setSnapshot(undefined); setRows([]); setCursor(0n);
-      setSelected(undefined); setRequestProof(undefined); setConfirm(undefined);
+  async function loadWallet(active: Address, option: WalletOption) {
+    const previous = connection.current;
+    const changed = previous && (previous.address !== active || previous.option.id !== option.id);
+    const revision = ++walletRevision.current;
+    const stillActive = () => revision === walletRevision.current;
+    connection.current = { address: active, option };
+    window.sessionStorage.setItem(WALLET_KEY, option.id);
+    setWallet(active); setWalletOption(option); setWalletChoices([]); setWalletMenu(false);
+    if (changed || demoMode) {
+      clearWorkspace();
+      setDemoMode(false);
       window.history.replaceState(null, "", "?workspace=1");
+    }
+    const registered = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [active] });
+    if (!stillActive()) return;
+    if (registered !== zeroAddress) {
+      await openAccount(getAddress(registered), false, stillActive);
+      if (stillActive()) navigate("Requests");
+    } else if (changed || demoMode) {
       navigate("Account");
     }
   }
+
+  async function switchWalletAccount() {
+    if (!walletOption) return;
+    setWalletMenu(false);
+    try {
+      await walletOption.provider.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+    } catch (failure) {
+      if ((failure as { code?: number }).code === 4001) return;
+      throw new Error("Switch the active account in your wallet extension. Xing will follow the wallet’s account change.");
+    }
+    const [active] = await walletOption.provider.request({ method: "eth_accounts" });
+    if (active && connection.current?.address !== getAddress(active)) await loadWallet(getAddress(active), walletOption);
+  }
+
+  useEffect(() => {
+    const provider = walletOption?.provider;
+    if (!walletOption || !provider?.on) return;
+    const changed = (accounts: unknown) => {
+      if (!Array.isArray(accounts) || typeof accounts[0] !== "string" || !isAddress(accounts[0], { strict: false })) {
+        disconnectWallet();
+        return;
+      }
+      const active = getAddress(accounts[0]);
+      if (connection.current?.address === active) return;
+      void loadWallet(active, walletOption).catch((error) => setError(explanation(error)));
+    };
+    provider.on("accountsChanged", changed);
+    provider.on("disconnect", disconnectWallet);
+    return () => {
+      provider.removeListener?.("accountsChanged", changed);
+      provider.removeListener?.("disconnect", disconnectWallet);
+    };
+  }, [walletOption]);
+
+  useEffect(() => {
+    if (!walletMenu) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !walletMenuRoot.current?.contains(event.target)) setWalletMenu(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setWalletMenu(false);
+        walletButton.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [walletMenu]);
 
   async function switchPage(next: bigint) {
     if (!account || !snapshot) return;
@@ -281,8 +387,11 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
   }
 
   async function send(to: Address, data: Hex) {
-    if (demoMode || !wallet) throw new Error("Open your workspace and connect the authorized wallet.");
-    const hash = await write(to, data, wallet);
+    const active = connection.current;
+    if (demoMode || !wallet || !active || active.address !== wallet) {
+      throw new Error("Open your workspace and connect the authorized wallet.");
+    }
+    const hash = await write(to, data, wallet, active.option.provider);
     setTransaction(hash);
     return hash;
   }
@@ -382,7 +491,24 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
           <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
           {demoMode ? <a className="wallet" href="/app"><Icon name="wallet" />My workspace</a>
-            : <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button>}</div>
+            : <div className="wallet-control" ref={walletMenuRoot}>
+              <button type="button" ref={walletButton} className="wallet" disabled={!!busy} aria-expanded={walletMenu}
+                aria-controls="wallet-actions" onClick={() => wallet ? setWalletMenu(!walletMenu) : void run("Connecting wallet", () => connect())}>
+                <Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}
+              </button>
+              {walletMenu && <div className="wallet-actions" id="wallet-actions" aria-label="Wallet actions">
+                {wallet && <><div className="wallet-current"><strong>{walletOption?.name}</strong><span className="mono">{short(wallet)}</span></div>
+                  <button type="button" disabled={!!busy} onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
+                  <button type="button" disabled={!!busy} onClick={() => void run("Finding wallets", async () => {
+                    const choices = await discoverWallets();
+                    if (choices.length < 2) throw new Error("Only one browser wallet is available. Switch accounts in that wallet or enable another extension.");
+                    setWalletChoices(choices.filter((option) => option.id !== walletOption?.id));
+                  })}>Use another wallet</button>
+                  <button type="button" className="wallet-disconnect" disabled={!!busy} onClick={disconnectWallet}>Disconnect wallet</button></>}
+                {walletChoices.map((option) => <button type="button" key={option.id} disabled={!!busy}
+                  onClick={() => void run("Connecting wallet", () => connect(option))}>{option.name}</button>)}
+              </div>}
+            </div>}</div>
       </header>
       {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
         <div className="account-cover">
