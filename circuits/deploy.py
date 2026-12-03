@@ -53,14 +53,16 @@ class Deployment:
         temporary.write_text(json.dumps(self.state, indent=2) + "\n")
         temporary.replace(self.path)
 
-    def send(self, key, to, method, args=(), value=0):
+    def send(self, key, to, method=None, args=(), value=0, signer=None):
         known = self.state["steps"].get(key)
         if known is not None:
             return known["receipt"]
-        chain.cast("call", to, method, *args, "--from", self.owner, "--value", value)
+        sender, account = signer or (self.owner, self.account)
+        calldata = (method, *map(str, args)) if method else ()
+        chain.cast("call", to, *calldata, "--from", sender, "--value", value)
         receipt = signed_json([
-            "cast", "send", to, method, *map(str, args), "--from", self.owner,
-            "--account", self.account, "--value", str(value), "--rpc-url", chain.FORK, "--json",
+            "cast", "send", to, *calldata, "--from", sender,
+            "--account", account, "--value", str(value), "--rpc-url", chain.FORK, "--json",
         ])
         if int(str(receipt["status"]), 0) != 1:
             raise RuntimeError(f"Transaction reverted: {receipt['transactionHash']}")

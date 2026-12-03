@@ -62,3 +62,26 @@ create an account or sign a request, approval, or rejection. The decision
 log can be opened without a wallet with `?tx=0x…`. Public account views
 accept `?account=0x…`. The server proxies read-only calls to X Layer.
 Set `XLAYER_RPC_URL` in the server environment if using another provider.
+
+## Mainnet demo account
+
+The deployment owner uses its existing `xing-owner` keystore. Create a
+separate encrypted local request-only signer, then create the demo account:
+
+```sh
+cast wallet new xing-agent
+python3 -B circuits/demo.py setup
+```
+
+Setup deposits 5 USDT0 into the owner-controlled account and gives the agent
+up to 0.001 native OKB for request gas. The agent receives no USDT0. Run the
+live scenarios after setup:
+
+```sh
+python3 -B circuits/demo.py scenarios
+```
+
+Payments return to the owner wallet, which doubles as the demo recipient.
+The scenario runner waits for the next velocity window when needed and
+records public receipts and replay results in `deployments/xlayer-demo.json`.
+If a signed call times out, reconcile the on-chain transaction before retrying.
