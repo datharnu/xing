@@ -3,6 +3,7 @@
 import json
 import os
 import secrets
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -156,9 +157,21 @@ def rehearse():
         rehearse_settlement(sender, entries)
 
 
+def foundry_forge():
+    override = os.environ.get("XING_FORGE")
+    cast_path = shutil.which("cast")
+    sibling = Path(cast_path).with_name("forge") if cast_path else None
+    candidate = override or (str(sibling) if sibling and sibling.is_file() else shutil.which("forge"))
+    if candidate:
+        result = subprocess.run([candidate, "--version"], text=True, capture_output=True)
+        if result.returncode == 0 and result.stdout.startswith("forge Version:"):
+            return candidate
+    raise RuntimeError("Foundry forge was not found. Set XING_FORGE to its executable path.")
+
+
 def deploy_contract(sender, name, *constructor_args):
     command = [
-        "forge", "create", name, "--rpc-url", FORK, "--from", sender,
+        foundry_forge(), "create", name, "--rpc-url", FORK, "--from", sender,
         "--unlocked", "--broadcast", "--offline", "--json",
     ]
     if constructor_args:
