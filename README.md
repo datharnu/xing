@@ -31,3 +31,19 @@ at the fork block. The script impersonates that address only inside Anvil.
 XLAYER_FORK_USDT0_HOLDER=0xYOUR_PUBLIC_ADDRESS \
 XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
 ```
+
+## X Layer deployment readiness
+
+```sh
+python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS
+```
+
+Read-only mode checks chain ID, token precision, owner balances, publication
+fees from the fork, and the local netlist hashes. Publication fees exclude gas.
+
+The separate broadcast mode uses a local Foundry keystore, publishes the nine
+circuits, verifies their stored bytes, and deploys the registry and factory.
+It saves confirmed receipts and addresses to `deployments/xlayer.json`. Keep
+that manifest between attempts. If a command times out after submitting a
+transaction, reconcile the transaction on-chain before retrying. The
+broadcast path has not been run against mainnet.
