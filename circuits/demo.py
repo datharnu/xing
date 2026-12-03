@@ -18,6 +18,7 @@ LIMITS = "(250000,2000000,200000,3600,3600)"
 WINDOW_SECONDS = 600
 REQUEST = "request(address,uint256,bytes32,bytes32)"
 ZERO_ADDRESS = "0x" + "00" * 20
+EXTERNAL_AMOUNT = 10_000
 ZERO_HASH = "0x" + "00" * 32
 
 
@@ -185,9 +186,65 @@ def scenario(journal, account, agent_address, agent_keystore):
     print(f"Verified live payment scenarios and replayed {replayed} decisions. Journal: {journal.path}", flush=True)
 
 
+def external_request(journal, account, agent, agent_keystore, recipient):
+    if recipient in (journal.owner, agent, account):
+        raise RuntimeError("Choose a recipient distinct from the owner, agent, and Xing account")
+    if "verifiedDemo" not in journal.state["steps"]:
+        raise RuntimeError("Complete the original demo scenarios first")
+    if chain.call(account, "frozen()(bool)") != "false":
+        raise RuntimeError("The demo account is frozen")
+
+    receipt = journal.send(
+        "externalRecipientRequest", account, REQUEST, (recipient, EXTERNAL_AMOUNT, ZERO_HASH, ZERO_HASH),
+        signer=(agent, agent_keystore),
+    )
+    topics = chain.event(receipt, account, "Requested(uint256,address,uint256,bytes32,bytes32)")
+    request_id = int(topics[1], 16)
+    if address("0x" + topics[2][-40:]) != recipient:
+        raise RuntimeError("Recorded request belongs to a different recipient")
+    if status_at(account, request_id) != 2:
+        raise RuntimeError(f"Request {request_id} is not pending")
+    print(f"Request {request_id} is pending for 0.01 USDT0 to {recipient}.", flush=True)
+    print(f"Open /app?account={account}&workspace=1, connect the owner, then Requests → #{request_id} → Approve and settle.")
+
+
+def verify_external(journal, account, settlement_hash):
+    original = journal.state["steps"].get("externalRecipientRequest")
+    if not original:
+        raise RuntimeError("Run the separate-recipient request first")
+    requested = chain.event(original["receipt"], account, "Requested(uint256,address,uint256,bytes32,bytes32)")
+    request_id = int(requested[1], 16)
+    recipient = address("0x" + requested[2][-40:])
+    receipt = json.loads(chain.cast("rpc", "eth_getTransactionReceipt", settlement_hash))
+    if (
+        not isinstance(receipt, dict) or int(receipt["status"], 0) != 1
+        or address(receipt["from"]) != journal.owner or address(receipt["to"]) != account
+    ):
+        raise RuntimeError("Expected a successful owner transaction to the Xing account")
+    paid = chain.event(receipt, account, "Receipt(uint256,address,uint256)")
+    transfer = chain.event(receipt, chain.USDT0, "Transfer(address,address,uint256)")
+    if (
+        int(paid[1], 16) != request_id or address("0x" + paid[2][-40:]) != recipient
+        or address("0x" + transfer[1][-40:]) != account or address("0x" + transfer[2][-40:]) != recipient
+    ):
+        raise RuntimeError("Receipt does not match the requested payment")
+    transfer_event = [log for log in receipt["logs"] if log["address"].lower() == chain.USDT0.lower()
+                      and log["topics"] == transfer][0]
+    if int(transfer_event["data"], 16) != EXTERNAL_AMOUNT:
+        raise RuntimeError("USDT0 transfer amount does not match")
+    replayed = chain.replay_receipt(original["receipt"], account) + chain.replay_receipt(receipt, account)
+    journal.remember("externalRecipientSettlement", {
+        "receipt": receipt, "requestId": request_id, "recipient": recipient,
+        "amountBaseUnits": EXTERNAL_AMOUNT, "replayedEvaluations": replayed,
+    })
+    print(f"Verified {settlement_hash}: 0.01 USDT0 paid to {recipient}. Replayed {replayed} evaluations.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("setup", "scenarios"))
+    parser.add_argument("step", choices=("setup", "scenarios", "recipient-request", "recipient-verify"))
+    parser.add_argument("--recipient", type=address)
+    parser.add_argument("--settlement")
     parser.add_argument("--owner-account", default="xing-owner")
     parser.add_argument("--agent-account", default="xing-agent")
     args = parser.parse_args()
@@ -198,12 +255,24 @@ def main():
     launch = json.loads((chain.ROOT / "deployments/xlayer.json").read_text())
     owner = address(launch["owner"])
     factory = address(launch["steps"]["verifiedDeployment"]["factory"])
-    if local_signer(args.owner_account) != owner:
+    path = chain.ROOT / "deployments/xlayer-demo.json"
+    if args.step == "recipient-verify":
+        if not args.settlement or not re.fullmatch(r"0x[0-9a-fA-F]{64}", args.settlement):
+            parser.error("recipient-verify requires --settlement with a transaction hash")
+        account = registered(factory, owner)
+        if account == ZERO_ADDRESS:
+            raise RuntimeError("Run demo setup first")
+        with path.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            verify_external(Deployment(owner, args.owner_account, path), account, args.settlement)
+        return
+    if args.step == "recipient-request" and not args.recipient:
+        parser.error("recipient-request requires --recipient")
+    if args.step != "recipient-request" and local_signer(args.owner_account) != owner:
         raise RuntimeError("Owner keystore does not match the deployment owner")
     agent = local_signer(args.agent_account)
     if agent == owner or chain.cast("code", agent) != "0x":
         raise RuntimeError("Use a separate agent EOA")
-    path = chain.ROOT / "deployments/xlayer-demo.json"
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         journal = Deployment(owner, args.owner_account, path)
@@ -213,7 +282,11 @@ def main():
             account = registered(factory, owner)
             if account == ZERO_ADDRESS:
                 raise RuntimeError("Run demo setup first")
-            scenario(journal, account, agent, args.agent_account)
+            if args.step == "recipient-request":
+                verify_account(account, owner, agent)
+                external_request(journal, account, agent, args.agent_account, args.recipient)
+            else:
+                scenario(journal, account, agent, args.agent_account)
 
 
 if __name__ == "__main__":

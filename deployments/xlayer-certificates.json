@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "chainId": 196,
+  "processor": "0x5817b9cd1c6bff45934f4c184734be5d95e20e5a",
+  "registry": "0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c",
+  "circuits": [
+    {
+      "name": "payee-book",
+      "slot": 0,
+      "id": 1,
+      "netlistHash": "0x1494f1822dfdd27a10bf7c9d01d98d3de78c233303c0337b75ec286b12f8050a",
+      "inputBits": 3,
+      "stateBits": 0,
+      "vectorsChecked": 8
+    },
+    {
+      "name": "spend-window",
+      "slot": 1,
+      "id": 2,
+      "netlistHash": "0x98062eaa040dd811d53f7d86f659d1997049d236fb4198e716344ced971ce5d1",
+      "inputBits": 3,
+      "stateBits": 0,
+      "vectorsChecked": 8
+    },
+    {
+      "name": "duplicate-guard",
+      "slot": 2,
+      "id": 3,
+      "netlistHash": "0x3677d5a91b9a40cee9e4715742961a6c188f64d87171306fc7a1e363c4363fd6",
+      "inputBits": 2,
+      "stateBits": 0,
+      "vectorsChecked": 4
+    },
+    {
+      "name": "mandate-check",
+      "slot": 3,
+      "id": 4,
+      "netlistHash": "0x06373317391f88a2fe14f81905e12e65c0eb9611ac83b3bec64ffd4c8b19d3aa",
+      "inputBits": 4,
+      "stateBits": 0,
+      "vectorsChecked": 16
+    },
+    {
+      "name": "match-verifier-byte",
+      "slot": 4,
+      "id": 5,
+      "netlistHash": "0x843a05966941b97323b4d0ba1957231ef0be12d86ec5a026758471f08a77d56b",
+      "inputBits": 16,
+      "stateBits": 0,
+      "vectorsChecked": 65536
+    },
+    {
+      "name": "anomaly-guard",
+      "slot": 5,
+      "id": 6,
+      "netlistHash": "0xb98197099d158044be442c345f78580111cda9e8d217c3eeba27b06aca12b966",
+      "inputBits": 3,
+      "stateBits": 0,
+      "vectorsChecked": 8
+    },
+    {
+      "name": "velocity-guard",
+      "slot": 6,
+      "id": 7,
+      "netlistHash": "0x78157e02d874c3a304e504a2d389b70b68a18e29c809d145745d847de7f7cde9",
+      "inputBits": 1,
+      "stateBits": 2,
+      "vectorsChecked": 8
+    },
+    {
+      "name": "trust-ladder",
+      "slot": 7,
+      "id": 8,
+      "netlistHash": "0xb91d9a7993c7a4b36f533f794fedb199c8460fdadfbe0d005d5d71b1ee1bf422",
+      "inputBits": 2,
+      "stateBits": 2,
+      "vectorsChecked": 16
+    },
+    {
+      "name": "panic-latch",
+      "slot": 8,
+      "id": 9,
+      "netlistHash": "0x04c8eeceed446026d02122ef178695a738477d7fcb74a29db1bdd4aa96cb3499",
+      "inputBits": 3,
+      "stateBits": 1,
+      "vectorsChecked": 16
+    }
+  ]
+}

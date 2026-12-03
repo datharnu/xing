@@ -67,13 +67,24 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
   const [busy, setBusy] = useState(false);
   const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
   const match = decisions.filter((item) => item.slot === 4);
+  function downloadCsv() {
+    const columns = ["id", "slot", "processor", "circuitId", "inputs", "output", "preState", "nextState", "valid", "logIndex"] as const;
+    const rows = decisions.map((decision) => columns.map((column) => String(decision[column] ?? "")).join(","));
+    const file = new Blob([[columns.join(","), ...rows].join("\r\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(file);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `xing-${proof.hash}.csv`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   async function runReplay() {
     setBusy(true);
     setResult(undefined);
     try {
       let matched = 0;
       for (const decision of decisions) if (await replay(decision, proof.block)) matched++;
-      setResult({ text: `${matched} of ${decisions.length} decisions matched`, tone: matched === decisions.length ? "good" : "bad" });
+      setResult({ text: `${matched} of ${decisions.length} circuit evaluations matched`, tone: matched === decisions.length ? "good" : "bad" });
     } catch (error) {
       setResult({ text: explanation(error), tone: "bad" });
     } finally {
@@ -100,6 +111,8 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
       </Badge></summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
       <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>}
     <div className="actions"><button className="secondary" disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
+      <button className="secondary" onClick={downloadCsv}>Export CSV</button>
+      <a className="secondary" href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON</a>
       {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}</div>
   </div>;
 }
@@ -625,7 +638,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
           onRequests={() => navigate("Requests")}
           beforeGrid={<div className={`strip ${snapshot.frozen ? "bad" : "good"}`}>
             <span className="strip-ic"><Icon name="shield" /></span>
-            <div className="strip-txt"><b>{snapshot.frozen ? "Payments are frozen" : demoMode ? `Rules verified · ${demo.replayed} decisions matched` : "Rules armed · TapeOut screening active"}</b>
+            <div className="strip-txt"><b>{snapshot.frozen ? "Payments are frozen" : demoMode ? `Rules verified · ${demo.replayed} circuit evaluations matched` : "Rules armed · TapeOut screening active"}</b>
               <span>{snapshot.frozen ? "The owner can unfreeze the account to resume settlement." : demoMode
                 ? "Mainnet requests, settlements, and replayable decisions."
                 : "Requests are screened on chain before they can be settled."}</span></div>

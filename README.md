@@ -76,10 +76,18 @@ XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
 
 Use `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` for a read-only deployment funding check. [Source contracts](src/) · [Circuit tools](circuits/) · [Console](web/)
 
+## Agent tools and public evidence
+
+- The [TypeScript SDK and MCP setup](docs/agent-integration.md) cover request submission, status, preflight, and receipts.
+- Open `/attack` for wallet-free replay of three recorded mainnet requests that stayed unpaid. Open `/certificates` to compare the nine tested netlist hashes with the registry and processor.
+- The decision view exports CSV. The public read-only endpoint at `/api/decisions/<txHash>` returns the decoded on-chain decisions and receipts as JSON.
+- Run `python3 -B circuits/prove.py` from the repository root to regenerate the exhaustive test certificates. [Certificate manifest](deployments/xlayer-certificates.json).
+- [Separate-recipient rehearsal](docs/separate-recipient.md) · [Submission draft](docs/submission.md).
+
 ## Current limits
 
 - **No third-party audit.** Mainnet demo balances are small.
 - The recorded demo payments returned to the owner's separate wallet outside the Xing account. A settlement to a recipient address distinct from that wallet is pending.
 - The request-only agent needs native OKB for transaction gas. The agent has no access to the account's USDT0 balance or owner methods.
 - Hosted phone verification is pending. The local console was checked at phone width.
-- The nine on-chain netlist hashes are pinned and checked against the publication bytes. Formal proof certificates and TapeSend alerts are pending.
+- The circuit certificates record exhaustive test coverage. TapeSend alerts are planned and require provisioned TapeSend containers.

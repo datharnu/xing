@@ -8,7 +8,7 @@ const requested = parseAbiItem(
 );
 const requestTransactions: Record<string, string> = {};
 for (const [key, entry] of Object.entries(journal.steps)) {
-  if (!key.startsWith("request:") || !("receipt" in entry)) continue;
+  if ((!key.startsWith("request:") && key !== "externalRecipientRequest") || !("receipt" in entry)) continue;
   for (const log of entry.receipt.logs) {
     if (log.address.toLowerCase() !== journal.steps.verifiedDemo.account.toLowerCase()) continue;
     try {

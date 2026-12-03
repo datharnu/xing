@@ -105,19 +105,19 @@ export async function write(address: Address, data: Hex, signer: Address, provid
   return hash;
 }
 
-export async function accountSnapshot(address: Address) {
+export async function accountSnapshot(address: Address, client = reader) {
   const [owner, agent, frozen, limits, count, balance, block] = await Promise.all([
-    reader.readContract({ address, abi: accountAbi, functionName: "owner" }),
-    reader.readContract({ address, abi: accountAbi, functionName: "agent" }),
-    reader.readContract({ address, abi: accountAbi, functionName: "frozen" }),
-    reader.readContract({ address, abi: accountAbi, functionName: "limits" }),
-    reader.readContract({ address, abi: accountAbi, functionName: "nextRequestId" }),
-    reader.readContract({ address: token, abi: tokenAbi, functionName: "balanceOf", args: [address] }),
-    reader.getBlock({ blockTag: "latest" }),
+    client.readContract({ address, abi: accountAbi, functionName: "owner" }),
+    client.readContract({ address, abi: accountAbi, functionName: "agent" }),
+    client.readContract({ address, abi: accountAbi, functionName: "frozen" }),
+    client.readContract({ address, abi: accountAbi, functionName: "limits" }),
+    client.readContract({ address, abi: accountAbi, functionName: "nextRequestId" }),
+    client.readContract({ address: token, abi: tokenAbi, functionName: "balanceOf", args: [address] }),
+    client.getBlock({ blockTag: "latest" }),
   ]);
   const [registered, spentToday] = await Promise.all([
-    reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] }),
-    reader.readContract({ address, abi: accountAbi, functionName: "dailySpend", args: [block.timestamp / 86400n], blockNumber: block.number }),
+    client.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] }),
+    client.readContract({ address, abi: accountAbi, functionName: "dailySpend", args: [block.timestamp / 86400n], blockNumber: block.number }),
   ]);
   if (getAddress(registered) !== getAddress(address)) throw new Error("This address is not registered with the Xing factory.");
   return { owner, agent, frozen, limits, count, balance, spentToday, block: block.number, now: block.timestamp };
@@ -137,8 +137,8 @@ export async function findRequest(address: Address, id: bigint, toBlock: bigint)
   return { hash: logs[0]?.transactionHash, previous: floor > 0n ? floor - 1n : undefined, floor };
 }
 
-export async function readProof(hash: Hex): Promise<Proof> {
-  const receipt = await reader.getTransactionReceipt({ hash });
+export async function readProof(hash: Hex, client = reader): Promise<Proof> {
+  const receipt = await client.getTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error("This transaction reverted.");
   const decisions: Decision[] = [];
   const receipts: Proof["receipts"] = [];
@@ -162,7 +162,7 @@ export async function readProof(hash: Hex): Promise<Proof> {
     }
   }
   if (!account || decisions.length === 0) throw new Error("This transaction has no Xing decision events.");
-  await accountSnapshot(account);
+  await accountSnapshot(account, client);
   return { hash, account, block: receipt.blockNumber, decisions, receipts };
 }
 
@@ -184,7 +184,11 @@ export function explain(decision: Decision) {
   if (decision.slot === 1 && decision.output === "0x01") return bits & 1 ? "The request exceeds the per-payment limit." : "The request exceeds today's remaining limit.";
   if (decision.slot === 1 && decision.output === "0x02") return "The request exceeds the automatic payment threshold.";
   if (decision.slot === 2 && decision.output === "0x01") return "The same recipient and amount were recently requested.";
-  if (decision.slot === 3) return decision.output === "0x00" ? "A live mandate covers this request." : "No live mandate covers this request.";
+  if (decision.slot === 3) {
+    if (decision.output === "0x00") return "A live mandate covers this request.";
+    if ((bits & 5) === 5 && !(bits & 2)) return "The request exceeds the mandate cap or remaining budget.";
+    return "No live mandate covers this request.";
+  }
   if (decision.slot === 4) return "This slice of the recipient and amount matches.";
   if (decision.slot === 5 && !(bits & 1)) return "There is no typical invoice amount for this recipient yet.";
   if (decision.slot === 5 && decision.output !== "0x00") return "The amount exceeds the recipient’s usual spending threshold.";
