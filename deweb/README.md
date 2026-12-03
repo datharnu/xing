@@ -12,7 +12,7 @@ The first published edition had 4,282 bytes in one chunk for `index.html`. The S
 8664a57ef4404218fc7d04df7d89bc0c1655c85be33a924f9c03ae10f7e6ed5a
 ```
 
-DomainBinding `isContainerLive` returned true for `0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed`. The successful DomainBinding receipt at block 77548993 records the name `2.2.478.tape` and the circuit #2 container. [Activation receipt](https://www.oklink.com/x-layer/tx/0x1ac43cd4a14e77f46b7e78bce1d5b62f0c45967daaaac7e48e6426054ee83878). The first edition linked to the hosted console for live replay. Its successful `putFile` transaction at block 77549108 contains the circuit #2 container, `index.html`, and the 4,282-byte payload matching the SHA-256 above. [Original upload receipt](https://www.oklink.com/x-layer/tx/0xa839b9bdbbcd8e1ca5ee82d4386fd04a1df72f228293a10f7b935e844ef69d99).
+A retrospective X Layer read returned `monthlyFee() = 0` at block 77548992, immediately before the successful bind, which sent 0 OKB in transaction value. A subsequent read also returned a zero monthly fee and live container. The original pre-signing fee-read output has not been located. DomainBinding `isContainerLive` returned true for `0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed`. The successful DomainBinding receipt at block 77548993 records the name `2.2.478.tape` and the circuit #2 container. [Activation receipt](https://www.oklink.com/x-layer/tx/0x1ac43cd4a14e77f46b7e78bce1d5b62f0c45967daaaac7e48e6426054ee83878). The first edition linked to the hosted console for live replay. Its successful `putFile` transaction at block 77549108 contains the circuit #2 container, `index.html`, and the 4,282-byte payload matching the SHA-256 above. [Original upload receipt](https://www.oklink.com/x-layer/tx/0xa839b9bdbbcd8e1ca5ee82d4386fd04a1df72f228293a10f7b935e844ef69d99).
 
 ## Live replay edition
 
@@ -23,3 +23,21 @@ python3 -B deweb/build.py --output /tmp/xing-deweb-replay/index.html
 ```
 
 The build allows only the X Layer JSON-RPC endpoint. Scripts, styles, and scenario references are embedded. The page fetches the recorded transaction receipt, identifies Xing's decision and latch events, and calls the processor at the receipt block. The local build is 7,350 bytes with SHA-256 `0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a`. SiteRegistry reports one chunk for the replay edition. Its metadata hash and a fresh SHA-256 over all returned bytes both match the build. In a clean browser session on the public TapeKit site, the trust-reset transaction matched 8 of 8 evaluations, including Trust Ladder latch state from 0x02 to 0x00. The successful replay `putFile` transaction at block 77550554 contains the same container and path and the 7,350-byte payload matching the replay SHA-256. [Replay upload receipt](https://www.oklink.com/x-layer/tx/0x169c4fe90fc4c03e5b967cf9d63f0bba9fec6c67e8408f50d9d571580153d737).
+
+
+### Gateway coverage
+
+The published replay selector uses the request and settlement receipts already in the mainnet demo journal when the HTML was built. It replays recorded circuit decisions and latch state on X Layer. Requests created later, including the Railway alert test requests, are outside that published selector. The page does not show live inbox messages or sign wallet actions. The public gateway trust-reset replay at block 77530299 matched the main-console receipt row by row. All eight inputs and outputs matched, including the Velocity Guard latch (0x03 to 0x01), Panic Latch (0x00 to 0x00), and Trust Ladder latch (0x02 to 0x00). The public gateway replay for the unknown-payee request at block 77529777 also matched the main-console receipt row by row: eight evaluations and three latch pre/post pairs. The unknown-payee settlement replay matched 52 of 52 decisions at block 77529794, consistent with the main-console receipt. [Settlement receipt](https://www.oklink.com/x-layer/tx/0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc). All nine scenarios were checked directly in the public browser gateway. The displayed counts, transaction hashes, and block numbers match the main-console journal. A separate read-only run fetched the exact published HTML from SiteRegistry, verified its SHA-256, then executed its replay code against X Layer for all nine scenarios. All 255 rendered decision rows matched the hosted console API, including latch values.
+
+### Publication activity
+
+The explorer histories show the operator permissions, gas funding and refunds alongside the verified uploads. The additional successful `putFile` call did not contain either verified edition's full payload and is not used as evidence for either edition.
+
+- First operator: [gas funding](https://www.oklink.com/x-layer/tx/0xd5a07c78401bd05891000d574ee1c8a06e6b703ac7b7d6aef0dbd5865dcd4bd6), [permission](https://www.oklink.com/x-layer/tx/0x8526ca93c4829e15ceb9aec5d736f5d79f62fa90ca3ea8b7207cdf93af8febcf), [additional file call](https://www.oklink.com/x-layer/tx/0x1c6e123f335fbd6a74d8b8e608633c6deeb45b08d3d37f9513c7835caf55d955), [fallback setting](https://www.oklink.com/x-layer/tx/0x3c1e1f9d3a293e2f8fc0419ec1b5cb90a77c0028bb65b7b046a396992538b632), [gas refund](https://www.oklink.com/x-layer/tx/0x058fdc35ab97b911bc98b74cee27bf6c837d85909fb20bca2a113801e5a994d7).
+- Replay operator: [gas funding](https://www.oklink.com/x-layer/tx/0x88ed1acf3c8fd2007e36d37b2f72a4e88ff39baa2b938e807ec743db0880e20c), [permission](https://www.oklink.com/x-layer/tx/0xc18728886d96c6ed121f0ba1a357e619cbc4936dc176f907261deba1a46824d8), [gas refund](https://www.oklink.com/x-layer/tx/0x6bbd2940fef314c11d70bf1b0e8c996faaeda32a791dec12d461b0529828b76d).
+
+Reproduce the chain-to-console comparison from the repository root with Node.js 22 and Foundry on PATH:
+
+```sh
+node deweb/verify-published.mjs
+```

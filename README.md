@@ -7,7 +7,6 @@
 - **Web console:** [Open Xing](https://xing-psi-blond.vercel.app) or [go straight to the live demo](https://xing-psi-blond.vercel.app/app?demo=1). The demo requires no wallet.
 - **DeWEB:** [DeWEB edition on TapeKit](https://2-2-478.tapekit.org/). The X Layer page replays recorded decisions directly on TapeOut, including latch pre-state. A clean browser replay matched all eight trust-reset evaluations.
 - **First proof:** [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19). Two clean payments earned tier 2. The anomalous request dropped the recipient to tier 0 and stayed pending.
-- **Video:** Recording pending. [Demo script](docs/demo-script.md).
 
 ## Mainnet deployment
 
@@ -88,7 +87,15 @@ Use `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` for a read-onl
 ## Current limits
 
 - **No third-party audit.** Mainnet demo balances are small.
-- The recorded demo payments returned to the owner's separate wallet outside the Xing account. A settlement to a recipient address distinct from that wallet is pending.
+- The recorded demo payments returned to the owner's separate wallet outside the Xing account.
 - The request-only agent needs native OKB for transaction gas. The agent has no access to the account's USDT0 balance or owner methods.
-- The hosted demo and trust-reset replay were verified at 375 px without a connected wallet. A physical-phone check is pending.
-- The circuit certificates record exhaustive test coverage. One public TapeSend alert was verified on X Layer. Continuous relaying is pending. [TapeSend setup and mainnet evidence](docs/tapesend.md).
+- The hosted demo and trust-reset replay were verified at 375 px without a connected wallet.
+- The circuit certificates record exhaustive test coverage.
+- Six TapeSend alerts covering pending, blocked, and settled requests matched their stored X Layer inbox digests. Railway delivered the pending and blocked examples with the Mac relay stopped. At the last balance check the crier was below the relay's minimum balance for another send. [TapeSend receipts and limits](docs/tapesend.md) · [Fallback inbox proof](https://xing-psi-blond.vercel.app/inbox).
+- The live DeWEB replay file is 7,350 bytes in one chunk. Its chain readback matched the build SHA-256, and the published code matched all 255 evaluations across nine scenarios against the hosted console API. All nine scenarios also passed directly in the gateway browser. [DeWEB receipts and readback](deweb/README.md).
+
+## Planned
+
+- Verify official TapeSend display once the client recognizes the live X Layer Hub implementation.
+- Recover the original pre-signing opener fee disclosure and activation fee read, if saved. Historical chain reads, both openings, and the zero-value activation are recorded.
+- Record the demo video, verify a settlement to a recipient distinct from the owner wallet, and check the hosted demo on a physical phone. [Demo script](docs/demo-script.md).

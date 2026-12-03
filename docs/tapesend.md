@@ -15,7 +15,12 @@ python3 -B circuits/relay_alerts.py --herald HERALD_ADDRESS --account RELAY_KEYS
 
 ## Mainnet evidence
 
-- Original herald: `0xe784a435f3b2da5a3c633b44c271a299499fdf4d`.
+The X Layer opener from [TAP-10 Deployments](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md#deployments) returned `FEE() = 80000000000000000` wei (0.08 OKB) at the block before each opening. Both successful transactions sent exactly that value to the opener, and `isOpened` changed from false to true for each ID on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`. These were retrospective chain reads. No record has been located showing the fee was displayed to the signer before signing.
+
+- Circuit #1: fee read at block 77545899, opened at block 77545900. [Opening receipt](https://www.oklink.com/x-layer/tx/0xfa4be734c150ae19a3c62189506da9669d966a849deb84a1d41d16c2bf25a745).
+- Circuit #2: fee read at block 77546557, opened at block 77546558. [Opening receipt](https://www.oklink.com/x-layer/tx/0x33059071ebf5fd62256d8245beb38ff2b4a235d64d33395acef1488d31c7ffe8).
+
+- Original herald: `0xe784a435f3b2da5a3c633b44c271a299499fdf4d`. [Deployment](https://www.oklink.com/x-layer/tx/0xab13e726c3f0e8850e8113b3667bc8d1ce62c900d230b6e01f119ec454065501) · [Initial circuit #1 transfer](https://www.oklink.com/x-layer/tx/0x5c5aeb0c25f8c01696ca34e6332fb247a3e96f60e37c670a2e049c1657e5e49a).
 - Circuit #1 sent a public “Settled request #1” alert to the unopened circuit #2 inbox at `0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed`. [Delivery transaction](https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9).
 - The Hub returned inbox count 1 and the expected sender at index 0. Independently computing `keccak256(ref || keccak256(payload))` from the 123-byte public payload matched `inboxAt`: `0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d`. The Xing console includes a read-only proof view at `/inbox`.
 
@@ -59,3 +64,16 @@ On Render, configure the encrypted crier keystore as the host secret file `xing-
 Railway deployed the worker in read-only mode and completed two X Layer polls. Both showed a crier balance of 0.000017002546573854 OKB and no eligible alerts. [Railway deployment](https://railway.com/project/62735f0f-648d-487b-8678-edc99eae14be/service/1bc720e8-6f02-434d-93fe-2294f90cb83d?id=60a73235-df33-403d-9e79-dd832d608ada).
 
 On Railway, use a volume mounted at `/var/data` and sealed service variables named `XING_CRIER_KEYSTORE_JSON` and `XING_CRIER_PASSWORD` when ready to switch to broadcast. The Mac relay was stopped with zero attempts in its daily ledger. Railway mounted the persistent volume and entered broadcast mode after validating the dedicated crier keystore. The first hosted alert was delivered successfully. The agent created pending request #7 at block 77563234 without transferring USDT0. Railway simulated the alert and posted it 12 seconds later at block 77563246. The Hub and herald logs agree on the owner endpoint and zero-based inbox index 4. The public message reads “Pending request #7 | amount: 1 USDT0 base units | payee ending 0000dead”. The hosted alert used 212,012 gas and paid 0.000004240240212012 OKB, with zero L1 fee. [Agent request](https://www.oklink.com/x-layer/tx/0xb601f0ed59f642dfdbad3d12a25550e056a6c6d31445deef6aa9bcea0037bb44) · [Railway alert receipt](https://www.oklink.com/x-layer/tx/0x44c17a039e4c0d474e9afe00615be465984dcdce7c8f34fc5228a2561530ebc7).
+
+
+### Inbox digest readback
+
+A direct Hub read at X Layer block 77568669 returned five entries. The successful `Sent` events decoded as settled requests #1, #2, #3 and #5 and pending request #7. Each event matched the stored sender, block, and `keccak256(ref || keccak256(payload))` digest.
+
+- Index 0, settled #1: `0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d`
+- Index 1, settled #2: `0x77f00ddfebeb82da254b21ff1a73a9d1d010988623f485201207bb65767c6ca3`
+- Index 2, settled #3: `0xf145d9793c943482e9407aff2ca8a3c2abd6c1e56ec9c34886e177930002fc51`
+- Index 3, settled #5: `0x49d23b7915d7e670c7e2f159cab7a6bef4d1e32ad9f36c6a2712d1603f40693e`
+- Index 4, pending #7: `0x84ac6bcf625a5e70d98c3e9fff8ab0a9033e76cbb90a6326bdecbc0626a85d36`
+
+No blocked request existed at that readback block. A later test submitted 250,001 USDT0 base units, one unit above the single-payment cap, and Xing blocked request #8 without transferring USDT0. Railway posted the public blocked alert 16 seconds later, at inbox index 5. It used 213,300 gas and paid 0.000004266000213300 OKB in execution gas. At block 77569096, a direct read confirmed six inbox entries and `delivered(8, 1) = true`. The blocked alert’s `Sent` digest matched `inboxAt` at index 5: `0x37e6c32d8a76990b8f9b459dc4040cb761304f897ce300c35d4f96a23d2700a1`. Pending, blocked and settled alerts now all have successful mainnet receipts and matching stored digests. The crier balance was 0.000008496306148542 OKB, below the relay’s 0.00000920000023 OKB minimum balance for a further attempt. [Blocked request](https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a) · [Railway blocked alert](https://www.oklink.com/x-layer/tx/0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee).
