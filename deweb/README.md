@@ -13,3 +13,13 @@ The X Layer SiteRegistry returns 4,282 bytes in one chunk for `index.html`. The 
 ```
 
 DomainBinding `isContainerLive` returned true for `0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed`. The upload and activation transaction hashes are still unrecorded here. This page documents recorded cases and delegates live historical replay to the hosted console.
+
+## Live replay edition
+
+Build the upload from the repository root:
+
+```sh
+python3 -B deweb/build.py --output /tmp/xing-deweb-replay/index.html
+```
+
+The build allows only the X Layer JSON-RPC endpoint. Scripts, styles, and scenario references are embedded. The page fetches the recorded transaction receipt, identifies Xing's decision and latch events, and calls the processor at the receipt block. The local build is 7,350 bytes with SHA-256 `0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a`. Running the candidate script in the TapeKit origin matched 8 of 8 trust-reset evaluations. Upload and verification of this candidate as the public site are pending.
