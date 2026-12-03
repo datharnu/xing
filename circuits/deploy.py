@@ -25,8 +25,14 @@ def address(value):
 
 
 def signed_json(command):
-    output = subprocess.check_output(command, cwd=chain.ROOT, text=True)
-    return json.loads(output)
+    result = subprocess.run(command, cwd=chain.ROOT, stdout=subprocess.PIPE, text=True)
+    if result.returncode:
+        details = result.stdout.strip()
+        raise RuntimeError(
+            f"{Path(command[0]).name} {command[1]} exited with code {result.returncode}"
+            + (f": {details}" if details else ". See the terminal output above.")
+        )
+    return json.loads(result.stdout)
 
 
 class Deployment:
@@ -155,6 +161,9 @@ def main():
         "bemDecimals": chain.number(chain.BEM, "decimals()(uint8)"),
         "bemBalanceBaseUnits": bem_balance,
         "bemRequiredBaseUnits": bem_required,
+        "factoryBemAllowanceBaseUnits": int(chain.call(
+            chain.BEM, "allowance(address,address)(uint256)", args.owner, chain.FACTORY
+        ).split()[0]),
         "okbBalanceWei": okb_balance,
         "okbPublicationFeesWeiExcludingGas": okb_required,
         "gasPriceWei": int(chain.cast("gas-price").split()[0]),
