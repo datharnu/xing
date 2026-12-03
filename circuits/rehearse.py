@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from combinational import build, evaluate
+from stateful import build_stateful, step
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -113,7 +114,7 @@ def rehearse():
     cast("rpc", "anvil_impersonateAccount", sender)
     cast("rpc", "anvil_setBalance", sender, hex(10**18))
 
-    circuits = build()
+    circuits = {**build(), **build_stateful()}
     create_signature = "createCPU(string,string,string,uint256,uint256)"
     create_args = ("Xing", "XING", "Request-only agent payment screening", 10000, 0)
     creation_fee = number(FACTORY, "deployFee()(uint256)")
@@ -126,32 +127,45 @@ def rehearse():
     mint_fee = number(transistors, "protocolFee()(uint256)")
     publication_fee = number(processor, "TAPEOUT_FEE()(uint256)")
     send_with_fee(sender, transistors, "mint(uint256,uint256)", (0, nand_count), mint_fee)
+    latch_count = sum(getattr(circuit, "state_width", 0) for circuit in circuits.values())
+    send_with_fee(sender, transistors, "mint(uint256,uint256)", (1, latch_count), mint_fee)
+    print(f"Minted {latch_count} LATCH transistors", flush=True)
     print(f"Minted {nand_count} NAND transistors (reported fee: {mint_fee} base units)", flush=True)
 
     entries = []
     for name, circuit in circuits.items():
         netlist = circuit.encode()
         encoded = "0x" + netlist.hex()
+        width = getattr(circuit, "input_width", circuit.width)
+        state_width = getattr(circuit, "state_width", 0)
         receipt = send_with_fee(
             sender, processor, "tapeout(bytes,uint32,uint32)",
-            (encoded, circuit.width, 2), publication_fee,
+            (encoded, width, 2), publication_fee,
         )
         topics = event(receipt, processor, "TapedOut(uint256,address,uint32,uint32)")
         circuit_id = int(topics[1], 16)
         actual = call(processor, "netlist(uint256)(bytes)", circuit_id)
         if actual.lower() != encoded:
             raise RuntimeError(f"{name}: published bytes differ")
-        samples = range(1 << circuit.width)
-        if circuit.width == 16:
+        samples = range(1 << width)
+        if width == 16:
             samples = (0, 1, 0x0101, 0x8000, 0x0080, 0x8080, 0x00ff, 0xffff)
         for packed in samples:
-            inputs = "0x" + packed.to_bytes((circuit.width + 7) // 8, "little").hex()
-            output = call(processor, "eval(uint256,bytes)(bytes)", circuit_id, inputs)
-            if output != f"0x{evaluate(netlist, circuit.width, packed):02x}":
-                raise RuntimeError(f"{name}: eval mismatch for {inputs}")
+            inputs = "0x" + packed.to_bytes((width + 7) // 8, "little").hex()
+            for old in range(1 << state_width):
+                if state_width:
+                    next_state, verdict = step(netlist, width, state_width, packed, old)
+                    output = call(processor, "step(uint256,bytes,bytes)(bytes,bytes)",
+                                  circuit_id, f"0x{old:02x}", inputs).split()
+                    expected = [f"0x{next_state:02x}", f"0x{verdict:02x}"]
+                else:
+                    output = call(processor, "eval(uint256,bytes)(bytes)", circuit_id, inputs).split()
+                    expected = [f"0x{evaluate(netlist, width, packed):02x}"]
+                if output != expected:
+                    raise RuntimeError(f"{name}: processor mismatch for {inputs}, pre-state {old}")
         digest = subprocess.check_output(["cast", "keccak", encoded], text=True).strip()
-        print(f"{name}: circuit {circuit_id}, {len(samples)} eval checks, keccak256 {digest}",
-              flush=True)
+        print(f"{name}: circuit {circuit_id}, {len(samples) * (1 << state_width)} processor checks, "
+              f"keccak256 {digest}", flush=True)
         entries.append(f"({processor},{circuit_id},{digest},{sender})")
     if os.environ.get("XING_SETTLEMENT_REHEARSAL") == "1":
         rehearse_settlement(sender, entries)
@@ -180,6 +194,51 @@ def deploy_contract(sender, name, *constructor_args):
     if result.returncode:
         raise RuntimeError(f"Could not deploy {name}: {result.stderr or result.stdout}")
     return json.loads(result.stdout)["deployedTo"]
+
+
+def replay_receipt(receipt, account):
+    signatures = {
+        name: subprocess.check_output(["cast", "keccak", signature], text=True).strip()
+        for name, signature in {
+            "decision": "Decision(uint256,uint8,address,uint256,bytes,bytes,bytes,bool)",
+            "latch": "LatchState(uint256,uint8,address,bytes)",
+        }.items()
+    }
+    logs = [log for log in receipt["logs"] if log["address"].lower() == account.lower()]
+    states = {
+        tuple(log["topics"][1:3]): _event_bytes(log, 0)
+        for log in logs if log["topics"][0] == signatures["latch"]
+    }
+    count = 0
+    block = int(str(receipt["blockNumber"]), 0)
+    for log in logs:
+        if log["topics"][0] != signatures["decision"]:
+            continue
+        data = bytes.fromhex(log["data"][2:])
+        if int.from_bytes(data[160:192], "big") != 1:
+            raise RuntimeError("Cannot replay a processor failure as a successful decision")
+        processor = "0x" + data[12:32].hex()
+        circuit_id = int.from_bytes(data[32:64], "big")
+        inputs, output, pre_state = (_event_bytes(log, index) for index in (2, 3, 4))
+        if pre_state != "0x":
+            actual = call(processor, "step(uint256,bytes,bytes)(bytes,bytes)",
+                          circuit_id, pre_state, inputs, "--block", block).split()
+            expected = [states[tuple(log["topics"][1:3])], output]
+        else:
+            actual = call(processor, "eval(uint256,bytes)(bytes)",
+                          circuit_id, inputs, "--block", block).split()
+            expected = [output]
+        if actual != expected:
+            raise RuntimeError(f"Receipt replay mismatch for circuit {circuit_id}")
+        count += 1
+    return count
+
+
+def _event_bytes(log, index):
+    data = bytes.fromhex(log["data"][2:])
+    position = int.from_bytes(data[index * 32:(index + 1) * 32], "big")
+    length = int.from_bytes(data[position:position + 32], "big")
+    return "0x" + data[position + 32:position + 32 + length].hex()
 
 
 def rehearse_settlement(owner, entries):
@@ -216,6 +275,10 @@ def rehearse_settlement(owner, entries):
         raise RuntimeError("Receipt does not identify the stored request and recipient")
     if int(call(token, "balanceOf(address)(uint256)", recipient).split()[0]) != amount:
         raise RuntimeError("Recipient did not receive the stored amount")
+    replayed = replay_receipt(requested, account) + replay_receipt(settled, account)
+    if replayed != 60:
+        raise RuntimeError(f"Expected 60 request and settlement decisions, replayed {replayed}")
+    print(f"Replayed {replayed} decisions at the recorded fork blocks", flush=True)
     print(f"Fork settlement passed with a test token: request {request_id}, "
           f"request gas {int(str(requested['gasUsed']), 0)}, "
           f"settlement gas {int(str(settled['gasUsed']), 0)}", flush=True)

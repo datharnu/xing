@@ -32,8 +32,9 @@ contract Processor is ITapeOut {
     }
 
     function circuitInfo(uint256 id) external pure returns (uint32, uint32, uint32, uint32) {
-        uint32[5] memory widths = [uint32(3), 3, 2, 4, 16];
-        return (widths[id], 2, 0, 1);
+        uint32[9] memory widths = [uint32(3), 3, 2, 4, 16, 3, 1, 2, 3];
+        uint32[9] memory states = [uint32(0), 0, 0, 0, 0, 0, 2, 2, 1];
+        return (widths[id], 2, states[id], 1);
     }
 
     function netlist(uint256 id) external pure returns (bytes memory) {
@@ -49,7 +50,31 @@ contract Processor is ITapeOut {
         if (id == 2) verdict = pins == 1 ? 1 : 0;
         if (id == 3) verdict = pins == 7 ? 0 : 2;
         if (id == 4) verdict = pins == uint8(inputs[1]) ? 0 : 1;
+        if (id == 5) verdict = pins & 1 == 0 ? 2 : pins & 4 != 0 ? 1 : pins & 2 != 0 ? 2 : 0;
         return abi.encodePacked(verdict);
+    }
+
+    function step(uint256 id, bytes calldata state, bytes calldata inputs)
+        external
+        view
+        returns (bytes memory, bytes memory)
+    {
+        require(id != broken);
+        uint8 old = uint8(state[0]);
+        uint8 pins = uint8(inputs[0]);
+        uint8 next;
+        uint8 verdict;
+        if (id == 6) {
+            if (pins & 1 != 0) old = 0;
+            next = old < 3 ? old + 1 : 3;
+            verdict = old == 3 ? 1 : 0;
+        } else if (id == 7) {
+            next = pins & 1 != 0 ? 0 : pins & 2 != 0 && old < 3 ? old + 1 : old;
+        } else if (id == 8) {
+            next = pins & 4 != 0 ? 0 : pins & 1;
+            verdict = next == 1 && old == 1 && pins & 2 == 0 ? 1 : 0;
+        }
+        return (abi.encodePacked(next), abi.encodePacked(verdict));
     }
 }
 
@@ -64,7 +89,7 @@ contract XingAccountTest {
     function setUp() public {
         token = new Token();
         processor = new Processor();
-        CircuitRegistry.Circuit[5] memory circuits;
+        CircuitRegistry.Circuit[9] memory circuits;
         for (uint256 i; i < circuits.length; ++i) {
             circuits[i] = CircuitRegistry.Circuit(processor, i, keccak256(abi.encode(i)), address(this));
         }
@@ -108,6 +133,7 @@ contract XingAccountTest {
 
     function testMandateSpendsBudgetAndFallsBackToManual() public {
         account.setPayee(PAYEE, XingAccount.Payee.Saved);
+        account.setRisk(PAYEE, 20, 25);
         account.setMandate(PAYEE, 25, 30, block.timestamp + 1 hours);
         _request(20);
         require(token.balanceOf(PAYEE) == 20);
@@ -133,6 +159,42 @@ contract XingAccountTest {
         account.settle(id);
         account.withdraw(100);
         require(token.balanceOf(address(this)) == 100);
+    }
+
+    function testTrustPromotesAndAnomalyDropsTier() public {
+        account.setPayee(PAYEE, XingAccount.Payee.Saved);
+        account.setRisk(PAYEE, 10, 20);
+        account.settle(_request(10));
+        account.settle(_request(11));
+        require(account.trustTier(PAYEE) == 2);
+        uint256 id = _request(25);
+        (,,, XingAccount.Status status) = account.payments(id);
+        require(status == XingAccount.Status.Pending);
+        require(account.trustTier(PAYEE) == 0);
+        require(token.balanceOf(PAYEE) == 21);
+    }
+
+    function testEarnedTrustAllowsAutoPay() public {
+        account.setPayee(PAYEE, XingAccount.Payee.Saved);
+        account.setRisk(PAYEE, 10, 20);
+        account.settle(_request(10));
+        account.settle(_request(11));
+        uint256 id = _request(12);
+        (,,, XingAccount.Status status) = account.payments(id);
+        require(status == XingAccount.Status.Settled && token.balanceOf(PAYEE) == 33);
+    }
+
+    function testVelocityBlocksFourthAndPanicFreezesOnFifth() public {
+        _request(10);
+        _request(11);
+        _request(12);
+        uint256 fourth = _request(13);
+        (,,, XingAccount.Status status) = account.payments(fourth);
+        require(status == XingAccount.Status.Blocked && !account.frozen());
+        _request(14);
+        require(account.frozen());
+        account.unfreeze();
+        require(!account.frozen());
     }
 
     function _request(uint256 amount) private returns (uint256) {
@@ -180,7 +242,7 @@ contract XingAgentInvariant {
     function setUp() public {
         token = new Token();
         Processor processor = new Processor();
-        CircuitRegistry.Circuit[5] memory circuits;
+        CircuitRegistry.Circuit[9] memory circuits;
         for (uint256 i; i < circuits.length; ++i) {
             circuits[i] = CircuitRegistry.Circuit(processor, i, keccak256(abi.encode(i)), address(this));
         }
@@ -195,9 +257,8 @@ contract XingAgentInvariant {
         targets[0] = address(handler);
     }
 
-    function invariant_AgentCannotSpendOrFreeze() public view {
+    function invariant_AgentCannotCallOwnerMethodsOrSpend() public view {
         require(!handler.unauthorizedCallSucceeded());
-        require(!account.frozen());
         require(token.balanceOf(address(account)) == 100);
         require(token.balanceOf(PAYEE) == 0 && token.balanceOf(AGENT) == 0);
     }

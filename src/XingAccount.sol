@@ -71,6 +71,9 @@ contract XingAccount {
     event Frozen(bool frozen);
     event MandateSet(address indexed payee, uint256 cap, uint256 budget, uint256 expiresAt);
     event MandateRevoked(address indexed payee);
+    event LatchState(uint256 indexed id, uint8 indexed slot, address indexed payee, bytes nextState);
+    event TrustChanged(address indexed payee, uint8 previous, uint8 current);
+    event RiskSet(address indexed payee, uint256 typicalAmount, uint256 trustCap);
     event PayeeSet(address indexed payee, Payee status);
 
     address private immutable factory;
@@ -88,7 +91,17 @@ contract XingAccount {
     mapping(uint256 => uint256) public dailySpend;
     mapping(bytes32 => uint256) private lastAdmission;
     mapping(bytes32 => bool) private duplicateCleared;
+    mapping(address => uint256) public typicalAmount;
+    mapping(address => uint256) public trustCap;
+    mapping(address => uint8) public trustTier;
+    mapping(uint256 => uint256) private cleanRequestEpoch;
+    mapping(address => uint256) private trustEpoch;
+    uint8 private velocityState;
+    uint8 private panicState;
+    uint256 private velocityWindowId;
+    uint256 private lastBlock;
     bool private entered;
+    uint256 public constant RISK_WINDOW = 10 minutes;
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert Unauthorized();
@@ -127,11 +140,19 @@ contract XingAccount {
 
     function setPayee(address payee, Payee status) external onlyOwner {
         payees[payee] = status;
+        if (status != Payee.Saved) _trust(0, payee, true, false);
         if (status != Payee.Saved && mandates[payee].expiresAt != 0) {
             delete mandates[payee];
             emit MandateRevoked(payee);
         }
         emit PayeeSet(payee, status);
+    }
+
+    function setRisk(address payee, uint256 typical, uint256 cap) external onlyOwner {
+        if (typicalAmount[payee] != typical || cap < trustCap[payee]) _trust(0, payee, true, false);
+        typicalAmount[payee] = typical;
+        trustCap[payee] = cap;
+        emit RiskSet(payee, typical, cap);
     }
 
     function setMandate(address payee, uint256 cap, uint256 budget, uint256 expiresAt) external onlyOwner {
@@ -158,6 +179,8 @@ contract XingAccount {
 
     function unfreeze() external onlyOwner {
         frozen = false;
+        panicState = 0;
+        lastBlock = 0;
         emit Frozen(false);
     }
 
@@ -184,26 +207,31 @@ contract XingAccount {
 
         bytes32 pair = _pair(payee, amount);
         uint8 ordinary = _screen(id, payee, amount, pair);
+        uint8 anomaly = _anomaly(id, payee, amount);
+        ordinary |= anomaly | _velocity(id, payee);
         Mandate storage mandate = mandates[payee];
         bool live = mandate.expiresAt > block.timestamp;
+        bool withinMandate = amount <= mandate.remaining && amount <= mandate.cap;
         uint8 mandated = _check(
             id,
             3,
             abi.encodePacked(
-                _bit(mandate.expiresAt != 0, 0) | _bit(amount <= mandate.remaining && amount <= mandate.cap, 1)
-                    | _bit(live, 2) | _bit(mandate.expiresAt == 0, 3)
+                _bit(mandate.expiresAt != 0, 0) | _bit(withinMandate, 1) | _bit(live, 2)
+                    | _bit(mandate.expiresAt == 0, 3)
             )
         );
-        if (ordinary & 1 != 0 || mandated & 1 != 0) return id;
+        bool blocked = (ordinary | mandated) & 1 != 0;
+        blocked = _panic(id, payee, blocked);
+        if (blocked || anomaly != 0) _trust(id, payee, true, false);
+        if (blocked) return id;
 
         lastAdmission[pair] = block.timestamp + 1;
         delete duplicateCleared[pair];
         payment.status = Status.Pending;
-        if (
-            ordinary == 0 && mandated == 0 && payees[payee] == Payee.Saved && live && amount <= mandate.remaining
-                && amount <= mandate.cap && token.balanceOf(address(this)) >= amount
-        ) {
-            mandate.remaining -= amount;
+        if (ordinary == 0) cleanRequestEpoch[id] = trustEpoch[payee] + 1;
+        bool eligible = live ? mandated == 0 && withinMandate : trustTier[payee] >= 2 && amount <= trustCap[payee];
+        if (ordinary == 0 && eligible && payees[payee] == Payee.Saved && token.balanceOf(address(this)) >= amount) {
+            if (live) mandate.remaining -= amount;
             _settle(id, payment, true);
         }
     }
@@ -215,6 +243,7 @@ contract XingAccount {
     function reject(uint256 id) external onlyOwner {
         Payment storage payment = _pending(id);
         payment.status = Status.Rejected;
+        _trust(id, payment.payee, true, false);
         emit Rejected(id);
     }
 
@@ -272,6 +301,10 @@ contract XingAccount {
             if (_check(id, 4, abi.encodePacked(requested[i], executed[i])) != 0) revert MatchFailed();
         }
         if (recipientAfter - recipientBefore != amount) revert MatchFailed();
+        if (
+            cleanRequestEpoch[id] == trustEpoch[recipient] + 1 && payees[recipient] == Payee.Saved
+                && !_trust(id, recipient, false, true)
+        ) revert InvalidRequest();
         emit Settled(id, automatic);
         emit Receipt(id, recipient, amount);
     }
@@ -299,6 +332,78 @@ contract XingAccount {
         ok = ok && length == 96 && offset == 32 && size == 1 && verdict <= 2 && word == uint256(verdict) << 248;
         emit Decision(id, slot, processor, circuit.id, inputs, ok ? abi.encodePacked(verdict) : bytes(""), "", ok);
         return ok ? verdict : 1;
+    }
+
+    function _anomaly(uint256 id, address payee, uint256 amount) private returns (uint8) {
+        uint256 baseline = typicalAmount[payee];
+        // Division implements strict thresholds without multiplying a user-controlled amount.
+        return _check(
+            id,
+            5,
+            abi.encodePacked(
+                _bit(baseline != 0, 0) | _bit((amount - 1) / 2 >= baseline, 1) | _bit((amount - 1) / 5 >= baseline, 2)
+            )
+        );
+    }
+
+    function _velocity(uint256 id, address payee) private returns (uint8) {
+        uint256 window = block.timestamp / RISK_WINDOW;
+        (uint8 verdict, uint8 next, bool valid) =
+            _step(id, 6, payee, velocityState, _bit(window != velocityWindowId, 0), 3);
+        if (valid) {
+            velocityState = next;
+            velocityWindowId = window;
+        }
+        return verdict;
+    }
+
+    function _trust(uint256 id, address payee, bool reset, bool clean) private returns (bool) {
+        if (reset) ++trustEpoch[payee];
+        uint8 previous = trustTier[payee];
+        (uint8 verdict, uint8 next, bool valid) = _step(id, 7, payee, previous, _bit(reset, 0) | _bit(clean, 1), 3);
+        uint8 current = valid && verdict == 0 && !reset ? next : 0;
+        trustTier[payee] = current;
+        if (current != previous) emit TrustChanged(payee, previous, current);
+        return valid && verdict == 0;
+    }
+
+    function _panic(uint256 id, address payee, bool blocked) private returns (bool) {
+        bool outside = lastBlock == 0 || block.timestamp - lastBlock >= RISK_WINDOW;
+        (uint8 verdict, uint8 next, bool valid) =
+            _step(id, 8, payee, panicState, _bit(blocked, 0) | _bit(outside, 1), 1);
+        if (!valid || verdict != 0) {
+            frozen = true;
+            emit Frozen(true);
+        }
+        if (valid) panicState = next;
+        lastBlock = blocked ? block.timestamp : 0;
+        return blocked || frozen;
+    }
+
+    function _step(uint256 id, uint8 slot, address payee, uint8 previous, uint8 pins, uint8 maxState)
+        private
+        returns (uint8 verdict, uint8 next, bool valid)
+    {
+        CircuitRegistry.Circuit memory circuit = registry.get(slot);
+        bytes memory inputs = abi.encodePacked(pins);
+        bytes memory preState = abi.encodePacked(previous);
+        bytes memory data = abi.encodeCall(ITapeOut.step, (circuit.id, preState, inputs));
+        uint256[6] memory words;
+        address processor = address(circuit.processor);
+        assembly ("memory-safe") {
+            valid := staticcall(400000, processor, add(data, 32), mload(data), words, 192)
+            valid := and(valid, eq(returndatasize(), 192))
+        }
+        next = uint8(words[3] >> 248);
+        verdict = uint8(words[5] >> 248);
+        valid = valid && words[0] == 64 && words[1] == 128 && words[2] == 1 && words[4] == 1
+            && words[3] == uint256(next) << 248 && words[5] == uint256(verdict) << 248 && next <= maxState
+            && verdict <= 2;
+        emit Decision(
+            id, slot, processor, circuit.id, inputs, valid ? abi.encodePacked(verdict) : bytes(""), preState, valid
+        );
+        if (valid) emit LatchState(id, slot, payee, abi.encodePacked(next));
+        else verdict = 1;
     }
 
     function _pending(uint256 id) private view returns (Payment storage payment) {
