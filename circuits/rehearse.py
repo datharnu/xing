@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FACTORY = "0x1f09DAeFA827f02CBb40967cc91b259763760761"
 FORK = "http://127.0.0.1:18545"
 BEM = "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952"
+USDT0 = "0x779Ded0c9e1022225f8E0630b35a9b54bE713736"
 PROTOCOL_WALLET = "0x571d447f4f24688eC35Ccf07f1D6993655F6aF15"
 
 
@@ -248,14 +249,31 @@ def rehearse_settlement(owner, entries):
     cast("rpc", "anvil_setBalance", agent, hex(10**18))
     registry = deploy_contract(owner, "src/CircuitRegistry.sol:CircuitRegistry",
                                "[" + ",".join(entries) + "]")
-    token = deploy_contract(owner, "test/XingAccount.t.sol:Token")
+    amount = 5_000_000
+    holder = os.environ.get("XLAYER_FORK_USDT0_HOLDER")
+    token = USDT0 if holder else deploy_contract(owner, "test/XingAccount.t.sol:Token")
+    if holder:
+        if number(token, "decimals()(uint8)") != 6:
+            raise RuntimeError("Expected six USDT0 decimals")
+        balance = int(call(token, "balanceOf(address)(uint256)", holder).split()[0])
+        if balance < amount:
+            raise RuntimeError(f"Fork USDT0 holder needs {amount} base units, has {balance}")
+        cast("rpc", "anvil_impersonateAccount", holder)
+        cast("rpc", "anvil_setBalance", holder, hex(10**18))
+        send(holder, token, "transfer(address,uint256)", owner, amount, value=0)
+
     factory = deploy_contract(owner, "src/XingFactory.sol:XingFactory", token, registry)
+    if holder:
+        send(owner, token, "approve(address,uint256)", factory, amount, value=0)
     created = send(owner, factory, "create(address,(uint256,uint256,uint256,uint256,uint256),address[],uint256)",
-                   agent, "(100000000,100000000,50000000,3600,3600)", "[]", 0, value=0)
+                   agent, "(100000000,100000000,50000000,3600,3600)", "[]",
+                   amount if holder else 0, value=0)
     topics = event(created, factory, "AccountCreated(address,address,address)")
     account = "0x" + topics[2][-40:]
-    amount = 5_000_000
-    send(owner, token, "mint(address,uint256)", account, amount, value=0)
+    if not holder:
+        send(owner, token, "mint(address,uint256)", account, amount, value=0)
+    if int(call(token, "balanceOf(address)(uint256)", account).split()[0]) != amount:
+        raise RuntimeError("The Xing account did not receive exactly the demo deposit")
     blank = "0x" + "00" * 32
     requested = send(agent, account, "request(address,uint256,bytes32,bytes32)",
                      recipient, amount, blank, blank, value=0)
@@ -279,7 +297,8 @@ def rehearse_settlement(owner, entries):
     if replayed != 60:
         raise RuntimeError(f"Expected 60 request and settlement decisions, replayed {replayed}")
     print(f"Replayed {replayed} decisions at the recorded fork blocks", flush=True)
-    print(f"Fork settlement passed with a test token: request {request_id}, "
+    asset = "USDT0" if holder else "a test token"
+    print(f"Fork settlement passed with {asset}: request {request_id}, "
           f"request gas {int(str(requested['gasUsed']), 0)}, "
           f"settlement gas {int(str(settled['gasUsed']), 0)}", flush=True)
 

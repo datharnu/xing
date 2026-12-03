@@ -22,3 +22,12 @@ XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
 ```
 
 This mode uses the deployed TapeOut processor implementation on the fork and a local test ERC-20. It prints measured request and settlement gas after a matching receipt.
+
+To exercise the X Layer USDT0 contract and the factory's initial deposit on the
+fork, set `XLAYER_FORK_USDT0_HOLDER` to a public address with at least 5 USDT0
+at the fork block. The script impersonates that address only inside Anvil.
+
+```sh
+XLAYER_FORK_USDT0_HOLDER=0xYOUR_PUBLIC_ADDRESS \
+XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
+```
