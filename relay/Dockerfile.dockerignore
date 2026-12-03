@@ -1,0 +1,5 @@
+**
+!circuits/
+!circuits/*.py
+!relay/
+!relay/start.sh

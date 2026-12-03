@@ -15,14 +15,47 @@ python3 -B circuits/relay_alerts.py --herald HERALD_ADDRESS --account RELAY_KEYS
 
 ## Mainnet evidence
 
-- Herald: `0xe784a435f3b2da5a3c633b44c271a299499fdf4d`.
+- Original herald: `0xe784a435f3b2da5a3c633b44c271a299499fdf4d`.
 - Circuit #1 sent a public “Settled request #1” alert to the unopened circuit #2 inbox at `0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed`. [Delivery transaction](https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9).
-- The Hub returned inbox count 1 and the expected sender at index 0. Independently computing `keccak256(ref || keccak256(payload))` from the 123-byte public payload matched `inboxAt`: `0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d`. The Xing console includes a read-only proof view at `/inbox`. Official TapeSend inbox UI display and continuous relaying are pending.
+- The Hub returned inbox count 1 and the expected sender at index 0. Independently computing `keccak256(ref || keccak256(payload))` from the 123-byte public payload matched `inboxAt`: `0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d`. The Xing console includes a read-only proof view at `/inbox`.
 
 Protocol reference. [TAP-10](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md)
 
-### Planned restricted relay
+### Restricted herald migration
 
 The restricted herald exposes `post(to, ref, payload)`. It checks the crier, destination, current request status, and exact payload generated from the Xing account. Only the owner can rotate the crier, pause alerts, or reclaim the circuit. The public message includes the request ID, status, amount in USDT0 base units, and the last eight hex characters of the payee address.
 
-`circuits/watch_alerts.py` preflights each eligible state and uses the dedicated crier keystore for optional broadcast. The polling relay can only see states that still exist when it polls. A pending request that settles or expires between polls may only produce the later alert. The restricted herald and relay are not deployed. Local authorization tests pass. The mainnet fork rehearsal is required before migration.
+`circuits/watch_alerts.py` preflights each eligible state and uses the dedicated crier keystore for optional broadcast. The polling relay can only see states that still exist when it polls. A pending request that settles or expires between polls may only produce the later alert. Local authorization tests passed. The X Layer fork rehearsal passed at block 77546258. The migration reused circuit #1 and paid 0.000021270241063512 OKB across three successful transactions.
+
+- Deployed restricted herald `0x240dE4C112A23E206C41a2b805F12D9AE4B85599` with crier `0x295E4685ca82a320C493BD06e0A3457Dc4859f98`. [Deployment receipt](https://www.oklink.com/x-layer/tx/0x21cc8c7f1dfa68271b921db5ea6f45346a9c0a05883340bbc9c8db8610106bbf).
+- Returned circuit #1 to the owner. [Reclaim receipt](https://www.oklink.com/x-layer/tx/0xaeb906c03dda4c470a3221fbfd46a9f147aacafd923eed312175a6adfe55fb38).
+- Transferred circuit #1 from the owner to the restricted herald. [Transfer receipt](https://www.oklink.com/x-layer/tx/0x0f224a2301a6aa463739d880931f2b10710272104208d72cd59465797e7f5533).
+
+The crier received 0.00003 OKB for alert gas. The funding fee was 0.000000420000021 OKB. [Funding receipt](https://www.oklink.com/x-layer/tx/0xc4a35e9d912732bcaf3c6be1e4c22943fd4a055df1763c698ce7cd9a6d17d10c).
+
+The one-time crier run delivered three settled alerts. Each successful receipt contains the Hub send and the herald delivery event for the same inbox endpoint. Execution gas cost 0.000012997453426146 OKB total.
+
+- Request #2, inbox index 1. [Receipt](https://www.oklink.com/x-layer/tx/0xbc989b3dc7a99933f2e53918bfa685854d661144cfb94b8afeab18fec57fc7c2).
+- Request #3, inbox index 2. [Receipt](https://www.oklink.com/x-layer/tx/0x2668213c180508819f5383536fb8fd7a660e29d84f76008da96ef5c545641bc7).
+- Request #5, inbox index 3. [Receipt](https://www.oklink.com/x-layer/tx/0x29020a2b648a2f35a01d2633cdf78f8feb447743d6bba011555bbc228af86ef1).
+
+A direct Hub read confirmed four total inbox messages after the one-time run. Continuous read-only polling ran successfully. It found no eligible alerts, quoted 0 OKB for each poll, and showed a crier balance of 0.000017002546573854 OKB. The unattended relay first started on the Mac and was then moved to Railway. The first hosted delivery is verified below. Start it at request ID 2 to avoid repeating the confirmed settled alert for request #1. The hosted fallback viewer verified the original alert digest and displayed four inbox entries without a wallet. [Fallback inbox viewer](https://xing-psi-blond.vercel.app/inbox). Official TapeSend inbox display remains blocked by the client’s X Layer Hub implementation check. The official source client at commit `ebf861b` read five entries from circuit #2 at block `0x49f9111` and passed its circuit check. It hid the entries because the live Hub implementation `0xf6b86f44bd039bacc8d3670971d556202d579261` differs from the only allow-listed X Layer implementation, `0xdcc57797089ebd9f26e686379a4323f353a3f9c6`. The verified DeWEB upload and activation receipts are recorded in the [DeWEB notes](../deweb/README.md).
+
+
+### Unattended judging limits
+
+The local relay can sign only the X Layer `post` call to the deployed Xing herald using the dedicated crier keystore. It simulates and estimates each alert before sending. The deployed contract enforces the crier role, canonical public payload, and one delivery per request and status. The public body contains request ID, status, amount, and payee suffix.
+
+The local process allows 230,000 gas and 40,000,001 wei per gas per attempt, up to 0.00000920000023 OKB in execution gas. The same local ledger allows ten attempts per day in Africa/Lagos time, including attempts with uncertain outcomes. The process requires enough crier balance for the full cap and refuses a balance above 0.02 OKB. Approval expires at the end of December 17, 2026 in Lagos. The operator confirmed the updated Railway deployment started. The gas limits, daily counter, and expiry apply to the local relay. Anyone with the crier key could bypass those local limits and spend its balance, but the contract still limits its herald permissions. After judging, stop the relay and separately simulate and approve sweeping any remaining OKB.
+
+### Hosted relay cutover
+
+The Docker worker uses the Xing repository root as its build context and `relay/Dockerfile` as its Dockerfile. It starts in read-only mode and prints the X Layer crier balance and fee estimate on each poll. Run one background worker with a 1 GB persistent disk mounted at `/var/data`. No public port is needed.
+
+Before enabling broadcast, verify the hosted read-only logs, stop the local relay, and preserve the local daily counter in `/var/data/xing/crier-daily.sqlite3`. Check for any transaction with an uncertain outcome before switching hosts. If the ledger cannot be migrated, keep the host read-only until the next Lagos calendar day so the switch cannot reset that day's cap.
+
+On Render, configure the encrypted crier keystore as the host secret file `xing-crier` and its unlock password as the host secret file `xing-crier-password`. Set `XING_RELAY_MODE=broadcast`. The worker requires the persistent disk and uses the existing gas caps and expiry. Remove both host secrets and suspend the worker after judging.
+
+Railway deployed the worker in read-only mode and completed two X Layer polls. Both showed a crier balance of 0.000017002546573854 OKB and no eligible alerts. [Railway deployment](https://railway.com/project/62735f0f-648d-487b-8678-edc99eae14be/service/1bc720e8-6f02-434d-93fe-2294f90cb83d?id=60a73235-df33-403d-9e79-dd832d608ada).
+
+On Railway, use a volume mounted at `/var/data` and sealed service variables named `XING_CRIER_KEYSTORE_JSON` and `XING_CRIER_PASSWORD` when ready to switch to broadcast. The Mac relay was stopped with zero attempts in its daily ledger. Railway mounted the persistent volume and entered broadcast mode after validating the dedicated crier keystore. The first hosted alert was delivered successfully. The agent created pending request #7 at block 77563234 without transferring USDT0. Railway simulated the alert and posted it 12 seconds later at block 77563246. The Hub and herald logs agree on the owner endpoint and zero-based inbox index 4. The public message reads “Pending request #7 | amount: 1 USDT0 base units | payee ending 0000dead”. The hosted alert used 212,012 gas and paid 0.000004240240212012 OKB, with zero L1 fee. [Agent request](https://www.oklink.com/x-layer/tx/0xb601f0ed59f642dfdbad3d12a25550e056a6c6d31445deef6aa9bcea0037bb44) · [Railway alert receipt](https://www.oklink.com/x-layer/tx/0x44c17a039e4c0d474e9afe00615be465984dcdce7c8f34fc5228a2561530ebc7).
