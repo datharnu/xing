@@ -14,9 +14,16 @@ FORK = "http://127.0.0.1:18545"
 
 
 def cast(*args):
-    return subprocess.check_output(
-        ["cast", *map(str, args), "--rpc-url", FORK], text=True
-    ).strip()
+    result = subprocess.run(
+        ["cast", *map(str, args), "--rpc-url", FORK],
+        capture_output=True, text=True,
+    )
+    if result.returncode:
+        details = "\n".join(
+            output.strip() for output in (result.stderr, result.stdout) if output.strip()
+        )
+        raise RuntimeError(f"cast {args[0]} failed for {args[1:3]}: {details or 'no output'}")
+    return result.stdout.strip()
 
 
 def call(address, signature, *args):
@@ -24,6 +31,7 @@ def call(address, signature, *args):
 
 
 def send(address, signature, *args, value):
+    cast("call", address, signature, *args, "--from", SENDER, "--value", value)
     raw = cast(
         "send", address, signature, *args, "--from", SENDER,
         "--unlocked", "--value", value, "--json",
@@ -116,4 +124,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as error:
+        raise SystemExit(str(error)) from None
