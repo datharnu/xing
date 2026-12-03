@@ -67,3 +67,7 @@ The run used a disposable fork and a test ERC-20. Mainnet publication and settle
 ## Phase 5 USDT0 rehearsal
 
 The user's latest-block X Layer fork rehearsal used the real USDT0 contract at 0x779Ded0c9e1022225f8E0630b35a9b54bE713736. The factory funded the new account with 5000000 USDT0 base units, the agent's settlement simulation reverted with Unauthorized, and owner settlement paid the stored recipient exactly 5000000 base units. The run matched 92 circuit checks and replayed all 60 account decisions at their recorded fork blocks. Observed gas was 808093 for request and 8291094 for settlement. All nine circuit hashes matched the Phase 4 run. The run was confined to Anvil. Mainnet deployment remains pending.
+
+## X Layer mainnet deployment
+
+The completed chain-196 deployment recorded processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`, registry `0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c`, and Xing factory `0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88`. Circuit IDs 1 through 9 were published and their stored bytes were checked against Xing's original netlists. See the [deployment manifest](../deployments/xlayer.json) for the transaction hashes and netlist hashes. The demo account and live settlement scenarios are pending.
