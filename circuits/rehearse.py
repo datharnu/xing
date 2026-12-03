@@ -1,0 +1,119 @@
+"""Publish Xing's initial circuits on a disposable X Layer Anvil fork."""
+
+import json
+import os
+import subprocess
+import time
+
+from combinational import build, evaluate
+
+
+FACTORY = "0x1f09DAeFA827f02CBb40967cc91b259763760761"
+SENDER = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+FORK = "http://127.0.0.1:18545"
+
+
+def cast(*args):
+    return subprocess.check_output(
+        ["cast", *map(str, args), "--rpc-url", FORK], text=True
+    ).strip()
+
+
+def call(address, signature, *args):
+    return cast("call", address, signature, *args)
+
+
+def send(address, signature, *args, value):
+    raw = cast(
+        "send", address, signature, *args, "--from", SENDER,
+        "--unlocked", "--value", value, "--json",
+    )
+    receipt = json.loads(raw)
+    if int(str(receipt["status"]), 0) != 1:
+        raise RuntimeError(f"Fork transaction reverted: {receipt['transactionHash']}")
+    return receipt
+
+
+def number(address, signature):
+    return int(call(address, signature).split()[0])
+
+
+def event(receipt, address, signature):
+    topic = subprocess.check_output(["cast", "keccak", signature], text=True).strip()
+    matches = [
+        log["topics"] for log in receipt["logs"]
+        if log["address"].lower() == address.lower() and log["topics"][0] == topic
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(f"Expected one {signature} event")
+    return matches[0]
+
+
+def rehearse():
+    circuits = build()
+    deployment = send(
+        FACTORY,
+        "createCPU(string,string,string,uint256,uint256)",
+        "Xing", "XING", "Request-only agent payment screening", 10000, 0,
+        value=number(FACTORY, "deployFee()(uint256)"),
+    )
+    topics = event(deployment, FACTORY, "CPUCreated(address,address,address,string,uint256,uint256)")
+    processor, transistors = ("0x" + topic[-40:] for topic in topics[1:3])
+    print(f"Fork processor {processor}, transistors {transistors}", flush=True)
+
+    nand_count = sum(len(circuit.gates) for circuit in circuits.values())
+    mint_fee = number(transistors, "protocolFee()(uint256)")
+    publication_fee = number(processor, "TAPEOUT_FEE()(uint256)")
+    send(transistors, "mint(uint256,uint256)", 0, nand_count, value=mint_fee)
+    print(f"Minted {nand_count} NAND transistors for {mint_fee} wei", flush=True)
+
+    for name, circuit in circuits.items():
+        netlist = circuit.encode()
+        encoded = "0x" + netlist.hex()
+        receipt = send(processor, "tapeout(bytes,uint32,uint32)", encoded, circuit.width, 2,
+                       value=publication_fee)
+        topics = event(receipt, processor, "TapedOut(uint256,address,uint32,uint32)")
+        circuit_id = int(topics[1], 16)
+        actual = call(processor, "netlist(uint256)(bytes)", circuit_id)
+        if actual.lower() != encoded:
+            raise RuntimeError(f"{name}: published bytes differ")
+        samples = range(1 << circuit.width)
+        if circuit.width == 16:
+            samples = (0, 1, 0x0101, 0x8000, 0x0080, 0x8080, 0x00ff, 0xffff)
+        for packed in samples:
+            inputs = "0x" + packed.to_bytes((circuit.width + 7) // 8, "little").hex()
+            output = call(processor, "eval(uint256,bytes)(bytes)", circuit_id, inputs)
+            if output != f"0x{evaluate(netlist, circuit.width, packed):02x}":
+                raise RuntimeError(f"{name}: eval mismatch for {inputs}")
+        digest = subprocess.check_output(["cast", "keccak", encoded], text=True).strip()
+        print(f"{name}: circuit {circuit_id}, {len(samples)} eval checks, keccak256 {digest}",
+              flush=True)
+
+
+def main():
+    rpc = os.environ.get("XLAYER_RPC_URL", "https://rpc.xlayer.tech")
+    with subprocess.Popen(
+        ["anvil", "--fork-url", rpc, "--chain-id", "196", "--port", "18545", "--silent"]
+    ) as anvil:
+        try:
+            for _ in range(60):
+                if anvil.poll() is not None:
+                    raise RuntimeError("Anvil could not start the X Layer fork")
+                probe = subprocess.run(
+                    ["cast", "chain-id", "--rpc-url", FORK],
+                    capture_output=True, text=True,
+                )
+                if probe.returncode == 0:
+                    if probe.stdout.strip() != "196" or anvil.poll() is not None:
+                        raise RuntimeError("Expected the local X Layer fork")
+                    rehearse()
+                    return
+                time.sleep(0.5)
+            raise RuntimeError("Timed out waiting for the X Layer fork")
+        finally:
+            anvil.terminate()
+            anvil.wait(timeout=10)
+
+
+if __name__ == "__main__":
+    main()
