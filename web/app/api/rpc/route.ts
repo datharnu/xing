@@ -1,6 +1,6 @@
 const methods = new Set([
   "eth_call", "eth_blockNumber", "eth_getBlockByNumber", "eth_getTransactionReceipt",
-  "eth_getTransactionByHash", "eth_chainId", "eth_getLogs",
+  "eth_getTransactionByHash", "eth_chainId", "eth_getLogs", "eth_getBalance",
 ]);
 
 export async function POST(request: Request) {

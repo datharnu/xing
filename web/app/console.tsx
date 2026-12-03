@@ -2,7 +2,7 @@
 
 import Overview from "./overview";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { encodeFunctionData, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
+import { encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
   accountAbi, accountSnapshot, amount, deployment, explain, explorer, factory, factoryAbi, findRequest,
   getAddress, money, names, payments, reader, readProof, replay, short, statuses, token,
@@ -104,6 +104,25 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
   </div>;
 }
 
+type Setting = "Account" | "Funds" | "Payee book" | "Mandates" | "Agent";
+type Theme = "light" | "dark" | "system";
+const settings: Setting[] = ["Account", "Funds", "Payee book", "Mandates", "Agent"];
+const themes: Theme[] = ["light", "dark", "system"];
+
+function SettingsSection({ id, title, description, children }: {
+  id: string; title: string; description: string; children: ReactNode;
+}) {
+  return <section className="set-sec" aria-labelledby={id}>
+    <div className="set-intro"><h2 className="h-sec" id={id}>{title}</h2><p className="covenant-note">{description}</p></div>
+    {children}
+  </section>;
+}
+
+function SettingsRow({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+  return <div className="set-row"><div><p className="set-row-t">{title}</p>
+    {description && <p className="set-row-s">{description}</p>}</div><div className="set-row-c">{children}</div></div>;
+}
+
 type Demo = {
   account: string; anomaly: string; manual: string; automatic: string;
   replayed: number; requestTransactions: Record<string, string>;
@@ -111,6 +130,7 @@ type Demo = {
 
 export default function Console({ demo, initialMode }: { demo: Demo; initialMode: "demo" | "workspace" }) {
   const [view, setView] = useState<View>("Overview");
+  const [setting, setSetting] = useState<Setting>("Account");
   const [wallet, setWallet] = useState<Address>();
   const [walletOption, setWalletOption] = useState<WalletOption>();
   const [walletChoices, setWalletChoices] = useState<WalletOption[]>([]);
@@ -138,7 +158,9 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
   const navigation = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLDialogElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [theme, setTheme] = useState<Theme>("dark");
   const [light, setLight] = useState(false);
+  const [walletBalance, setWalletBalance] = useState<bigint>();
   const [scrolled, setScrolled] = useState(false);
   const isOwner = !demoMode && !!wallet && wallet === snapshot?.owner;
   const isAgent = !demoMode && !!wallet && wallet === snapshot?.agent;
@@ -165,9 +187,8 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
   }
 
   useEffect(() => {
-    const theme = window.localStorage.getItem("xing-theme") === "light";
-    setLight(theme);
-    document.documentElement.dataset.theme = theme ? "light" : "dark";
+    const saved = window.localStorage.getItem("xing-theme");
+    if (saved === "light" || saved === "dark" || saved === "system") setTheme(saved);
     setCollapsed(window.localStorage.getItem("xing-sidebar-collapsed") === "true");
 
     const onScroll = () => setScrolled(window.scrollY > 4);
@@ -189,11 +210,36 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     };
   }, []);
 
-  function toggleTheme() {
-    const next = light ? "dark" : "light";
-    setLight(next === "light");
-    document.documentElement.dataset.theme = next;
+  useEffect(() => {
+    const scheme = window.matchMedia("(prefers-color-scheme: light)");
+    const update = () => {
+      const light = theme === "light" || (theme === "system" && scheme.matches);
+      setLight(light);
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+    };
+    update();
+    if (theme !== "system") return;
+    scheme.addEventListener("change", update);
+    return () => scheme.removeEventListener("change", update);
+  }, [theme]);
+
+  useEffect(() => {
+    setWalletBalance(undefined);
+    if (view !== "Account" || setting !== "Account" || !wallet) return;
+    let current = true;
+    void reader.getBalance({ address: wallet }).then((balance) => {
+      if (current) setWalletBalance(balance);
+    }).catch(() => {});
+    return () => { current = false; };
+  }, [wallet, view, setting, transaction]);
+
+  function setThemePreference(next: Theme) {
+    setTheme(next);
     window.localStorage.setItem("xing-theme", next);
+  }
+
+  function toggleTheme() {
+    setThemePreference(light ? "dark" : "light");
   }
 
   function toggleSidebar() {
@@ -538,8 +584,8 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
           </div>
         </div>
       </section>}
-      <div className="workspace">
-        {view !== "Overview" && <div className="chead">
+      <div className={`workspace${view === "Account" ? " set-page" : ""}`}>
+        {view !== "Overview" && view !== "Account" && <div className="chead">
           <div className="chead-id"><span className="identity-mark" aria-hidden="true" /><div>
             <div className="name"><h1>Xing payments</h1><span className="covenant-label">USDT0</span></div>
             <p className="covenant-note">{demoMode ? "Read-only mainnet demo" : account ? short(account) : "Account setup"}</p>
@@ -547,11 +593,24 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
           {view === "Requests" && snapshot && account && <button className="secondary" disabled={!!busy}
             onClick={() => void run("Refreshing requests", () => openAccount(account, demoMode))}>Refresh requests</button>}
         </div>}
-        <nav className="worktabs" aria-label="Xing account pages">
+        {view === "Account" ? <>
+          <header className="set-head">
+            <h1 className="h-page">Settings</h1>
+            <p className="covenant-note">Your wallet, Xing account, and payment permissions.</p>
+          </header>
+          <nav className="worktabs set-tabs" aria-label="Settings">
+            {settings.map((tab) => <span className="set-tab" key={tab}>
+              {tab === "Payee book" && <span className="set-sep" aria-hidden="true" />}
+              <button aria-current={setting === tab ? "page" : undefined} onClick={() => setSetting(tab)}>
+                <Icon name={tab === "Funds" ? "wallet" : tab === "Agent" ? "Requests" : tab === "Account" ? "Account" : "shield"} />{tab}
+              </button>
+            </span>)}
+          </nav>
+        </> : <nav className="worktabs" aria-label="Xing account pages">
           {views.map((tab) => <button key={tab} aria-current={view === tab ? "page" : undefined} onClick={() => navigate(tab)}>
             <Icon name={tab} />{tab}
           </button>)}
-        </nav>
+        </nav>}
 
         {busy && <p className="notice" role="status">{busy}…</p>}
         {error && <p className="notice danger" role="alert">{error}</p>}
@@ -653,30 +712,68 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
           </div></Panel>
         </div>}
 
-        {view === "Account" && <div className="columns">
-          <Panel title={account || demoMode ? "Account details" : "Create an account"} aside={snapshot && <Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? "Frozen" : "Active"}</Badge>}>
-            {demoMode && !account ? <div className="empty">Open the mainnet demo to load its account details.</div>
-              : !account ? <form className="form" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
-              <Field name="agent" label="Request-only agent address" placeholder="0x…" />
-              <div className="field-grid"><Field name="deposit" label="Initial deposit (USDT0)" defaultValue="0" numeric />
-                <Field name="single" label="Per-payment limit (USDT0)" defaultValue="1" numeric />
-                <Field name="daily" label="Daily limit (USDT0)" defaultValue="5" numeric />
-                <Field name="autoPay" label="Automatic limit (USDT0)" defaultValue="0" numeric /></div>
-              <p className="muted">The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.</p>
-              <button className="primary" disabled={!wallet || !!busy}>Create Xing account</button>
-              {!wallet && <small className="muted">Connect the owner wallet to continue.</small>}
-            </form> : snapshot && <div className="detail"><dl className="kv"><dt>Account</dt><dd><Link type="address" value={account} /></dd>
-              <dt>Owner</dt><dd><Link type="address" value={snapshot.owner} /></dd><dt>Agent</dt><dd><Link type="address" value={snapshot.agent} /></dd>
-              <dt>Balance</dt><dd className="mono">{money(snapshot.balance)} USDT0</dd>
-              <dt>Daily limit</dt><dd className="mono">{money(snapshot.limits[1])} USDT0</dd></dl>
-              {isOwner && <button className="secondary" disabled={!!busy} onClick={() => void run("Confirm account status in wallet", async () => {
-                await send(account, encodeFunctionData({ abi: accountAbi, functionName: snapshot.frozen ? "unfreeze" : "freeze" }));
-                await openAccount(account);
-              })}>{snapshot.frozen ? "Unfreeze account" : "Freeze account"}</button>}
-            </div>}
-          </Panel>
-          {account && isOwner && <div className="stack">
-            <Panel title="Move funds"><form className="form" onSubmit={(event) => submit(event, "Confirm USDT0 transfer in wallet", async (form) => {
+        {view === "Account" && <div className="set-body" key={setting}>
+          {setting === "Account" && <>
+            <SettingsSection id="settings-wallet" title="Wallet" description="The wallet you use to authorize transactions in Xing.">
+              {wallet && !demoMode ? <div className="set-card set-wallet">
+                <div className="set-wallet-id"><span className="identity-mark" aria-hidden="true" />
+                  <div><Link type="address" value={wallet}><span className="mono">{wallet}</span></Link>
+                    <span className="covenant-note">Connected with {walletOption?.name ?? "a browser wallet"}</span></div>
+                </div>
+                <div className="set-wallet-bal"><span className="covenant-label">X Layer balance</span>
+                  <span>{walletBalance === undefined ? "—" : `${formatEther(walletBalance)} OKB`}</span></div>
+                <div className="row wrap-ok set-wallet-actions">
+                  <a className="secondary" href={`${explorer}/address/${wallet}`} target="_blank" rel="noreferrer">View on OKLink <Icon name="arrow" /></a>
+                  <button className="secondary" disabled={!!busy} onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
+                  <button className="quiet" disabled={!!busy} onClick={disconnectWallet}>Disconnect</button>
+                </div>
+              </div> : <div className="set-card set-empty">
+                <span className="icon-tile"><Icon name="wallet" /></span>
+                <div><p className="h-card">{demoMode ? "Read-only demo" : "No wallet connected"}</p>
+                  <p className="covenant-note">{demoMode ? "You can inspect the demo account without signing in." : "Connect a browser wallet to create or manage a Xing account."}</p></div>
+                {demoMode ? <a className="secondary" href="/app">My workspace</a>
+                  : <button className="primary" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />Connect</button>}
+              </div>}
+            </SettingsSection>
+
+            <SettingsSection id="settings-account" title="Xing account" description="The contract that holds USDT0 and screens payment requests.">
+              {account && snapshot ? <div className="set-card set-rows">
+                <SettingsRow title="Account" description="Registered on X Layer mainnet."><Link type="address" value={account} /></SettingsRow>
+                <SettingsRow title="Owner" description="Authorizes settlement, withdrawals, and policy changes."><Link type="address" value={snapshot.owner} /></SettingsRow>
+                <SettingsRow title="Request-only agent"><Link type="address" value={snapshot.agent} /></SettingsRow>
+                <SettingsRow title="Payment status" description={snapshot.frozen ? "Settlement is paused." : "The account can screen requests and settle eligible payments."}>
+                  <div className="actions"><Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? "Frozen" : "Active"}</Badge>
+                    {isOwner && <button className="secondary" disabled={!!busy} onClick={() => void run("Confirm account status in wallet", async () => {
+                      await send(account, encodeFunctionData({ abi: accountAbi, functionName: snapshot.frozen ? "unfreeze" : "freeze" }));
+                      await openAccount(account);
+                    })}>{snapshot.frozen ? "Unfreeze account" : "Freeze account"}</button>}</div>
+                </SettingsRow>
+              </div> : demoMode ? <div className="set-card covenant-note">Open the mainnet demo to load its account details.</div>
+                : <form className="set-card" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
+                  <Field name="agent" label="Request-only agent address" placeholder="0x…" />
+                  <div className="field-grid"><Field name="deposit" label="Initial deposit (USDT0)" defaultValue="0" numeric />
+                    <Field name="single" label="Per-payment limit (USDT0)" defaultValue="1" numeric />
+                    <Field name="daily" label="Daily limit (USDT0)" defaultValue="5" numeric />
+                    <Field name="autoPay" label="Automatic limit (USDT0)" defaultValue="0" numeric /></div>
+                  <p className="covenant-note">The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.</p>
+                  <button className="primary" disabled={!wallet || !!busy}>Create Xing account</button>
+                </form>}
+            </SettingsSection>
+
+            <SettingsSection id="settings-preferences" title="Preferences" description="Kept in this browser only.">
+              <div className="set-card set-rows"><SettingsRow title="Theme" description="Light, dark, or follow your system.">
+                <div className="seg" aria-label="Theme">{themes.map((option) => <button key={option} aria-pressed={theme === option}
+                  onClick={() => setThemePreference(option)}>{option[0].toUpperCase() + option.slice(1)}</button>)}</div>
+              </SettingsRow></div>
+            </SettingsSection>
+          </>}
+
+          {setting === "Funds" && <SettingsSection id="settings-funds" title="Funds" description="View your Xing balance and move USDT0 between the account and its owner wallet.">
+            <div className="set-card set-rows">
+              <SettingsRow title="Account balance" description="USDT0 held by the Xing contract."><span className="mono">{snapshot ? money(snapshot.balance) : "—"} USDT0</span></SettingsRow>
+              <SettingsRow title="Daily limit"><span className="mono">{snapshot ? money(snapshot.limits[1]) : "—"} USDT0</span></SettingsRow>
+            </div>
+            {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm USDT0 transfer in wallet", async (form) => {
               const value = amount(String(form.get("amount")));
               if (value === 0n) throw new Error("Enter an amount above zero.");
               const withdraw = form.get("direction") === "withdraw";
@@ -684,21 +781,30 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
                 ? encodeFunctionData({ abi: accountAbi, functionName: "withdraw", args: [value] })
                 : encodeFunctionData({ abi: tokenAbi, functionName: "transfer", args: [account, value] }));
               await openAccount(account);
-            })}><label className="field"><span>Action</span><select name="direction"><option value="deposit">Deposit to Xing</option><option value="withdraw">Withdraw to owner</option></select></label>
-              <Field name="amount" label="Amount (USDT0)" numeric /><button className="primary" disabled={!!busy}>Continue in wallet</button></form></Panel>
-            <Panel title="Payee book"><form className="form" onSubmit={(event) => submit(event, "Confirm payee update in wallet", async (form) => {
+            })}><h3 className="h-card">Move funds</h3><div className="field-grid"><label className="field"><span>Action</span>
+                <select name="direction"><option value="deposit">Deposit to Xing</option><option value="withdraw">Withdraw to owner</option></select></label>
+              <Field name="amount" label="Amount (USDT0)" numeric /></div><button className="primary" disabled={!!busy}>Continue in wallet</button></form>
+              : <p className="covenant-note">{demoMode ? "This demo is read-only." : "Connect the account owner to move funds."}</p>}
+          </SettingsSection>}
+
+          {setting === "Payee book" && <SettingsSection id="settings-payees" title="Payee book" description="Set recipient status and the amounts used to screen future requests.">
+            {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm payee update in wallet", async (form) => {
               const payee = addressOf(String(form.get("payee")));
               const status = Number(form.get("status"));
+              const risk = status === 2 ? [amount(String(form.get("typical"))), amount(String(form.get("cap")))] as const : undefined;
               await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setPayee", args: [payee, status] }));
-              if (status === 2) await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setRisk",
-                args: [payee, amount(String(form.get("typical"))), amount(String(form.get("cap")))] }));
+              if (risk) await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setRisk", args: [payee, ...risk] }));
             })}><Field name="payee" label="Recipient address" placeholder="0x…" />
               <label className="field"><span>Payee status</span><select name="status"><option value="2">Saved</option><option value="1">Cooling off</option><option value="3">Blocked</option><option value="0">Remove</option></select></label>
               <div className="field-grid"><Field name="typical" label="Typical amount (USDT0)" defaultValue="0" numeric />
                 <Field name="cap" label="Trust cap (USDT0)" defaultValue="0" numeric /></div>
               <small className="muted">Saving a payee asks for a second confirmation to set its risk limits.</small>
-              <button className="secondary" disabled={!!busy}>Update payee</button></form></Panel>
-            <Panel title="Auto-pay mandate"><form className="form" onSubmit={(event) => submit(event, "Confirm mandate in wallet", async (form) => {
+              <button className="primary" disabled={!!busy}>Update payee</button></form>
+              : <div className="set-card covenant-note">Only the account owner can update the payee book.</div>}
+          </SettingsSection>}
+
+          {setting === "Mandates" && <SettingsSection id="settings-mandates" title="Mandates" description="Authorize automatic payments to a saved recipient within a capped budget.">
+            {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm mandate in wallet", async (form) => {
               const payee = addressOf(String(form.get("payee")));
               if (form.get("action") === "revoke") {
                 await send(account, encodeFunctionData({ abi: accountAbi, functionName: "revokeMandate", args: [payee] }));
@@ -711,16 +817,24 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
               <label className="field"><span>Action</span><select name="action"><option value="set">Set a 24-hour mandate</option><option value="revoke">Revoke mandate</option></select></label>
               <div className="field-grid"><Field name="cap" label="Per-payment cap (USDT0)" defaultValue="0" numeric />
                 <Field name="budget" label="Total budget (USDT0)" defaultValue="0" numeric /></div>
-              <button className="secondary" disabled={!!busy}>Confirm in wallet</button></form></Panel>
-          </div>}
-          {account && isAgent && <Panel title="Submit a request"><form className="form" onSubmit={(event) => submit(event, "Confirm agent request in wallet", async (form) => {
-            const recipient = addressOf(String(form.get("recipient")));
-            const reference = String(form.get("reference"));
-            const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: "request",
-              args: [recipient, amount(String(form.get("amount"))), reference ? keccak256(stringToHex(reference)) : zeroHash, zeroHash] }));
-            await openAccount(account); setProof(await readProof(hash)); setView("Decision log");
-          })}><Field name="recipient" label="Recipient address" placeholder="0x…" /><Field name="amount" label="Amount (USDT0)" numeric />
-            <Field name="reference" label="Invoice reference (hashed on submission)" /><button className="primary" disabled={!!busy}>Submit for screening</button></form></Panel>}
+              <button className="primary" disabled={!!busy}>Confirm in wallet</button></form>
+              : <div className="set-card covenant-note">Only the account owner can create or revoke mandates.</div>}
+          </SettingsSection>}
+
+          {setting === "Agent" && <SettingsSection id="settings-agent" title="Agent" description="The designated agent can submit requests for screening.">
+            <div className="set-card set-rows"><SettingsRow title="Request-only address">
+              {snapshot ? <Link type="address" value={snapshot.agent} /> : <span className="muted">No account selected</span>}
+            </SettingsRow></div>
+            {account && isAgent && <form className="set-card" onSubmit={(event) => submit(event, "Confirm agent request in wallet", async (form) => {
+              const recipient = addressOf(String(form.get("recipient")));
+              const reference = String(form.get("reference"));
+              const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: "request",
+                args: [recipient, amount(String(form.get("amount"))), reference ? keccak256(stringToHex(reference)) : zeroHash, zeroHash] }));
+              await openAccount(account); setProof(await readProof(hash)); setView("Decision log");
+            })}><h3 className="h-card">Submit a request</h3><Field name="recipient" label="Recipient address" placeholder="0x…" />
+              <Field name="amount" label="Amount (USDT0)" numeric /><Field name="reference" label="Invoice reference (hashed on submission)" />
+              <button className="primary" disabled={!!busy}>Submit for screening</button></form>}
+          </SettingsSection>}
         </div>}
         <footer className="footer"><span>Xing on X Layer</span><Link type="address" value={deployment.registry}>Circuit registry</Link></footer>
       </div>

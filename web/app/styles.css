@@ -490,3 +490,58 @@ dd, .notice { overflow-wrap: anywhere; }
   .chead-id .name h1 { font-size: 23px; }
   .chead-id .identity-mark { width: 42px; height: 42px; }
 }
+
+/* Covenant Settings layout, scoped to the Account workspace. */
+.icon-tile { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--ink); flex: none; }
+.set-page { gap: 22px; }
+.set-head { display: grid; gap: 6px; }
+.set-tabs { border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.set-tabs [aria-current="page"] { background: none; }
+.set-tabs [aria-current="page"]::after { height: 2px; bottom: -1px; background: var(--ink); border-radius: 2px; }
+.set-tab { display: inline-flex; align-items: center; }
+.set-sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
+.set-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-content: start; min-width: 0; animation: rise 320ms var(--ease) both; }
+.set-sec { display: grid; gap: 14px; min-width: 0; }
+.set-intro { display: grid; gap: 4px; max-width: 70ch; }
+.set-intro .h-sec { font-size: 19px; }
+.set-card { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px 22px; display: grid; gap: 14px; min-width: 0; background: var(--bg); }
+.set-rows { padding: 4px 22px; gap: 0; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 0; border-top: 1px solid var(--line); min-width: 0; }
+.set-row:first-child { border-top: 0; }
+.set-row-t { font-size: 14px; font-weight: 500; color: var(--ink); }
+.set-row-s { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.set-row-c { flex: none; }
+.set-wallet { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.set-wallet > .row.wrap-ok { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--line); }
+.set-wallet-bal { display: grid; justify-items: end; gap: 2px; font-size: 18px; font-family: var(--font-display-stack); letter-spacing: -0.01em; }
+.set-empty { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.set-tabs a[aria-current="page"]::after { animation: tab-in 220ms var(--ease) both; transform-origin: center; }
+.set-page h3 { margin: 0; }
+.set-head .h-page { font: 500 30px/1.1 var(--font-display-stack); letter-spacing: -.025em; }
+.set-intro .h-sec { font: 500 19px/1.2 var(--font-display-stack); letter-spacing: -.015em; }
+.set-body { animation: enter 320ms var(--ease) both; }
+.set-card { border-radius: var(--radius); }
+.worktabs.set-tabs { overflow-x: auto; scrollbar-width: none; align-items: stretch; }
+.worktabs.set-tabs button { position: relative; white-space: nowrap; }
+.worktabs.set-tabs button[aria-current="page"] { background: transparent; border-color: transparent; }
+.worktabs.set-tabs button[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink); border-radius: 2px; }
+.set-wallet-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.set-wallet-id > .identity-mark { width: 48px; height: 48px; flex: none; }
+.set-wallet-id > div { display: grid; gap: 3px; min-width: 0; }
+.set-wallet-id a { max-width: 100%; overflow-wrap: anywhere; }
+.set-wallet-id svg { flex: none; }
+.set-wallet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-wallet-bal > span:last-child { overflow-wrap: anywhere; }
+.set-row > div:first-child, .set-row-c { min-width: 0; }
+.set-row-c { max-width: 100%; }
+@media (max-width: 810px) {
+  .set-wallet { grid-template-columns: minmax(0, 1fr); }
+  .set-wallet-bal { justify-items: start; }
+  .set-empty { grid-template-columns: auto minmax(0, 1fr); }
+  .set-empty > a, .set-empty > button { grid-column: 1 / -1; }
+  .set-row { flex-wrap: wrap; }
+}
+@media (max-width: 540px) {
+  .set-card, .set-rows { padding-left: 16px; padding-right: 16px; }
+  .set-body { gap: 26px; }
+}
