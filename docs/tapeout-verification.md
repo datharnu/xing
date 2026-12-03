@@ -46,3 +46,7 @@ A direct call trace identified the fee asset as BEM at 0x60e62Efa9405d6873C5deaB
 ## Latest-block fork rehearsal
 
 The user's latest-block Anvil run succeeded end to end with the upgraded factory. Processor creation consumed 10000000 BEM base units. One mint of 100 NAND transistors consumed 1000000 BEM base units. Five publications attached 1300000000000000 wei of native OKB each, for 0.0065 OKB in publication fees. Gas is separate. All five stored netlists matched their local bytes, all 44 processor evaluations matched the simulator, and all five hashes matched the historical fork run above. These transactions and circuit IDs are fork-only. The exact fork block was not captured in the output.
+
+## Account settlement on the latest-block fork
+
+The user's extended rehearsal published the first five circuits, checked all 44 processor evaluations, deployed the Xing registry and account, and funded it with a test ERC-20. Agent settlement simulation returned Unauthorized. The owner settled request 1. The receipt identified the stored request and recipient, and the recipient balance was 5000000 base units. Observed gas was 420426 for request and 8267323 for settlement. This settlement used 52 one-byte Match Verifier calls to cover the full 20-byte address and 32-byte amount. The actual USDT0 settlement path and optimized slice width remain to be measured. No mainnet transaction was sent.
