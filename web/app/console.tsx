@@ -106,10 +106,10 @@ type Demo = {
   replayed: number; requestTransactions: Record<string, string>;
 };
 
-export default function Console({ demo }: { demo: Demo }) {
+export default function Console({ demo, initialMode }: { demo: Demo; initialMode: "demo" | "workspace" }) {
   const [view, setView] = useState<View>("Requests");
   const [wallet, setWallet] = useState<Address>();
-  const [demoMode, setDemoMode] = useState(true);
+  const [demoMode, setDemoMode] = useState(initialMode === "demo");
   const [account, setAccount] = useState<Address>();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [rows, setRows] = useState<Payment[]>([]);
@@ -215,15 +215,29 @@ export default function Console({ demo }: { demo: Demo }) {
       void run("Reading account", () => openAccount(getAddress(account), readOnlyDemo));
     } else if (workspace) {
       setDemoMode(false);
+      void restoreWorkspace();
     } else {
       void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true));
     }
   }, []);
 
+  async function restoreWorkspace() {
+    let active: string | undefined;
+    try {
+      [active] = await provider().request({ method: "eth_accounts" });
+    } catch {
+      return;
+    }
+    if (active) await run("Opening workspace", () => loadWallet(getAddress(active)));
+  }
+
   async function connect() {
     const [address] = await provider().request({ method: "eth_requestAccounts" });
     if (!address) throw new Error("The wallet did not return an address.");
-    const active = getAddress(address);
+    await loadWallet(getAddress(address));
+  }
+
+  async function loadWallet(active: Address) {
     setWallet(active);
     const registered = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [active] });
     if (registered !== zeroAddress) {
@@ -367,7 +381,7 @@ export default function Console({ demo }: { demo: Demo }) {
         <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Requests" ? "Xing payments" : view}</span>
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
           <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
-          {demoMode ? <a className="wallet" href="?workspace=1"><Icon name="wallet" />My workspace</a>
+          {demoMode ? <a className="wallet" href="/app"><Icon name="wallet" />My workspace</a>
             : <button className="wallet" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}</button>}</div>
       </header>
       {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
@@ -406,7 +420,7 @@ export default function Console({ demo }: { demo: Demo }) {
           <div className="compact-identity"><span className="identity-mark" aria-hidden="true" /><div>
             <h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p>
           </div></div>
-          {demoMode ? <a className="secondary" href="/">Back to mainnet demo</a>
+          {demoMode ? <a className="secondary" href="/app?demo=1">Back to mainnet demo</a>
             : <button className="secondary" onClick={() => navigate("Requests")}>View payment requests</button>}
         </div>}
 
