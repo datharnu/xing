@@ -82,3 +82,12 @@ manual review, trust promotion and anomaly reset, mandate auto-payment, and
 above-cap fallback cases. All 255 recorded circuit decisions matched during
 historical replay. A second replay in the Web UI matched all eight decisions
 from the live anomaly request.
+
+## Live wallet signing through the Web UI
+
+The owner used Account → Funds to sign a 0.01 USDT0 deposit on X Layer
+mainnet. The receipt succeeded in block 77535091 with 43,800 gas used.
+The USDT0 Transfer log identifies the funded owner as sender, the demo
+Xing account as recipient, and 10,000 token base units. Historical balance
+reads at the prior block and the receipt block showed 4.79 and 4.80 USDT0.
+[Deposit receipt](https://www.oklink.com/x-layer/tx/0x38f44e9ddda168e715cf2525a1aae4e6a171f4f5f16d5aeead1a2999f21bfe7a)
