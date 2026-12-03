@@ -50,3 +50,16 @@ The user's latest-block Anvil run succeeded end to end with the upgraded factory
 ## Account settlement on the latest-block fork
 
 The user's extended rehearsal published the first five circuits, checked all 44 processor evaluations, deployed the Xing registry and account, and funded it with a test ERC-20. Agent settlement simulation returned Unauthorized. The owner settled request 1. The receipt identified the stored request and recipient, and the recipient balance was 5000000 base units. Observed gas was 420426 for request and 8267323 for settlement. This settlement used 52 one-byte Match Verifier calls to cover the full 20-byte address and 32-byte amount. The actual USDT0 settlement path and optimized slice width remain to be measured. No mainnet transaction was sent.
+
+## Phase 4 settlement and state replay on the latest-block fork
+
+The user's latest-block extended rehearsal published all nine original circuits and matched 92 processor checks against the local simulator. It then replayed all 60 account decisions at their recorded fork blocks, including stateful calls with the emitted latch pre-state and next state. The agent's settlement attempt was rejected. Owner settlement of request 1 paid the stored recipient exactly 5000000 test-token base units and emitted a matching receipt. Observed request gas was 808093 and settlement gas was 8276962.
+
+The rehearsal minted 167 NAND and 5 LATCH transistors. Creation and the two mint calls used 12000000 BEM base units in total. Nine publications attached 0.0117 OKB in total before gas. The first five circuit hashes matched the earlier rehearsal. The additional fork IDs and hashes were:
+
+- Anomaly Guard, ID 6, 8 checks, hash `0xb98197099d158044be442c345f78580111cda9e8d217c3eeba27b06aca12b966`
+- Velocity Guard, ID 7, 8 checks, hash `0x78157e02d874c3a304e504a2d389b70b68a18e29c809d145745d847de7f7cde9`
+- Trust Ladder, ID 8, 16 checks, hash `0xb91d9a7993c7a4b36f533f794fedb199c8460fdadfbe0d005d5d71b1ee1bf422`
+- Panic Latch, ID 9, 16 checks, hash `0x04c8eeceed446026d02122ef178695a738477d7fcb74a29db1bdd4aa96cb3499`
+
+The run used a disposable fork and a test ERC-20. Mainnet publication and settlement with USDT0 remain pending.
