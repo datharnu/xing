@@ -33,12 +33,16 @@ The user's Anvil rehearsal at X Layer block 72375308 created a Xing processor, m
 - Mandate Check, ID 4, all 16 inputs, hash `0x06373317391f88a2fe14f81905e12e65c0eb9611ac83b3bec64ffd4c8b19d3aa`
 - Match Verifier byte slice, ID 5, 8 sampled inputs on the processor and all 65,536 inputs locally, hash `0x843a05966941b97323b4d0ba1957231ef0be12d86ec5a026758471f08a77d56b`
 
-An earlier latest-block factory simulation reverted with empty data while using the standard Anvil sender. The current script uses a fresh fork account. Its latest-block result remains open.
+An earlier latest-block factory simulation reverted with empty data while using the standard Anvil sender. The current script uses a fresh fork account. The successful latest-block rehearsal is recorded below.
 
 A second latest-block rehearsal with a fresh code-free sender also reverted during factory creation. A direct mainnet eth_call using the historical createCPU signature and the live deployFee likewise reverted. The live proxy implementation was 0x336e9f0f4c3fee7c8c803377e4dea00293f4ae2a, distinct from the documented historical implementation 0x74956236Ab64eD143933040B4137E8A352e4d17b. This establishes an implementation change but does not establish the new signature or cause of the revert.
 
-The user's selector inspection found the historical createCPU selector (0x47f9b5fd) in the live implementation and classified its dispatcher as nonpayable. The rehearsal now simulates zero value first and uses deployFee only if zero value fails and the paid call simulates successfully. Current-block execution of this change is pending.
+The user's selector inspection found the historical createCPU selector (0x47f9b5fd) in the live implementation and classified its dispatcher as nonpayable. The rehearsal now simulates zero value first and uses deployFee only if zero value fails and the paid call simulates successfully. The subsequent runs established the ERC-20 fee requirements below.
 
 The latest fork zero-value simulation reverted with ERC20InsufficientAllowance(factory, 0, 10000000). The factory is the spender. The fee token address and decimals remain to be confirmed from the transferFrom call. The fee-paying native call still reverted with empty data.
 
-A direct call trace identified the fee asset as BEM at 0x60e62Efa9405d6873C5deaBD4E6CC91c25363952. The factory attempted transferFrom(sender, 0x571d447f4f24688eC35Ccf07f1D6993655F6aF15, 10000000). The rehearsal now funds and approves the exact fee on the local fork when the factory reports insufficient allowance. Current-block creation, minting, and publication after this change remain to be confirmed.
+A direct call trace identified the fee asset as BEM at 0x60e62Efa9405d6873C5deaBD4E6CC91c25363952. The factory attempted transferFrom(sender, 0x571d447f4f24688eC35Ccf07f1D6993655F6aF15, 10000000). The rehearsal now funds and approves the exact fee on the local fork when the factory reports insufficient allowance. The end-to-end latest-block result is recorded below.
+
+## Latest-block fork rehearsal
+
+The user's latest-block Anvil run succeeded end to end with the upgraded factory. Processor creation consumed 10000000 BEM base units. One mint of 100 NAND transistors consumed 1000000 BEM base units. Five publications attached 1300000000000000 wei of native OKB each, for 0.0065 OKB in publication fees. Gas is separate. All five stored netlists matched their local bytes, all 44 processor evaluations matched the simulator, and all five hashes matched the historical fork run above. These transactions and circuit IDs are fork-only. The exact fork block was not captured in the output.
