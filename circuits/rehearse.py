@@ -2,6 +2,7 @@
 
 import json
 import os
+import secrets
 import subprocess
 import time
 
@@ -9,7 +10,6 @@ from combinational import build, evaluate
 
 
 FACTORY = "0x1f09DAeFA827f02CBb40967cc91b259763760761"
-SENDER = "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
 FORK = "http://127.0.0.1:18545"
 
 
@@ -30,10 +30,10 @@ def call(address, signature, *args):
     return cast("call", address, signature, *args)
 
 
-def send(address, signature, *args, value):
-    cast("call", address, signature, *args, "--from", SENDER, "--value", value)
+def send(sender, address, signature, *args, value):
+    cast("call", address, signature, *args, "--from", sender, "--value", value)
     raw = cast(
-        "send", address, signature, *args, "--from", SENDER,
+        "send", address, signature, *args, "--from", sender,
         "--unlocked", "--value", value, "--json",
     )
     receipt = json.loads(raw)
@@ -58,9 +58,15 @@ def event(receipt, address, signature):
 
 
 def rehearse():
+    sender = "0x" + secrets.token_hex(20)
+    if cast("code", sender) != "0x":
+        raise RuntimeError("Expected the fork sender to have no deployed code")
+    cast("rpc", "anvil_impersonateAccount", sender)
+    cast("rpc", "anvil_setBalance", sender, hex(10**18))
+
     circuits = build()
     deployment = send(
-        FACTORY,
+        sender, FACTORY,
         "createCPU(string,string,string,uint256,uint256)",
         "Xing", "XING", "Request-only agent payment screening", 10000, 0,
         value=number(FACTORY, "deployFee()(uint256)"),
@@ -72,13 +78,13 @@ def rehearse():
     nand_count = sum(len(circuit.gates) for circuit in circuits.values())
     mint_fee = number(transistors, "protocolFee()(uint256)")
     publication_fee = number(processor, "TAPEOUT_FEE()(uint256)")
-    send(transistors, "mint(uint256,uint256)", 0, nand_count, value=mint_fee)
+    send(sender, transistors, "mint(uint256,uint256)", 0, nand_count, value=mint_fee)
     print(f"Minted {nand_count} NAND transistors for {mint_fee} wei", flush=True)
 
     for name, circuit in circuits.items():
         netlist = circuit.encode()
         encoded = "0x" + netlist.hex()
-        receipt = send(processor, "tapeout(bytes,uint32,uint32)", encoded, circuit.width, 2,
+        receipt = send(sender, processor, "tapeout(bytes,uint32,uint32)", encoded, circuit.width, 2,
                        value=publication_fee)
         topics = event(receipt, processor, "TapedOut(uint256,address,uint32,uint32)")
         circuit_id = int(topics[1], 16)
