@@ -90,4 +90,4 @@ Use `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` for a read-onl
 - The recorded demo payments returned to the owner's separate wallet outside the Xing account. A settlement to a recipient address distinct from that wallet is pending.
 - The request-only agent needs native OKB for transaction gas. The agent has no access to the account's USDT0 balance or owner methods.
 - The hosted demo and trust-reset replay were verified at 375 px without a connected wallet. A physical-phone check is pending.
-- The circuit certificates record exhaustive test coverage. TapeSend alerts are planned and require provisioned TapeSend containers.
+- The circuit certificates record exhaustive test coverage. One public TapeSend alert was verified on X Layer. Continuous relaying is pending. [TapeSend setup and mainnet evidence](docs/tapesend.md).

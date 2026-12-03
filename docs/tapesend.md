@@ -13,4 +13,10 @@ The first version sends public TAP-10 messages to a public inbox selected by the
 python3 -B circuits/relay_alerts.py --herald HERALD_ADDRESS --account RELAY_KEYSTORE REQUEST_ID
 ```
 
-The contract and payload have local tests. Mainnet deployment, inbox delivery, and continuous relaying are pending. [TAP-10](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md)
+## Mainnet evidence
+
+- Herald: `0xe784a435f3b2da5a3c633b44c271a299499fdf4d`.
+- Circuit #1 sent a public “Settled request #1” alert to the unopened circuit #2 inbox at `0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed`. [Delivery transaction](https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9).
+- The Hub returned inbox count 1 and the expected sender at index 0. Official inbox UI display and continuous relaying are pending.
+
+Protocol reference. [TAP-10](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md)
