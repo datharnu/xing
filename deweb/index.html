@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xing · Mainnet proof</title>
+<style>
+:root{color-scheme:light;color:#181a19;background:#f7f8f5;font:16px/1.55 system-ui,sans-serif}
+body{margin:0} main{max-width:58rem;margin:auto;padding:2rem 1.25rem 4rem}
+h1{font-size:clamp(2.5rem,8vw,5rem);line-height:1;letter-spacing:-.06em;margin:.7em 0 .4em}
+h2{margin-top:2.4rem} h3,p{margin:.4rem 0} a{color:#285237;margin-right:.8rem;text-underline-offset:.2em}
+article,li{border-top:1px solid #d9dfd7;padding:1rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:0 1.5rem}
+code{display:block;overflow-wrap:anywhere;color:#3d4940} ol{list-style:none;padding:0}
+</style>
+</head>
+<body><main>
+<header><strong>Xing · X Layer mainnet</strong></header>
+<h1>The wallet where the agent holds nothing.</h1>
+<p>The agent can request a payment. Xing settles by request ID using the exact stored recipient and amount.</p>
+<p>This static edition contains recorded mainnet evidence. Use the hosted app to connect a wallet or replay the circuits.</p>
+<p><a href="https://xing-psi-blond.vercel.app/app?demo=1">Open the wallet-free demo</a></p>
+<section><h2>Payment activity</h2><div class="grid"><article><h3>Unknown recipient</h3><p>Payment required owner review.</p><a href="https://xing-psi-blond.vercel.app/app?tx=0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf">Replay in Xing</a> <a href="https://www.oklink.com/x-layer/tx/0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf">Transaction</a></article><article><h3>Manual settlement</h3><p>The owner approved the stored payment.</p><a href="https://xing-psi-blond.vercel.app/app?tx=0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc">Replay in Xing</a> <a href="https://www.oklink.com/x-layer/tx/0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc">Transaction</a></article><article><h3>Mandate auto-pay</h3><p>The contract settled within the mandate.</p><a href="https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d">Replay in Xing</a> <a href="https://www.oklink.com/x-layer/tx/0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d">Transaction</a></article><article><h3>Trust reset</h3><p>An anomalous invoice reset the recipient’s trust and stayed pending.</p><a href="https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19">Replay in Xing</a> <a href="https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19">Transaction</a></article></div></section>
+<section><h2>TapeSend receipt</h2><p>The TapeSend Hub stored “Settled request #1” in the owner’s inbox.</p><a href="https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9">Delivery transaction</a></section>
+<section><h2>Published circuits</h2><p>TapeOut processor</p><code>0x5817b9cd1c6bff45934f4c184734be5d95e20e5a</code><ol><li><strong>1 · payee book</strong><code>0x1494f1822dfdd27a10bf7c9d01d98d3de78c233303c0337b75ec286b12f8050a</code></li><li><strong>2 · spend window</strong><code>0x98062eaa040dd811d53f7d86f659d1997049d236fb4198e716344ced971ce5d1</code></li><li><strong>3 · duplicate guard</strong><code>0x3677d5a91b9a40cee9e4715742961a6c188f64d87171306fc7a1e363c4363fd6</code></li><li><strong>4 · mandate check</strong><code>0x06373317391f88a2fe14f81905e12e65c0eb9611ac83b3bec64ffd4c8b19d3aa</code></li><li><strong>5 · match verifier byte</strong><code>0x843a05966941b97323b4d0ba1957231ef0be12d86ec5a026758471f08a77d56b</code></li><li><strong>6 · anomaly guard</strong><code>0xb98197099d158044be442c345f78580111cda9e8d217c3eeba27b06aca12b966</code></li><li><strong>7 · velocity guard</strong><code>0x78157e02d874c3a304e504a2d389b70b68a18e29c809d145745d847de7f7cde9</code></li><li><strong>8 · trust ladder</strong><code>0xb91d9a7993c7a4b36f533f794fedb199c8460fdadfbe0d005d5d71b1ee1bf422</code></li><li><strong>9 · panic latch</strong><code>0x04c8eeceed446026d02122ef178695a738477d7fcb74a29db1bdd4aa96cb3499</code></li></ol></section>
+</main></body></html>
