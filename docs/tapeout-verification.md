@@ -63,3 +63,7 @@ The rehearsal minted 167 NAND and 5 LATCH transistors. Creation and the two mint
 - Panic Latch, ID 9, 16 checks, hash `0x04c8eeceed446026d02122ef178695a738477d7fcb74a29db1bdd4aa96cb3499`
 
 The run used a disposable fork and a test ERC-20. Mainnet publication and settlement with USDT0 remain pending.
+
+## Phase 5 USDT0 rehearsal
+
+The user's latest-block X Layer fork rehearsal used the real USDT0 contract at 0x779Ded0c9e1022225f8E0630b35a9b54bE713736. The factory funded the new account with 5000000 USDT0 base units, the agent's settlement simulation reverted with Unauthorized, and owner settlement paid the stored recipient exactly 5000000 base units. The run matched 92 circuit checks and replayed all 60 account decisions at their recorded fork blocks. Observed gas was 808093 for request and 8291094 for settlement. All nine circuit hashes matched the Phase 4 run. The run was confined to Anvil. Mainnet deployment remains pending.

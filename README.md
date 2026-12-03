@@ -2,7 +2,7 @@
 
 Xing is a proposed payment account for AI agents on X Layer. The agent submits requests. The owner or the account's bounded auto-pay policy authorizes settlement to the exact recipient and amount stored with the request.
 
-This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The Phase 4 fork rehearsal published all nine circuits and replayed 60 account decisions. Mainnet deployment and the app are pending. The Foundry suite uses test doubles for the token and TapeOut processor.
+This repository currently contains the circuit specification, TapeOut verification notes, and nine original combinational and stateful netlists. Local truth-table tests pass. The Foundry baseline implements request screening and exact settlement against nine circuit interfaces. The X Layer fork rehearsal published all nine circuits, settled 5 USDT0 through the deployed token implementation, and replayed 60 account decisions. Mainnet deployment and the app are pending. The Foundry suite uses test doubles for the token and TapeOut processor.
 
 ```sh
 forge test
