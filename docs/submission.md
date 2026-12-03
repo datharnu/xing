@@ -1,5 +1,7 @@
 # TapeOut Accelerate submission
 
+**Public access** [Xing](https://xing-psi-blond.vercel.app) · [Wallet-free mainnet demo](https://xing-psi-blond.vercel.app/app?demo=1)
+
 ## Project description
 
 Xing is an X Layer payment account for AI agents. The agent can request a payment. USDT0 stays in an owner-controlled contract, and settlement uses the exact recipient and amount recorded in the screened request. Owners can approve payments by hand or authorize bounded auto-pay through mandates and earned payee trust.
@@ -15,7 +17,7 @@ Mainnet evidence covers manual approval, a live mandate with auto-pay and over-c
 ## Before sending the form
 
 - Verify the public access link on a real phone and in a private browser window. Open the demo and replay the trust reset without a wallet.
-- Add the public web URL and the video URL. Record from the [demo script](demo-script.md) and keep the finished video under three minutes.
+- Add the video URL. Record from the [demo script](demo-script.md) and keep the finished video under three minutes.
 - Add the separate-recipient receipt once the on-chain transfer has been checked.
 - Copy the verified processor and circuit IDs from the README. Briefly disclose any planned integrations.
 - Submit through the [official Google Form](https://forms.gle/EoDNbxQ65dev1wFd9) by **7 December 2026 at 23:59 UTC**.

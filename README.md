@@ -4,8 +4,8 @@
 
 **Live on X Layer mainnet · chain 196 · USDT0.** The demo agent received 0.001 OKB for gas and held zero USDT0.
 
-- **Web console:** Public URL pending. In the local app, choose **Open app → Open live demo**. The demo requires no wallet.
-- **First proof:** [Replay the trust reset](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19). Two clean payments earned tier 2. The anomalous request dropped the recipient to tier 0 and stayed pending.
+- **Web console:** [Open Xing](https://xing-psi-blond.vercel.app) or [go straight to the live demo](https://xing-psi-blond.vercel.app/app?demo=1). The demo requires no wallet.
+- **First proof:** [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19). Two clean payments earned tier 2. The anomalous request dropped the recipient to tier 0 and stayed pending.
 - **Video:** Recording pending. [Demo script](docs/demo-script.md).
 
 ## Mainnet deployment
@@ -89,5 +89,5 @@ Use `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` for a read-onl
 - **No third-party audit.** Mainnet demo balances are small.
 - The recorded demo payments returned to the owner's separate wallet outside the Xing account. A settlement to a recipient address distinct from that wallet is pending.
 - The request-only agent needs native OKB for transaction gas. The agent has no access to the account's USDT0 balance or owner methods.
-- Hosted phone verification is pending. The local console was checked at phone width.
+- The hosted demo and trust-reset replay were verified at 375 px without a connected wallet. A physical-phone check is pending.
 - The circuit certificates record exhaustive test coverage. TapeSend alerts are planned and require provisioned TapeSend containers.
