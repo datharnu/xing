@@ -2,6 +2,8 @@
 
 **Public access** [Xing](https://xing-psi-blond.vercel.app) · [Wallet-free mainnet demo](https://xing-psi-blond.vercel.app/app?demo=1)
 
+[DeWEB edition on TapeKit](https://2-2-478.tapekit.org/) · On-chain name `tape://2.2.478.tape/`
+
 ## Project description
 
 Xing is an X Layer payment account for AI agents. The agent can request a payment. USDT0 stays in an owner-controlled contract, and settlement uses the exact recipient and amount recorded in the screened request. Owners can approve payments by hand or authorize bounded auto-pay through mandates and earned payee trust.

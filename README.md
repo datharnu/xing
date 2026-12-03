@@ -5,6 +5,7 @@
 **Live on X Layer mainnet · chain 196 · USDT0.** The demo agent received 0.001 OKB for gas and held zero USDT0.
 
 - **Web console:** [Open Xing](https://xing-psi-blond.vercel.app) or [go straight to the live demo](https://xing-psi-blond.vercel.app/app?demo=1). The demo requires no wallet.
+- **DeWEB:** [DeWEB edition on TapeKit](https://2-2-478.tapekit.org/). The static X Layer proof page links to the hosted console for live replay and wallet actions.
 - **First proof:** [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19). Two clean payments earned tier 2. The anomalous request dropped the recipient to tier 0 and stayed pending.
 - **Video:** Recording pending. [Demo script](docs/demo-script.md).
 
