@@ -14,3 +14,11 @@ The rehearsal requires Foundry's Anvil and Cast plus access to the X Layer RPC. 
 
 - [Circuit specification](docs/circuit-spec.md)
 - [TapeOut verification](docs/tapeout-verification.md)
+
+To extend the fork rehearsal through account deployment, an agent request, an unauthorized settlement check, owner settlement, and receipt validation:
+
+```sh
+XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
+```
+
+This mode uses the deployed TapeOut processor implementation on the fork and a local test ERC-20. It prints measured request and settlement gas after a matching receipt.

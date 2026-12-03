@@ -140,3 +140,65 @@ contract XingAccountTest {
         return account.request(PAYEE, amount, bytes32(0), bytes32(0));
     }
 }
+
+contract AgentHandler {
+    Vm private constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+    XingAccount private immutable account;
+    address private immutable agent;
+    address private immutable payee;
+    bool public unauthorizedCallSucceeded;
+
+    constructor(XingAccount account_, address agent_, address payee_) {
+        account = account_;
+        agent = agent_;
+        payee = payee_;
+    }
+
+    function act(uint256 input, uint8 action) external {
+        uint256 amount = input % 100 + 1;
+        vm.prank(agent);
+        if (action % 4 == 0) {
+            account.request(payee, amount, bytes32(0), bytes32(0));
+            return;
+        }
+        bytes memory data;
+        if (action % 4 == 1) data = abi.encodeCall(XingAccount.settle, (amount));
+        if (action % 4 == 2) data = abi.encodeCall(XingAccount.withdraw, (amount));
+        if (action % 4 == 3) data = abi.encodeCall(XingAccount.freeze, ());
+        (bool success,) = address(account).call(data);
+        if (success) unauthorizedCallSucceeded = true;
+    }
+}
+
+contract XingAgentInvariant {
+    address private constant AGENT = address(0xA6E17);
+    address private constant PAYEE = address(0xBEEF);
+    Token private token;
+    XingAccount private account;
+    AgentHandler private handler;
+
+    function setUp() public {
+        token = new Token();
+        Processor processor = new Processor();
+        CircuitRegistry.Circuit[5] memory circuits;
+        for (uint256 i; i < circuits.length; ++i) {
+            circuits[i] = CircuitRegistry.Circuit(processor, i, keccak256(abi.encode(i)), address(this));
+        }
+        XingFactory factory = new XingFactory(token, new CircuitRegistry(circuits));
+        account = factory.create(AGENT, XingAccount.Limits(100, 100, 50, 1 hours, 1 hours), new address[](0), 0);
+        token.mint(address(account), 100);
+        handler = new AgentHandler(account, AGENT, PAYEE);
+    }
+
+    function targetContracts() external view returns (address[] memory targets) {
+        targets = new address[](1);
+        targets[0] = address(handler);
+    }
+
+    function invariant_AgentCannotSpendOrFreeze() public view {
+        require(!handler.unauthorizedCallSucceeded());
+        require(!account.frozen());
+        require(token.balanceOf(address(account)) == 100);
+        require(token.balanceOf(PAYEE) == 0 && token.balanceOf(AGENT) == 0);
+    }
+}

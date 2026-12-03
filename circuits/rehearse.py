@@ -5,10 +5,12 @@ import os
 import secrets
 import subprocess
 import time
+from pathlib import Path
 
 from combinational import build, evaluate
 
 
+ROOT = Path(__file__).resolve().parents[1]
 FACTORY = "0x1f09DAeFA827f02CBb40967cc91b259763760761"
 FORK = "http://127.0.0.1:18545"
 BEM = "0x60e62Efa9405d6873C5deaBD4E6CC91c25363952"
@@ -52,7 +54,7 @@ def event(receipt, address, signature):
     topic = subprocess.check_output(["cast", "keccak", signature], text=True).strip()
     matches = [
         log["topics"] for log in receipt["logs"]
-        if log["address"].lower() == address.lower() and log["topics"][0] == topic
+        if log["address"].lower() == address.lower() and log["topics"] and log["topics"][0] == topic
     ]
     if len(matches) != 1:
         raise RuntimeError(f"Expected one {signature} event")
@@ -125,6 +127,7 @@ def rehearse():
     send_with_fee(sender, transistors, "mint(uint256,uint256)", (0, nand_count), mint_fee)
     print(f"Minted {nand_count} NAND transistors (reported fee: {mint_fee} base units)", flush=True)
 
+    entries = []
     for name, circuit in circuits.items():
         netlist = circuit.encode()
         encoded = "0x" + netlist.hex()
@@ -148,6 +151,61 @@ def rehearse():
         digest = subprocess.check_output(["cast", "keccak", encoded], text=True).strip()
         print(f"{name}: circuit {circuit_id}, {len(samples)} eval checks, keccak256 {digest}",
               flush=True)
+        entries.append(f"({processor},{circuit_id},{digest},{sender})")
+    if os.environ.get("XING_SETTLEMENT_REHEARSAL") == "1":
+        rehearse_settlement(sender, entries)
+
+
+def deploy_contract(sender, name, *constructor_args):
+    command = [
+        "forge", "create", name, "--rpc-url", FORK, "--from", sender,
+        "--unlocked", "--broadcast", "--offline", "--json",
+    ]
+    if constructor_args:
+        command.extend(("--constructor-args", *constructor_args))
+    result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True)
+    if result.returncode:
+        raise RuntimeError(f"Could not deploy {name}: {result.stderr or result.stdout}")
+    return json.loads(result.stdout)["deployedTo"]
+
+
+def rehearse_settlement(owner, entries):
+    agent = "0x" + secrets.token_hex(20)
+    recipient = "0x" + secrets.token_hex(20)
+    cast("rpc", "anvil_impersonateAccount", agent)
+    cast("rpc", "anvil_setBalance", agent, hex(10**18))
+    registry = deploy_contract(owner, "src/CircuitRegistry.sol:CircuitRegistry",
+                               "[" + ",".join(entries) + "]")
+    token = deploy_contract(owner, "test/XingAccount.t.sol:Token")
+    factory = deploy_contract(owner, "src/XingFactory.sol:XingFactory", token, registry)
+    created = send(owner, factory, "create(address,(uint256,uint256,uint256,uint256,uint256),address[],uint256)",
+                   agent, "(100000000,100000000,50000000,3600,3600)", "[]", 0, value=0)
+    topics = event(created, factory, "AccountCreated(address,address,address)")
+    account = "0x" + topics[2][-40:]
+    amount = 5_000_000
+    send(owner, token, "mint(address,uint256)", account, amount, value=0)
+    blank = "0x" + "00" * 32
+    requested = send(agent, account, "request(address,uint256,bytes32,bytes32)",
+                     recipient, amount, blank, blank, value=0)
+    topics = event(requested, account, "Requested(uint256,address,uint256,bytes32,bytes32)")
+    request_id = int(topics[1], 16)
+    try:
+        cast("call", account, "settle(uint256)", request_id, "--from", agent)
+    except RuntimeError as error:
+        unauthorized = subprocess.check_output(["cast", "sig", "Unauthorized()"], text=True).strip()
+        if unauthorized not in str(error):
+            raise
+    else:
+        raise RuntimeError("The agent was able to settle the request")
+    settled = send(owner, account, "settle(uint256)", request_id, value=0)
+    topics = event(settled, account, "Receipt(uint256,address,uint256)")
+    if int(topics[1], 16) != request_id or topics[2][-40:].lower() != recipient[2:]:
+        raise RuntimeError("Receipt does not identify the stored request and recipient")
+    if int(call(token, "balanceOf(address)(uint256)", recipient).split()[0]) != amount:
+        raise RuntimeError("Recipient did not receive the stored amount")
+    print(f"Fork settlement passed with a test token: request {request_id}, "
+          f"request gas {int(str(requested['gasUsed']), 0)}, "
+          f"settlement gas {int(str(settled['gasUsed']), 0)}", flush=True)
 
 
 def main():
