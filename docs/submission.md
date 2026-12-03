@@ -18,4 +18,4 @@ Mainnet evidence covers manual approval, a live mandate with auto-pay and over-c
 - Add the public web URL and the video URL. Record from the [demo script](demo-script.md) and keep the finished video under three minutes.
 - Add the separate-recipient receipt once the on-chain transfer has been checked.
 - Copy the verified processor and circuit IDs from the README. Briefly disclose any planned integrations.
-- Submit on the official form by **7 December 2026 at 23:59 UTC**.
+- Submit through the [official Google Form](https://forms.gle/EoDNbxQ65dev1wFd9) by **7 December 2026 at 23:59 UTC**.
