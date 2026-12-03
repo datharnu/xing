@@ -83,10 +83,13 @@ contract XingCrierHeraldForkTest {
         address crier = address(0xc1);
         CircuitOwnership circuit = CircuitOwnership(processor);
 
+        ITapeSendHub hub = live.hub();
+        IHeraldAccount account = live.account();
+        address[2] memory processors = [processor, live.inboxProcessor()];
+        uint256[2] memory ids = [sender, inbox];
+
         vm.prank(owner);
-        XingCrierHerald herald = new XingCrierHerald(
-            live.hub(), live.account(), [processor, live.inboxProcessor()], [sender, inbox], crier
-        );
+        XingCrierHerald herald = new XingCrierHerald(hub, account, processors, ids, crier);
         vm.prank(owner);
         live.reclaimSenderCircuit();
         vm.prank(owner);
