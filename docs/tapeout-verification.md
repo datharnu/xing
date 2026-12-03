@@ -36,3 +36,5 @@ The user's Anvil rehearsal at X Layer block 72375308 created a Xing processor, m
 An earlier latest-block factory simulation reverted with empty data while using the standard Anvil sender. The current script uses a fresh fork account. Its latest-block result remains open.
 
 A second latest-block rehearsal with a fresh code-free sender also reverted during factory creation. A direct mainnet eth_call using the historical createCPU signature and the live deployFee likewise reverted. The live proxy implementation was 0x336e9f0f4c3fee7c8c803377e4dea00293f4ae2a, distinct from the documented historical implementation 0x74956236Ab64eD143933040B4137E8A352e4d17b. This establishes an implementation change but does not establish the new signature or cause of the revert.
+
+The user's selector inspection found the historical createCPU selector (0x47f9b5fd) in the live implementation and classified its dispatcher as nonpayable. The rehearsal now simulates zero value first and uses deployFee only if zero value fails and the paid call simulates successfully. Current-block execution of this change is pending.

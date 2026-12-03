@@ -65,12 +65,26 @@ def rehearse():
     cast("rpc", "anvil_setBalance", sender, hex(10**18))
 
     circuits = build()
-    deployment = send(
-        sender, FACTORY,
-        "createCPU(string,string,string,uint256,uint256)",
-        "Xing", "XING", "Request-only agent payment screening", 10000, 0,
-        value=number(FACTORY, "deployFee()(uint256)"),
-    )
+    create_signature = "createCPU(string,string,string,uint256,uint256)"
+    create_args = ("Xing", "XING", "Request-only agent payment screening", 10000, 0)
+    creation_value = 0
+    try:
+        cast("call", FACTORY, create_signature, *create_args, "--from", sender, "--value", 0)
+    except RuntimeError as zero_value_error:
+        creation_value = number(FACTORY, "deployFee()(uint256)")
+        if creation_value == 0:
+            raise
+        try:
+            cast("call", FACTORY, create_signature, *create_args,
+                 "--from", sender, "--value", creation_value)
+        except RuntimeError as fee_error:
+            raise RuntimeError(
+                f"Processor creation failed with zero value and the reported fee.\n"
+                f"Zero value: {zero_value_error}\nReported fee: {fee_error}"
+            ) from None
+
+    deployment = send(sender, FACTORY, create_signature, *create_args, value=creation_value)
+    print(f"Processor creation value: {creation_value} wei", flush=True)
     topics = event(deployment, FACTORY, "CPUCreated(address,address,address,string,uint256,uint256)")
     processor, transistors = ("0x" + topic[-40:] for topic in topics[1:3])
     print(f"Fork processor {processor}, transistors {transistors}", flush=True)
