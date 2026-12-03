@@ -1,5 +1,6 @@
 "use client";
 
+import Overview from "./overview";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { encodeFunctionData, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
@@ -9,9 +10,9 @@ import {
 } from "../lib/chain";
 import { discoverWallets, DISCONNECTED, noWalletError, WALLET_KEY, type WalletOption } from "../lib/wallet";
 
-type View = "Requests" | "Decision log" | "Account";
+type View = "Overview" | "Requests" | "Decision log" | "Account";
 type Snapshot = Awaited<ReturnType<typeof accountSnapshot>>;
-const views: View[] = ["Requests", "Decision log", "Account"];
+const views: View[] = ["Overview", "Requests", "Decision log", "Account"];
 const explanation = (error: unknown) => error instanceof Error ? error.message.split("\n\n")[0] : "Something went wrong.";
 const addressOf = (value: string) => {
   if (!isAddress(value.trim(), { strict: false }) || getAddress(value.trim()) === zeroAddress) {
@@ -24,6 +25,7 @@ type IconName = View | "wallet" | "arrow" | "shield" | "menu" | "sidebar" | "sea
 
 function Icon({ name }: { name: IconName }) {
   const paths = {
+    Overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     Requests: "M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h4",
     "Decision log": "M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4",
     Account: "M4 8h16v12H4z M3 8l9-5 9 5 M8 11v6 M16 11v6",
@@ -50,7 +52,7 @@ function Link({ type, value, children }: { type: "tx" | "address"; value: string
 }
 
 function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
-  return <section className="panel"><div className="panel-head"><h2>{title}</h2>{aside}</div>{children}</section>;
+  return <section className="panel card"><div className="panel-head card-head ruled"><h2 className="h-card">{title}</h2>{aside}</div>{children}</section>;
 }
 
 function Field({ name, label, placeholder, defaultValue, numeric }: {
@@ -84,7 +86,7 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
       <Badge tone="good">Receipt #{String(receipt.id)}</Badge><span className="mono">{money(receipt.amount)} USDT0</span>
     </div>)}
     {decisions.filter((item) => item.slot !== 4).map((item) => <details className="decision" key={item.logIndex}>
-      <summary><div><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong><small>{explain(item)}</small></div>
+      <summary><span className="timeline-icon"><Icon name="shield" /></span><div><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong><small>{explain(item)}</small></div>
         <Badge tone={!item.valid || item.output === "0x01" ? "bad" : item.output === "0x02" ? "warn" : "good"}>
           {!item.valid ? "Error" : item.output === "0x01" ? "Block" : item.output === "0x02" ? "Manual" : "Clear"}
         </Badge></summary>
@@ -92,7 +94,7 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
         {item.preState !== "0x" && <><dt>Latch before</dt><dd>{item.preState}</dd><dt>Latch after</dt><dd>{item.nextState ?? "Unavailable"}</dd></>}
       </dl>
     </details>)}
-    {match.length > 0 && <details className="decision"><summary><div><strong>Match verifier</strong>
+    {match.length > 0 && <details className="decision"><summary><span className="timeline-icon"><Icon name="shield" /></span><div><strong>Match verifier</strong>
       <small>{match.length} slices of the stored recipient and amount</small></div><Badge tone={match.every((item) => item.valid && item.output === "0x00") ? "good" : "bad"}>
         {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}
       </Badge></summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
@@ -108,7 +110,7 @@ type Demo = {
 };
 
 export default function Console({ demo, initialMode }: { demo: Demo; initialMode: "demo" | "workspace" }) {
-  const [view, setView] = useState<View>("Requests");
+  const [view, setView] = useState<View>("Overview");
   const [wallet, setWallet] = useState<Address>();
   const [walletOption, setWalletOption] = useState<WalletOption>();
   const [walletChoices, setWalletChoices] = useState<WalletOption[]>([]);
@@ -203,7 +205,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     navigation.current?.close();
     search.current?.close();
     setView(next);
-    if (next === "Requests" && demoMode && !account) {
+    if ((next === "Overview" || next === "Requests") && demoMode && !account) {
       void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true));
     }
   }
@@ -299,7 +301,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     if (!stillActive()) return;
     if (registered !== zeroAddress) {
       await openAccount(getAddress(registered), false, stillActive);
-      if (stillActive()) navigate("Requests");
+      if (stillActive()) navigate("Overview");
     } else if (changed || demoMode) {
       navigate("Account");
     }
@@ -418,7 +420,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     await send(factory, encodeFunctionData({ abi: factoryAbi, functionName: "create",
       args: [agent, { single, daily, autoPay, expiry: 3600n, duplicateWindow: 3600n }, [], deposit] }));
     const address = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [wallet] });
-    await openAccount(address); setView("Requests");
+    await openAccount(address); setView("Overview");
   }
 
   const visible = rows.filter((row) => filter === "All" || row.status === 2);
@@ -440,7 +442,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
       </nav>
       <div className="sidebar-section">
         <span className="sidebar-label">Payment accounts</span>
-        <button className="sidebar-account" title="Xing payments" onClick={() => navigate("Requests")}>
+        <button className="sidebar-account" title="Xing payments" onClick={() => navigate("Overview")}>
           <span className="identity-mark" aria-hidden="true" /><strong className="sidebar-label">Xing payments</strong>
           <small className="sidebar-label">USDT0</small>
         </button>
@@ -473,7 +475,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
             navigate("Decision log");
           } else {
             await openAccount(addressOf(query));
-            navigate("Requests");
+            navigate("Overview");
           }
         })}>
           <Field name="query" label="Account address or transaction hash" placeholder="0x…" />
@@ -487,7 +489,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     <main className="frame">
       <header className="topbar" data-scrolled={scrolled}>
         <button type="button" className="icon-button menu-toggle" aria-label="Open navigation" onClick={() => navigation.current?.showModal()}><Icon name="menu" /></button>
-        <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Requests" ? "Xing payments" : view}</span>
+        <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Overview" ? "Xing payments" : view}</span>
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
           <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
           {demoMode ? <a className="wallet" href="/app"><Icon name="wallet" />My workspace</a>
@@ -510,7 +512,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
               </div>}
             </div>}</div>
       </header>
-      {view === "Requests" && <section className="account-masthead" aria-labelledby="account-title">
+      {view === "Overview" && <section className="account-masthead" aria-labelledby="account-title">
         <div className="account-cover">
           <span className="cover-cut" aria-hidden="true" />
           <div className="cover-meta"><Badge><Icon name="shield" />{deployment.circuits.length} on-chain circuits</Badge><Badge>X Layer</Badge></div>
@@ -537,58 +539,76 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
         </div>
       </section>}
       <div className="workspace">
-        {view === "Requests" && <div className="worktabs" aria-label="Filter requests">
-          <button aria-pressed={filter === "All"} onClick={() => setFilter("All")}><Icon name="Requests" />All requests</button>
-          <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>Pending review</button>
-          <button onClick={() => setView("Decision log")}><Icon name="Decision log" />Decision log</button>
-        </div>}
-        {view !== "Requests" && <div className="page-heading">
-          <div className="compact-identity"><span className="identity-mark" aria-hidden="true" /><div>
-            <h1>{view}</h1><p>{view === "Decision log" ? "Inspect a transaction and replay its recorded circuit inputs." : "Manage the wallet, spending limits, and payees for your Xing account."}</p>
+        {view !== "Overview" && <div className="chead">
+          <div className="chead-id"><span className="identity-mark" aria-hidden="true" /><div>
+            <div className="name"><h1>Xing payments</h1><span className="covenant-label">USDT0</span></div>
+            <p className="covenant-note">{demoMode ? "Read-only mainnet demo" : account ? short(account) : "Account setup"}</p>
           </div></div>
-          {demoMode ? <a className="secondary" href="/app?demo=1">Back to mainnet demo</a>
-            : <button className="secondary" onClick={() => navigate("Requests")}>View payment requests</button>}
+          {view === "Requests" && snapshot && account && <button className="secondary" disabled={!!busy}
+            onClick={() => void run("Refreshing requests", () => openAccount(account, demoMode))}>Refresh requests</button>}
         </div>}
+        <nav className="worktabs" aria-label="Xing account pages">
+          {views.map((tab) => <button key={tab} aria-current={view === tab ? "page" : undefined} onClick={() => navigate(tab)}>
+            <Icon name={tab} />{tab}
+          </button>)}
+        </nav>
 
         {busy && <p className="notice" role="status">{busy}…</p>}
         {error && <p className="notice danger" role="alert">{error}</p>}
         {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
 
-        {view === "Requests" && <>
-          {demoMode ? <section className="demo-actions" aria-labelledby="demo-actions-title">
-            <div><strong id="demo-actions-title">{demo.replayed} recorded decisions matched</strong><p>Follow a real payment or replay the request that reset the recipient’s trust tier.</p></div>
-            <div className="actions"><a className="secondary" href={`?tx=${demo.manual}`}>Manual settlement <Icon name="arrow" /></a>
-              <a className="secondary" href={`?tx=${demo.automatic}`}>Mandate auto-pay <Icon name="arrow" /></a></div>
-          </section> : <div className={`setup-strip ${snapshot?.frozen ? "frozen-strip" : ""}`}>
-            <span className="strip-icon"><Icon name="shield" /></span>
-            <div><strong>{snapshot?.frozen ? "Payments are frozen" : account ? "TapeOut screening is active" : "Set up your Xing account"}</strong>
-              <p>{snapshot?.frozen ? "The owner can unfreeze the account to resume settlement." : account ? "Requests are screened on chain before they can be settled." : "Connect your wallet to set spending limits and authorize the agent that can submit requests."}</p></div>
-            {!account && <button className="primary" disabled={!!busy} onClick={() => wallet ? setView("Account") : void run("Connecting wallet", connect)}>
-              <Icon name="wallet" />{wallet ? "Continue setup" : "Connect wallet"}
-            </button>}
+        {view === "Overview" && (snapshot && account ? <Overview account={account} agent={snapshot.agent}
+          balance={snapshot.balance} count={snapshot.count} daily={snapshot.limits[1]} spentToday={snapshot.spentToday}
+          perPayment={snapshot.limits[0]} automatic={snapshot.limits[2]} requests={rows}
+          circuitCount={deployment.circuits.length} accountLink={<Link type="address" value={account} />}
+          agentLink={<Link type="address" value={snapshot.agent} />}
+          registryLink={<Link type="address" value={deployment.registry}>Circuit registry</Link>}
+          onRequests={() => navigate("Requests")}
+          beforeGrid={<div className={`strip ${snapshot.frozen ? "bad" : "good"}`}>
+            <span className="strip-ic"><Icon name="shield" /></span>
+            <div className="strip-txt"><b>{snapshot.frozen ? "Payments are frozen" : demoMode ? `Rules verified · ${demo.replayed} decisions matched` : "Rules armed · TapeOut screening active"}</b>
+              <span>{snapshot.frozen ? "The owner can unfreeze the account to resume settlement." : demoMode
+                ? "Mainnet requests, settlements, and replayable decisions."
+                : "Requests are screened on chain before they can be settled."}</span></div>
+            {demoMode && <div className="actions"><a className="secondary" href={`?tx=${demo.manual}`}>Manual settlement</a>
+              <a className="primary" href={`?tx=${demo.automatic}`}>Mandate auto-pay</a></div>}
           </div>}
-          <div className="metrics">
-            <div><span>Account balance</span><strong>{snapshot ? money(snapshot.balance) : "—"} <small>USDT0</small></strong></div>
-            <div><span>Requests received</span><strong>{snapshot ? String(snapshot.count) : "—"}</strong></div>
-            <div><span>Screening circuits</span><strong>{deployment.circuits.length} <small>TapeOut</small></strong></div>
+        /> : <Panel title={demoMode ? "Mainnet account" : "Set up your Xing account"}>
+          <div className="empty"><span className="empty-icon"><Icon name="Account" /></span>
+            <strong>{demoMode ? "Live account data" : "Open a Xing account"}</strong>
+            <p>{demoMode ? busy ? "Reading the account from X Layer." : "The demo account could not be loaded."
+              : "Connect the owner wallet or open an existing account by its public address."}</p>
+            {demoMode && !busy && <button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry</button>}
+            {!demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
+              <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button>
+            </form>}
           </div>
-          <div className="columns request-grid">
-            <Panel title="Request queue" aside={snapshot ? <button className="quiet" disabled={!!busy} onClick={() => account && void run("Refreshing requests", () => openAccount(account, demoMode))}>Refresh</button> : null}>
+        </Panel>)}
+
+        {view === "Requests" && <>
+          <div className="request-ledger">
+            <Panel title="Payment requests" aside={snapshot ? <div className="seg" aria-label="Filter requests">
+              <button aria-pressed={filter === "All"} onClick={() => setFilter("All")}>All</button>
+              <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>Pending review</button>
+            </div> : null}>
               {snapshot && snapshot.count > 0n ? <>
-                <div className="queue">
-                  {visible.map((row) => <button key={String(row.id)} className="queue-row" aria-pressed={selected?.id === row.id}
-                    onClick={() => { setSelected(row); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
-                      if (window.matchMedia("(max-width: 810px)").matches) {
-                        window.requestAnimationFrame(() => document.getElementById("request-details")?.scrollIntoView({ block: "start" }));
-                      }
-                    }}>
-                    <span><strong>Request #{String(row.id)}</strong><small className="mono">{short(row.payee)}</small></span>
-                    <span><strong className="mono">{money(row.amount)} USDT0</strong><Badge tone={statusTone(row.status)}>{statuses[row.status]}</Badge></span>
-                  </button>)}
-                  {!visible.length && <p className="empty">No pending requests on this page.</p>}
-                </div>
-                <div className="actions"><button className="quiet" disabled={!!busy || cursor === snapshot.count} onClick={() => void run("Loading newer requests", () => switchPage(cursor + 8n))}>Newer</button>
-                  <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button></div>
+                <div className="table-wrap"><table className="table">
+                  <thead><tr><th scope="col">Request</th><th scope="col">Recipient</th><th scope="col">Status</th><th className="r" scope="col">Amount</th></tr></thead>
+                  <tbody>{visible.map((row) => <tr key={String(row.id)} data-selected={selected?.id === row.id}>
+                    <td><button className="tlink" aria-pressed={selected?.id === row.id} onClick={() => {
+                      setSelected(row); setRequestProof(undefined); setSearchBlock(undefined); setSearchHint(""); setConfirm(undefined);
+                      window.requestAnimationFrame(() => document.getElementById("request-details")?.scrollIntoView({ block: "nearest" }));
+                    }}>#{String(row.id)} <span aria-hidden="true">›</span></button></td>
+                    <td className="mono" title={row.payee}>{short(row.payee)}</td>
+                    <td><Badge tone={statusTone(row.status)}>{statuses[row.status]}</Badge></td>
+                    <td className="r mono">{money(row.amount)} <span className="muted">USDT0</span></td>
+                  </tr>)}</tbody>
+                </table></div>
+                {!visible.length && <p className="empty">No pending requests on this page.</p>}
+                {snapshot.count > 8n && <div className="card-foot">
+                  <button className="quiet" disabled={!!busy || cursor === snapshot.count} onClick={() => void run("Loading newer requests", () => switchPage(cursor + 8n))}>Newer</button>
+                  <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button>
+                </div>}
               </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : demoMode ? "Live requests" : "Open a Xing account"}</strong>
                 <p>{snapshot ? "Requests from the authorized agent will appear here." : demoMode ? busy ? "Loading the demo account on X Layer." : "The demo account could not be loaded." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
                 {!snapshot && demoMode && !busy && <button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry</button>}
@@ -596,9 +616,9 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
                   <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button></form>}
               </div>}
             </Panel>
-            <Panel title={selected ? `Request #${String(selected.id)}` : "Request details"} aside={selected && <Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
+            {selected && <Panel title={`Request #${String(selected.id)}`} aside={<Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
               {selected ? <div className="detail" id="request-details"><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
-                <dl><dt>Recipient</dt><dd className="mono">{selected.payee}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
+                <dl className="kv"><dt>Recipient</dt><dd className="mono">{selected.payee}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
                 {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
                   <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>Approve and settle</button>
                   <button className="secondary" disabled={!!busy} onClick={() => setConfirm("reject")}>Reject</button>
@@ -615,7 +635,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
                 {requestProof && <ProofView key={requestProof.hash} proof={requestProof} onlyId={selected.id} />}
               </div> : <div className="empty"><span className="empty-icon"><Icon name="shield" /></span><strong>Select a request</strong>
                 <p>The exact recipient, amount, and circuit decisions will appear here.</p></div>}
-            </Panel>
+            </Panel>}
           </div>
         </>}
 
@@ -645,7 +665,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
               <p className="muted">The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.</p>
               <button className="primary" disabled={!wallet || !!busy}>Create Xing account</button>
               {!wallet && <small className="muted">Connect the owner wallet to continue.</small>}
-            </form> : snapshot && <div className="detail"><dl><dt>Account</dt><dd><Link type="address" value={account} /></dd>
+            </form> : snapshot && <div className="detail"><dl className="kv"><dt>Account</dt><dd><Link type="address" value={account} /></dd>
               <dt>Owner</dt><dd><Link type="address" value={snapshot.owner} /></dd><dt>Agent</dt><dd><Link type="address" value={snapshot.agent} /></dd>
               <dt>Balance</dt><dd className="mono">{money(snapshot.balance)} USDT0</dd>
               <dt>Daily limit</dt><dd className="mono">{money(snapshot.limits[1])} USDT0</dd></dl>

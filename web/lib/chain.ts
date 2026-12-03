@@ -25,6 +25,7 @@ export const accountAbi = parseAbi([
   "function frozen() view returns (bool)",
   "function limits() view returns (uint256 single, uint256 daily, uint256 autoPay, uint256 expiry, uint256 duplicateWindow)",
   "function nextRequestId() view returns (uint256)",
+  "function dailySpend(uint256 day) view returns (uint256)",
   "function payments(uint256 id) view returns (address payee, uint256 amount, uint256 expiresAt, uint8 status)",
   "function request(address payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash) returns (uint256)",
   "function settle(uint256 id)",
@@ -114,9 +115,12 @@ export async function accountSnapshot(address: Address) {
     reader.readContract({ address: token, abi: tokenAbi, functionName: "balanceOf", args: [address] }),
     reader.getBlock({ blockTag: "latest" }),
   ]);
-  const registered = await reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] });
+  const [registered, spentToday] = await Promise.all([
+    reader.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] }),
+    reader.readContract({ address, abi: accountAbi, functionName: "dailySpend", args: [block.timestamp / 86400n], blockNumber: block.number }),
+  ]);
   if (getAddress(registered) !== getAddress(address)) throw new Error("This address is not registered with the Xing factory.");
-  return { owner, agent, frozen, limits, count, balance, block: block.number, now: block.timestamp };
+  return { owner, agent, frozen, limits, count, balance, spentToday, block: block.number, now: block.timestamp };
 }
 
 export async function payments(address: Address, cursor: bigint, now: bigint) {
