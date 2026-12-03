@@ -22,3 +22,15 @@ OrderGuard TAPEOUT_FEE() returned 1300000000000000 wei (0.0013 OKB per circuit, 
 A zero-input, two-output probe used the original netlist 0x0000000000000000000001000001 (NAND(0,0), NAND(1,1)). With the exact fee and a simulated native balance, OrderGuard reached ERC1155InsufficientBalance for token ID 0, quantity 2, and balance 0. This verifies acceptance of two output pins through netlist validation and confirms the burn requirement for two NAND gates. The simulated call published no circuit. An earlier malformed probe had a missing byte and is superseded by the corrected 14-byte probe.
 
 OrderGuard factory() returned 0x1f09DAeFA827f02CBb40967cc91b259763760761, matching the factory address listed in TAP-02 for X Layer. The live factory deployFee() returned 10000000 wei (0.00000000001 OKB), payable separately from gas, transistor minting and circuit publication.
+
+## Historical fork rehearsal
+
+The user's Anvil rehearsal at X Layer block 72375308 created a Xing processor, minted 100 NAND transistors for 660000000000000 wei, and published five original netlists. Each published netlist matched its local bytes. All 44 processor evaluations matched the independently checked local simulator. IDs in this run belong to the disposable fork.
+
+- Payee Book, ID 1, all 8 inputs, hash `0x1494f1822dfdd27a10bf7c9d01d98d3de78c233303c0337b75ec286b12f8050a`
+- Spend Window, ID 2, all 8 inputs, hash `0x98062eaa040dd811d53f7d86f659d1997049d236fb4198e716344ced971ce5d1`
+- Duplicate Guard, ID 3, all 4 inputs, hash `0x3677d5a91b9a40cee9e4715742961a6c188f64d87171306fc7a1e363c4363fd6`
+- Mandate Check, ID 4, all 16 inputs, hash `0x06373317391f88a2fe14f81905e12e65c0eb9611ac83b3bec64ffd4c8b19d3aa`
+- Match Verifier byte slice, ID 5, 8 sampled inputs on the processor and all 65,536 inputs locally, hash `0x843a05966941b97323b4d0ba1957231ef0be12d86ec5a026758471f08a77d56b`
+
+An earlier latest-block factory simulation reverted with empty data while using the standard Anvil sender. The current script uses a fresh fork account. Its latest-block result remains open.
