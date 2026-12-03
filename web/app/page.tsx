@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: {
           <p>Give your agent a way to request payments. Keep control of what gets paid, and replay every screening decision on TapeOut.</p>
           <div className="site-actions"><Link className="site-button site-primary" href="/app">Open app <span aria-hidden="true">↗</span></Link>
             <a className="site-button site-secondary" href="#proof">See mainnet proof</a></div>
-          <div className="site-actions"><Link href="/attack">Attack Xing</Link><Link href="/certificates">Circuit certificates</Link></div>
+          <div className="site-actions"><Link href="/attack">Attack Xing</Link><Link href="/certificates">Circuit certificates</Link><Link href="/inbox">TapeSend receipt</Link></div>
         </div>
 
         <div className="site-plate" id="proof">
