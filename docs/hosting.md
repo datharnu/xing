@@ -15,3 +15,7 @@ The app signs owner actions in the connected browser wallet. No owner key is nee
 ## Browser settlement evidence
 
 Use the owner wallet in the workspace. A fresh, unexpired request from the authorized agent must appear under **Requests → Pending**. Open it, compare the on-screen recipient and amount with the agent request, click **Approve and settle**, and review the same request in the wallet before signing. Capture the agent request hash, the browser-signed settlement hash, the matching on-chain receipt and USDT0 transfer, and the completed decision replay. A previously settled or expired request cannot provide this proof.
+
+### Edge-state check
+
+On desktop and mobile, open the read-only demo with the browser offline after loading the page. The signed-out dashboard should still show recorded evidence, and live replay should report that the read failed. Try a malformed hash in Decision log and confirm that the form explains it needs a complete transaction hash. The JSON endpoint returns HTTP 400 for a malformed hash, 404 for missing evidence, and 502 for an unavailable verification path. **TODO:** verify the mobile owner flow against a real demo owner wallet, including deposit, approve, reject and mandate creation.

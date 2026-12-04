@@ -147,6 +147,8 @@ export async function findRequest(address: Address, id: bigint, toBlock: bigint)
   return { hash: logs[0]?.transactionHash, previous: floor > 0n ? floor - 1n : undefined, floor };
 }
 
+export class ProofNotFoundError extends Error {}
+
 export async function readProof(hash: Hex, client = reader): Promise<Proof> {
   const receipt = await client.getTransactionReceipt({ hash });
   const proof = decodeProof(receipt, "rpc");
@@ -193,7 +195,7 @@ export function decodeProof(receipt: TransactionReceipt, source: Proof["source"]
     if (log.eventName === "Receipt") receipts.push(log.args);
     if (log.eventName === "Rejected" || log.eventName === "Expired") terminal.push({ id: log.args.id, status: log.eventName });
   }
-  if (!account) throw new Error("This transaction has no Xing payment evidence.");
+  if (!account) throw new ProofNotFoundError("This transaction has no Xing payment evidence.");
   return { hash: receipt.transactionHash, account, block: receipt.blockNumber, decisions, receipts, requests, settlements, terminal, source };
 }
 
