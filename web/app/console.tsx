@@ -2,6 +2,7 @@
 
 import Overview from "./overview";
 import WalletDialog, { WalletIcon } from "./wallet-dialog";
+import { laterDemoRecords } from "../lib/demo-records";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
@@ -63,7 +64,16 @@ function Field({ name, label, placeholder, defaultValue, numeric }: {
     defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
 }
 
-export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
+function latchValue(slot: number, value?: Hex) {
+  if (!value || value === "0x") return "Unavailable";
+  const state = Number(value);
+  if (slot === 7) return `Trust tier ${state}`;
+  if (slot === 6) return state === 3 ? "Window counter at its limit (3)" : `Window counter at ${state}`;
+  if (slot === 8) return state ? "Remembers a blocked request" : "No block remembered";
+  return `State ${state}`;
+}
+
+export function ProofView({ proof, onlyId, highlightReplay = false }: { proof: Proof; onlyId?: bigint; highlightReplay?: boolean }) {
   const [result, setResult] = useState<{ text: string; tone: string }>();
   const [busy, setBusy] = useState(false);
   const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
@@ -98,30 +108,40 @@ export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) 
     }
   }
   const recorded = proof.source === "recorded";
-  const controls = <div className={recorded ? "site-actions recorded-actions" : "actions"}>
+  const controls = <div className={recorded ? `site-actions recorded-actions${highlightReplay ? " replay-highlight" : ""}` : "actions"}>
+    {highlightReplay && <p className="replay-instruction">Start with Replay on TapeOut to check the recorded outcome against the original X Layer block.</p>}
     <button className={recorded ? "site-button site-primary" : "secondary"} disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
     <button className={recorded ? "site-button site-secondary" : "secondary"} onClick={downloadCsv}>Export CSV</button>
     <a className={recorded ? "site-button site-secondary" : "secondary"} href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON {recorded && <span aria-hidden="true">↗</span>}</a>
     {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}
   </div>;
   const details = <>
-    {decisions.filter((item) => item.slot !== 4).map((item) => <details className="decision" key={item.logIndex}>
-      <summary><span className="timeline-icon"><Icon name="shield" /></span><div><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong><small>{explain(item)}</small></div>
-        <Badge tone={!item.valid || item.output === "0x01" ? "bad" : item.output === "0x02" ? "warn" : "good"}>
-          {!item.valid ? "Error" : item.output === "0x01" ? "Block" : item.output === "0x02" ? "Manual" : "Clear"}
-        </Badge></summary>
-      <dl className="bytes"><dt>Input</dt><dd>{item.inputs}</dd><dt>Output</dt><dd>{item.output}</dd>
-        {item.preState !== "0x" && <><dt>Latch before</dt><dd>{item.preState}</dd><dt>Latch after</dt><dd>{item.nextState ?? "Unavailable"}</dd></>}
-      </dl>
-    </details>)}
-    {match.length > 0 && <details className="decision"><summary><span className="timeline-icon"><Icon name="shield" /></span><div><strong>Match verifier</strong>
-      <small>{match.length} slices of the stored recipient and amount</small></div><Badge tone={match.every((item) => item.valid && item.output === "0x00") ? "good" : "bad"}>
-        {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}
-      </Badge></summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
-      <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>}
+    {decisions.filter((item) => item.slot !== 4).map((item) => {
+      const trustReset = item.slot === 7 && item.valid && item.nextState !== undefined
+        && Number(item.nextState) === 0 && Number(item.preState) > 0;
+      const tone = trustReset ? "trust-reset" : !item.valid || item.output === "0x01" ? "bad" : item.output === "0x02" ? "warn" : "good";
+      const status = trustReset ? "Trust reset" : !item.valid ? "Error" : item.output === "0x01" ? "Block" : item.output === "0x02" ? "Manual" : "Clear";
+      return <div className="decision-card" key={item.logIndex}>
+        <div className="split"><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong>
+          <Badge tone={tone}>{trustReset && <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M8 2v10m-4-4 4 4 4-4M3 14h10" /></svg>}{status}</Badge></div>
+        <p>{trustReset ? `Trust tier ${Number(item.preState)} → ${Number(item.nextState)}. Automatic payment eligibility was removed.` : explain(item)}</p>
+        {item.preState !== "0x" && <p className="muted">{latchValue(item.slot, item.preState)} → {latchValue(item.slot, item.nextState)}</p>}
+        <details className="decision-bytes"><summary>Evidence</summary>
+          <dl className="bytes"><dt>Input</dt><dd>{item.inputs}</dd><dt>Output</dt><dd>{item.output}</dd>
+            {item.preState !== "0x" && <><dt>Latch before</dt><dd>{item.preState}</dd><dt>Latch after</dt><dd>{item.nextState ?? "Unavailable"}</dd></>}
+          </dl>
+        </details>
+      </div>;
+    })}
+    {match.length > 0 && <div className="decision-card">
+      <div className="split"><strong>Match verifier</strong><Badge tone={match.every((item) => item.valid && item.output === "0x00") ? "good" : "bad"}>
+        {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}</Badge></div>
+      <p>Compared {match.length} slices of the stored recipient and amount.</p>
+      <details className="decision-bytes"><summary>Evidence</summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
+        <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>
+    </div>}
   </>;
   return <div className={recorded ? "proof recorded-proof" : "proof"}>
-    {recorded && controls}
     <div className="split proof-meta">
       <Link type="tx" value={proof.hash}>{recorded ? "View transaction on OKLink" : undefined}</Link>
       <span className="mono muted">{recorded ? "Recorded receipt" : "X Layer receipt"} · Block {String(proof.block)}</span>
@@ -133,11 +153,11 @@ export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) 
         <dt>Rule</dt><dd>{rule}</dd></dl>
       <p>{reason}</p>
     </div>)}
-    {decisions.length > 0 && <details className="recorded-details">
-      <summary>Evidence · {decisions.length} recorded circuit decisions</summary>
+    {controls}
+    {decisions.length > 0 && <details className="recorded-details" open>
+      <summary>Rules evaluated · {decisions.length} circuit evaluations</summary>
       {details}
     </details>}
-    {!recorded && controls}
   </div>;
 }
 
@@ -180,15 +200,15 @@ function RecordedAccountEvidence({ evidence, demo }: { evidence: RecordedEvidenc
       <details>
         <summary>Browse all {evidence.length} recorded transactions</summary>
         <ul>{evidence.map(({ title, hash, decisionCount }) => <li key={hash}>
-          <a href={`/app?tx=${hash}`}><strong>{title}</strong><span>{decisionCount} recorded decisions <span aria-hidden="true">→</span></span></a>
+          <a href={`/app?tx=${hash}`}><strong>{title}</strong><span>{decisionCount} circuit evaluations <span aria-hidden="true">→</span></span></a>
         </li>)}</ul>
       </details>
       <details>
         <summary>More mainnet evidence</summary>
         <ul>
-          <li><a href="https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a"><strong>Blocked request #8</strong><span>OKLink ↗</span></a></li>
-          <li><a href="https://www.oklink.com/x-layer/tx/0xd415c5569062950a991c17ad08eb33145d7fff741e4e60d2e2103f80cede2b14"><strong>Pending request #9</strong><span>OKLink ↗</span></a></li>
-          <li><a href="https://www.oklink.com/x-layer/tx/0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922"><strong>Separate-recipient settlement #10</strong><span>OKLink ↗</span></a></li>
+          {laterDemoRecords.map(({ title, hash }) => <li key={hash}>
+            <a href={`${explorer}/tx/${hash}`}><strong>{title}</strong><span>OKLink ↗</span></a>
+          </li>)}
           <li><a href="https://2-2-478.tapekit.org/"><strong>DeWEB replay</strong><span>TapeKit ↗</span></a></li>
         </ul>
       </details>
@@ -587,6 +607,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
         <button type="button" className="icon-button menu-toggle" aria-label="Open navigation" onClick={() => navigation.current?.showModal()}><Icon name="menu" /></button>
         <span className="breadcrumb"><span>Accounts</span><span aria-hidden="true">/</span>{view === "Overview" ? "Xing payments" : view}</span>
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
+          {demoMode && <span className="demo-balance-note">Small demo balances</span>}
           <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
           {demoMode ? <a className="wallet" href="/app"><Icon name="wallet" />My workspace</a>
             : <button type="button" ref={walletButton} className="wallet" disabled={!!busy} aria-haspopup="dialog"
@@ -611,7 +632,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               <Badge tone={snapshot?.frozen ? "bad" : account ? "good" : "neutral"}>
                 <i />{demoMode ? "Read-only mainnet demo" : snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
               </Badge>
-              <span><Icon name="shield" />{demoMode ? "Read-only · no wallet required" : "Owner-controlled funds"}</span>
+              <span><Icon name="shield" />{demoMode ? "Small demo balances · No wallet required" : "Owner-controlled funds"}</span>
             </div>
           </div>
         </div>

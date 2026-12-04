@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { demoAccount, demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
+import { laterDemoRecords } from "../../lib/demo-records";
 import { explorer, money, paymentOutcomes } from "../../lib/chain";
 import { ProofView } from "../console";
 import SiteHeader from "../site-header";
@@ -8,6 +9,7 @@ const steps = [
   { id: "trust", title: "Replay a trust reset", description: "See why an unusual invoice stopped auto-pay." },
   { id: "payment", title: "Trace a manual payment", description: "Compare the agent’s request with what the owner paid." },
   { id: "alerts", title: "Verify TapeSend alerts", description: "Check pending, blocked, and settled deliveries." },
+  { id: "hard-limit", title: "See a hard limit stop a payment", description: "Inspect the blocked request and its alert." },
 ];
 
 const proofUrl = (hash: string) => `/app?tx=${hash}`;
@@ -42,9 +44,10 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
     </> : <>
       <header className="judge-intro">
         <h1>Follow an agent payment</h1>
-        <p>Xing lets an AI agent request a payment while the owner sets when it can go through. Follow three recorded X Layer examples to see the rules in action. No wallet needed.</p>
+        <p>Xing lets an AI agent request a payment while the owner sets when it can go through. Follow the recorded X Layer payments, replay their rules, and verify the owner’s alerts. No wallet needed.</p>
         <div className="site-actions">
-          <a className="site-button site-primary" href="#outcomes">Start judge walkthrough <span aria-hidden="true">↓</span></a>
+          <a className="site-button site-primary" href="#trust">Go to Replay on TapeOut <span aria-hidden="true">↓</span></a>
+          <a className="site-button site-secondary" href="#outcomes">See the three outcomes <span aria-hidden="true">↓</span></a>
           <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
         </div>
       </header>
@@ -53,7 +56,7 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
         <ol>
           <li><strong>Paid</strong><span>{money(paid.amount)} USDT0 · {paid.rule}</span><p>A valid mandate let this payment go through automatically.</p><Link href={proofUrl(demoScenarios[7].proof.hash)}>Open paid proof →</Link></li>
           <li><strong>Waiting for approval</strong><span>{money(waits.amount)} USDT0 · {waits.rule}</span><p>The invoice exceeded the recipient’s usual amount and lost automatic payment eligibility.</p><a href="#trust">Replay the trust reset ↓</a></li>
-          <li><strong>Blocked</strong><span>{money(250001n)} USDT0 · Spend window</span><p>Request #8 exceeded the per-payment limit by one base unit. No USDT0 moved.</p><a href={`${explorer}/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a`}>Open blocked transaction ↗</a></li>
+          <li><strong>Blocked</strong><span>{money(250001n)} USDT0 · Spend window</span><p>Request #8 exceeded the per-payment limit by one base unit. No USDT0 moved.</p><a href={`${explorer}/tx/${laterDemoRecords[0].hash}`}>Open blocked transaction ↗</a></li>
         </ol>
       </section>
       <nav aria-label="Demo walkthrough">
@@ -73,8 +76,8 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
         <div className="judge-outcome">
           <strong>Trust tier {before} → {after}</strong><span>Owner approval required</span>
         </div>
-        <p>Click <strong>Replay on TapeOut</strong> to check that all {trust.decisions.length} circuit results match the original transaction.</p>
-        <ProofView proof={trust} />
+        <p>Xing publishes nine circuits. This request evaluated eight because it stayed unpaid, so the Match Verifier only used at settlement did not run.</p>
+        <ProofView proof={trust} highlightReplay />
         <details className="judge-history">
           <summary>See the two payments that earned trust</summary>
           <div className="site-actions">
@@ -89,7 +92,7 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
           <span className="judge-step-number" aria-hidden="true">2</span>
           <h2 id="judge-payment-title">Trace a manual payment</h2>
         </header>
-        <p>In a separate example, an unfamiliar recipient had to be approved by the owner. Open the request first, then the settlement to see the {money(payment.amount)} USDT0 receipt. The owner signed this settlement in the terminal.</p>
+        <p>In a separate example, an unfamiliar recipient had to be approved by the owner. Open the request first, then the settlement to see the {money(payment.amount)} USDT0 receipt. The receipt records the payment to the original recipient.</p>
         <div className="site-actions">
           <Link className="site-button site-primary" href={proofUrl(demoScenarios[0].proof.hash)}>Open original request <span aria-hidden="true">→</span></Link>
           <Link className="site-button site-secondary" href={proofUrl(manual.hash)}>Open settlement proof <span aria-hidden="true">→</span></Link>
@@ -105,11 +108,28 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
         <div className="site-actions"><Link className="site-button site-primary" href="/inbox">Open the TapeSend inbox <span aria-hidden="true">→</span></Link></div>
       </section>
 
+      <section className="judge-card" id="hard-limit" aria-labelledby="judge-hard-limit-title">
+        <header className="judge-section-head">
+          <span className="judge-step-number" aria-hidden="true">4</span>
+          <h2 id="judge-hard-limit-title">See a hard limit stop a payment</h2>
+        </header>
+        <p>Request #8 asked for 0.250001 USDT0, one base unit above the 0.25 USDT0 per-payment limit. The Spend Window blocked it and no USDT0 moved. TapeSend delivered a separate blocked alert.</p>
+        <div className="site-actions">
+          <Link className="site-button site-primary" href={proofUrl(laterDemoRecords[0].hash)}>Inspect blocked request <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href="/inbox#blocked-alert">Verify the blocked alert <span aria-hidden="true">→</span></Link>
+          <a className="site-button site-secondary" href={`${explorer}/tx/${laterDemoRecords[0].hash}`}>View on OKLink <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
       <details className="judge-card judge-more">
-        <summary>Browse all nine recorded transactions</summary>
+        <summary>Browse all recorded transactions</summary>
         <ul>{demoScenarios.map(({ title, proof }) => <li key={proof.hash}>
-          <Link href={proofUrl(proof.hash)}><strong>{title}</strong> <span>{proof.decisions.length} recorded decisions <span aria-hidden="true">→</span></span></Link>
-        </li>)}</ul>
+          <Link href={proofUrl(proof.hash)}><strong>{title}</strong> <span>{proof.decisions.length} circuit evaluations <span aria-hidden="true">→</span></span></Link>
+        </li>)}
+          {laterDemoRecords.map(({ title, hash }) => <li key={hash}>
+            <Link href={proofUrl(hash)}><strong>{title}</strong> <span>Inspect and replay <span aria-hidden="true">→</span></span></Link>
+          </li>)}
+        </ul>
         <div className="site-actions">
           <a className="site-button site-secondary" href="https://2-2-478.tapekit.org/">Open TapeKit replay <span aria-hidden="true">↗</span></a>
           <a className="site-button site-secondary" href={`${explorer}/address/${demoAccount}`}>View account on OKLink <span aria-hidden="true">↗</span></a>

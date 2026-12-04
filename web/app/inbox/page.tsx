@@ -60,7 +60,7 @@ function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
     }
   }
 
-  return <section className="judge-card inbox-alert">
+  return <section className="judge-card inbox-alert" id={alert.tone === "bad" ? "blocked-alert" : undefined}>
     <header className="split"><h2>{alert.label}</h2><span className={`inbox-state ${alert.tone}`}>{alert.state}</span></header>
     <p>{alert.detail}</p>
     <div className="site-actions">

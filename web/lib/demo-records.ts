@@ -1,0 +1,8 @@
+// Later receipts are documented in README.md and docs/separate-recipient.md.
+// The published TapeKit selector covers the earlier journal scenarios only.
+export const laterDemoRecords = [
+  { title: "Request #8 · Hard limit blocked payment", hash: "0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a" },
+  { title: "Request #9 · Awaiting approval at submission", hash: "0xd415c5569062950a991c17ad08eb33145d7fff741e4e60d2e2103f80cede2b14" },
+  { title: "Request #10 · Separate-recipient request", hash: "0x620879f285d850e3444a28b70df45ec1bfce1ddcc4165a532ea29dc6c2ac4686" },
+  { title: "Request #10 · Separate-recipient settlement", hash: "0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922" },
+] as const;

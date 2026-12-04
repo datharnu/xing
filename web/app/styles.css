@@ -678,3 +678,27 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
 .inbox-state.bad { color: #9c2838; background: #fff1f2; }
 .inbox-message { padding: 12px; background: var(--site-surface); border-radius: 8px; }
 @media (max-width: 620px) { .judge-cases ol { grid-template-columns: 1fr; } }
+
+.badge.trust-reset { color: #cbb6ff; background: #362453; border-color: #7355a1; }
+.site .badge.trust-reset, :root[data-theme="light"] .badge.trust-reset { color: #552685; background: #f4eaff; border-color: #c8a6e5; }
+.decision-card { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.decision-card p { overflow-wrap: anywhere; }
+.decision-bytes > summary { color: var(--accent); cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 3px; }
+.decision-bytes .bytes { padding-bottom: 0; }
+.replay-highlight { padding: 12px; margin-top: 10px; border: 1px solid var(--site-blue); border-radius: var(--control); background: var(--site-surface); }
+.replay-instruction { flex-basis: 100%; color: var(--site-ink); }
+.demo-balance-note { color: var(--muted); font-size: 12px; }
+.landing-proposed { display: inline-block; vertical-align: middle; background: var(--site-surface); color: var(--site-ink); border: 1px solid var(--site-line); border-radius: 7px; padding: 4px 8px; font: 600 12px/1.2 var(--sans); letter-spacing: normal; }
+.landing-builder-install { width: min(100%, 620px); min-width: 0; text-align: left; display: grid; gap: 8px; padding: 16px; border: 1px solid var(--site-line); background: var(--site-surface); border-radius: 12px; }
+.landing-builder-install code { overflow-wrap: anywhere; }
+.landing-footer { align-items: start; flex-wrap: wrap; gap: 22px 36px; padding-block: 32px; }
+.landing-footer p { margin-top: 6px; }
+.landing-footer nav { display: grid; gap: 6px; }
+.landing-footer nav strong { color: var(--site-ink); }
+.landing-footer nav a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  .demo-balance-note { display: none; }
+  .site-proof-heading { flex-wrap: wrap; }
+  .landing-footer { gap: 16px 28px; }
+  .landing-footer > div { flex-basis: 100%; }
+}

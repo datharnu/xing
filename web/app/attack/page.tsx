@@ -41,7 +41,7 @@ export default function AttackPage() {
   return <div className="site">
     <SiteHeader entry />
     <main className="public-evidence">
-      <h1>Attack Xing</h1>
+      <h1>See blocked attacks</h1>
       <p>Replay recorded X Layer requests that stayed unpaid. Each check runs on TapeOut at the original block. No wallet is needed.</p>
       {cases.map((item) => <article key={item.title}>
         <h2>{item.title}</h2>
