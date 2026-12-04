@@ -28,7 +28,7 @@ export async function GET() {
     chainId: xLayer.id,
     block: tip?.toString(),
     processor: processorCode.status === "fulfilled" ? (processorCode.value && processorCode.value !== "0x" ? "Bytecode readable" : "No bytecode returned") : "Read unavailable",
-    registry: pin.status === "fulfilled" ? (pin.value.processor === processor && pin.value.id === BigInt(deployment.circuits[0].id)
+    registry: pin.status === "fulfilled" ? (getAddress(pin.value.processor) === processor && pin.value.id === BigInt(deployment.circuits[0].id)
       && pin.value.netlistHash === deployment.circuits[0].netlistHash ? "Payee Book pin matches" : "Payee Book pin differs") : "Read unavailable",
     relay: relay.status === "fulfilled" && relay.value.status === "success" ? "Recorded delivery receipt verified" : "Receipt check unavailable",
     relayReceipt, recordedDecision,

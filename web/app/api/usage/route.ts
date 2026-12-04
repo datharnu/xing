@@ -14,8 +14,8 @@ export async function GET() {
   if (configured.length > 20 || configured.some((value) => !isAddress(value, { strict: false }))) {
     return Response.json({ state: "invalid_configuration" }, { status: 503 });
   }
-  const excluded = new Set([journal.owner, journal.steps.demoAccount.agent, zeroAddress].map(getAddress));
-  const owners = [...new Set(configured.map(getAddress))].filter((address) => !excluded.has(address));
+  const excluded = new Set([journal.owner, journal.steps.demoAccount.agent, zeroAddress].map((value) => getAddress(value)));
+  const owners = [...new Set(configured.map((value) => getAddress(value)))].filter((address) => !excluded.has(address));
   if (!owners.length) return Response.json({ state: "unconfigured" });
 
   try {
