@@ -8,11 +8,18 @@
 
 DeWEB name: `tape://2.2.478.tape/`
 
-Demo video: Planned. [Recording script](demo-script.md)
+Demo video · **TODO:** add the finished recording link.
 
 ## Product or service
 
-Xing is an X Layer payment account for AI agents. An agent can ask for a payment. USDT0 stays in the owner-controlled account until the owner approves the request or the spending rules authorize automatic payment. Settlement uses the exact recipient and amount recorded in the screened request.
+**Agents shouldn’t get a wallet. They should earn a credit line.** Agent asks, account decides, settlement is verified, everything replays. Xing screens requests through a fixed set of nine TapeOut circuits. It pays automatically under owner-defined policy, holds for the review queue, or blocks. The agent cannot transfer Xing funds directly, and loss is bounded by owner limits, mandates and hard caps.
+
+## Four primitives
+
+- **Capability Separation.** The agent submits requests and the account retains control of funds. [Contract authority](../src/XingAccount.sol#L187-L241) · [Request replay](https://xing-psi-blond.vercel.app/app?tx=0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf)
+- **Match Verifier.** The transfer must match the recipient and amount recorded in the request. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#match-verifier-byte) · [Settlement replay](https://xing-psi-blond.vercel.app/app?tx=0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc)
+- **Trust Ladder.** Saved payees can earn or lose trust on chain. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#trust-ladder) · [Trust reset replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+- **Panic Latch.** Consecutive hard blocks inside the risk window can freeze the account. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#panic-latch) · [Replay showing latch state](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Freeze test](ASSURANCE.md)
 
 ## Target users and how to reach them
 
@@ -26,9 +33,9 @@ Agent platforms can offer the same request-and-receipt flow to customers who nee
 
 **How we plan to reach them.** We plan to publish the MCP server and SDK with a one-line install for agent builders, and to share the wallet-free live demo in X Layer and TapeOut developer communities. Anyone can open the demo, replay a recorded payment and see why it paid, waited or was blocked, without connecting a wallet.
 
-## Revenue model (planned)
+## Revenue model (proposed)
 
-Xing is free for individuals. Revenue is planned from three places:
+The demo charges no Xing fees. The proposed model has three revenue sources:
 
 1. **A small fee per screened request.** Taken from the account's prepaid balance each time the circuits screen a request. It grows with payment volume, not with seats, and part of it can go to the designers of the circuits used. This is the foundation of the model, not the main income on its own.
 2. **A monthly team tier.** For several agents under one account, mandate management, audit history, and CSV and JSON exports. Teams pay for it because they need a record of what each agent was allowed to do and why.
@@ -81,6 +88,10 @@ The [first commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c
 ## Evidence and limits
 
 The mainnet demo uses small balances and has no third-party audit. The agent has request authority only. Owner authorization gates manual settlement and withdrawal, and auto-pay follows the contract’s recorded rules. [Contract proof and threat model](../README.md#what-makes-xing-different) Recorded scenarios show manual approval, mandate auto-pay and over-cap fallback, and a trust reset after an anomalous request. Request #10 settled 0.01 USDT0 to a distinct recipient. The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Settlement evidence](separate-recipient.md) · [Phone screenshot](evidence/phone-replay.jpg)
+
+## Supporting material
+
+[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Simulated benchmark](BENCHMARK.md) · [Package release checklist](PUBLISH.md) · [Deliberate exclusions](../README.md#what-xing-deliberately-does-not-do)
 
 ## Before sending the form
 

@@ -38,4 +38,4 @@ The dates are targets relative to the 7 Dec 2026 submission deadline. Numeric go
 - **TODO:** consenting tester’s public wallet and a transaction they authorize us to cite.
 - **TODO:** survey sample, dates and method, or confirmed pilot interest. [Demand evidence notes](commercial.md#demand-evidence)
 
-The [public usage endpoint](https://xing-psi-blond.vercel.app/api/usage) reports registered, confirmed outside wallets and distinct screening events in its stated 500-block window. Operators must set `XING_OUTSIDE_OWNERS` to consenting, verified outside owners. Demo wallets are excluded. An unconfigured counter means no cohort has been supplied. It does not imply zero usage. **TODO:** supply the confirmed cohort.
+After deployment, the usage endpoint at `/api/usage` reports registered, confirmed outside wallets and distinct screening events in its stated 500-block window. Operators must set `XING_OUTSIDE_OWNERS` to consenting, verified outside owners. Demo wallets are excluded. An unconfigured counter means no cohort has been supplied. It does not imply zero usage. **TODO:** supply the confirmed cohort.

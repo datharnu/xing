@@ -42,7 +42,7 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Threat model and limitations](#threat-model-and-limitations)
 - [Run locally](#run-locally)
 - [What works today](#what-works-today)
-- [Planned](#planned)
+- [What Xing deliberately does not do](#what-xing-deliberately-does-not-do)
 
 </details>
 
@@ -66,9 +66,9 @@ Agent platforms can offer the same request-and-receipt flow to customers who nee
 
 **How we plan to reach them.** We plan to publish the MCP server and SDK with a one-line install for agent builders, and to share the wallet-free live demo in X Layer and TapeOut developer communities. Anyone can open the demo, replay a recorded payment and see why it paid, waited or was blocked, without connecting a wallet.
 
-### Revenue model (planned)
+### Revenue model (proposed)
 
-Xing is free for individuals. Revenue is planned from three places:
+The demo collects no Xing fees. The proposed model has three revenue sources:
 
 1. **A small fee per screened request.** Taken from the account's prepaid balance each time the circuits screen a request. It grows with payment volume, not with seats, and part of it can go to the designers of the circuits used. This is the foundation of the model, not the main income on its own.
 2. **A monthly team tier.** For several agents under one account, mandate management, audit history, and CSV and JSON exports. Teams pay for it because they need a record of what each agent was allowed to do and why.
@@ -240,9 +240,14 @@ For a read-only deployment funding check, run `python3 -B circuits/deploy.py --o
 - **You can inspect the demo without connecting a wallet.** On a physical phone, the hosted console replayed the trust reset and matched all eight circuit evaluations. [Phone screenshot](docs/evidence/phone-replay.jpg) All nine published scenarios passed in the TapeKit gateway. [Live demo](https://xing-psi-blond.vercel.app/app?demo=1) · [DeWEB evidence](deweb/README.md)
 - **The contracts have no third-party audit.** Local tests, fork rehearsals, and recorded mainnet receipts provide the current evidence. [Verification notes](docs/tapeout-verification.md)
 
-## Planned
+## What Xing deliberately does not do
 
-- Verify official TapeSend inbox display once the client recognizes the live X Layer Hub implementation. [TapeSend notes](docs/tapesend.md)
-- Record the demo video. [Demo script](docs/demo-script.md) · [Submission draft](docs/submission.md)
+- **Open circuit marketplace.** A fixed set of nine pinned circuits makes behavior easier to test, prove and reason about.
+- **Rule compiler.** Owners configure parameters on deployed checks. Generating new circuits is outside the scope of this product.
+- **Unrestricted agent execution.** The agent requests payments. Direct transfer permissions would remove the boundary Xing is built to enforce.
+- **Live fees or multi-owner teams.** These need a separate design, owner consent, and evidence. [Proposed business model](docs/BUSINESS.md)
+- **Official TapeSend client display.** The compatibility change is outside Xing’s control. The public Xing inbox verifies stored digests. [TapeSend evidence](docs/tapesend.md)
+
+[Compare static spend limits, session keys, pre-sign checkers and Fusebox](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
 
 [Back to top](#top)
