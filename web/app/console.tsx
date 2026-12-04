@@ -678,7 +678,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
         </Panel>}
         {busy && !(showRecordedEvidence && !snapshot) && <p className="notice" role="status">{busy}…</p>}
         {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{error}</p>}
-        {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
+        {transaction && <p className="notice split" role="status"><strong>Transaction confirmed on X Layer</strong> <Link type="tx" value={transaction}>View transaction</Link></p>}
 
         {view === "Overview" && (snapshot && account ? <Overview account={account} agent={snapshot.agent}
           balance={snapshot.balance} count={snapshot.count} daily={snapshot.limits[1]} spentToday={snapshot.spentToday}
@@ -856,7 +856,8 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               await openAccount(account);
             })}><h3 className="h-card">Move funds</h3><div className="field-grid"><label className="field"><span>Action</span>
                 <select name="direction"><option value="deposit">Deposit to Xing</option><option value="withdraw">Withdraw to owner</option></select></label>
-              <Field name="amount" label="Amount (USDT0)" numeric /></div><button className="primary" disabled={!!busy}>Continue in wallet</button></form>
+              <Field name="amount" label="Amount (USDT0)" numeric /></div><p className="covenant-note">Review the token amount and destination in your wallet. The confirmed transaction will appear above.</p>
+              <button className="primary" disabled={!!busy}>Continue in wallet</button></form>
               : <p className="covenant-note">{demoMode ? "This demo is read-only." : "Connect the account owner to move funds."}</p>}
           </SettingsSection>}
 
