@@ -723,3 +723,6 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
 .landing-replay-links a { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; }
 .status-list { margin: 12px 0; }
 .status-list a { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; }
+.site-simulation { padding: 0; }
+.site-simulation label { display: grid; gap: 4px; }
+.site-simulation input { min-height: 44px; width: 100%; background: var(--site-bg); color: var(--site-ink); border: 1px solid var(--site-line); border-radius: 8px; padding: 6px 10px; }
