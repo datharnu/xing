@@ -3,6 +3,7 @@ import Console from "../console";
 import Entry from "./entry";
 import DemoEvidence from "./demo-evidence";
 import { demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
+import { laterDemoRecords, separateRecipientPayment } from "../../lib/demo-records";
 import journal from "../../../deployments/xlayer-demo.json";
 
 const requested = parseAbiItem(
@@ -23,13 +24,15 @@ for (const [key, entry] of Object.entries(journal.steps)) {
     }
   }
 }
+for (const record of laterDemoRecords) {
+  if ("requestId" in record) requestTransactions[record.requestId] = record.hash;
+}
 
 const demo = {
   account: journal.steps.verifiedDemo.account,
   anomaly: journal.steps["request:anomaly"].receipt.transactionHash,
   manual: journal.steps["settle:unknown"].receipt.transactionHash,
   automatic: journal.steps["request:mandate-auto"].receipt.transactionHash,
-  replayed: journal.steps.verifiedDemo.replayedDecisions,
   requestTransactions,
 };
 
@@ -38,7 +41,12 @@ export default async function Page({ searchParams }: {
 }) {
   const params = await searchParams;
   if (params.workspace !== "1") {
-    if (typeof params.tx === "string" && recordedDemoProof(params.tx)) return <DemoEvidence hash={params.tx} />;
+    if (typeof params.tx === "string") {
+      const hash = params.tx.toLowerCase();
+      const payment = Object.values(separateRecipientPayment).find((record) => record.hash === hash);
+      if (payment) return <DemoEvidence livePayment={payment} />;
+      if (recordedDemoProof(hash)) return <DemoEvidence hash={hash} />;
+    }
     if (params.demo === "1" && !params.account && !params.tx) return <DemoEvidence />;
   }
   if (params.demo !== "1" && params.workspace !== "1" && !params.account && !params.tx) return <Entry demoDashboardHref={`/app?account=${demo.account}`} />;

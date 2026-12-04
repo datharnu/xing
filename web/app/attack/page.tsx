@@ -87,7 +87,7 @@ export default function AttackPage() {
     }
   }
 
-  return <div className="site">
+  return <div className="site site-accord">
     <SiteHeader entry />
     <main className="public-evidence">
       <h1>Try to trick Xing</h1>

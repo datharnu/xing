@@ -52,6 +52,8 @@ An agent handles recurring bills for a small team. Two payments to the same reci
 
 In Xing's recorded demo, the larger request dropped the recipient's trust tier from **2 to 0** and waited for the owner. No funds moved for that request. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 
+Follow request #10 to see a completed payment. The agent requested **0.01 USDT0** for a separate recipient, the owner authorized settlement, and TapeSend delivered a settled alert for the same request. [Request, transfer, and alert receipts](docs/separate-recipient.md) · [Judge demo script](docs/demo-script.md)
+
 ## Xing gives agents a request key
 
 The agent submits a recipient and amount with a request-only key. It pays transaction gas in OKB. The recorded demo agent held zero USDT0, and its key has no authority to transfer funds from the Xing account. [Agent permissions and recorded evidence](docs/ASSURANCE.md)

@@ -1,14 +1,35 @@
-# Xing demo shot list
+# Xing judge demo
 
-**Target runtime: 2:55.** This is a script. **TODO:** record and add the final URL to the [submission](submission.md). Use real recorded receipts and read-only replay. Use the [public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) as the starting tab.
+**Target runtime: 2:30.** Start signed out at the [public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1). Open the proof tabs below before recording. Use the recorded mainnet transactions throughout. Add the finished video URL to the [submission](submission.md) after recording.
 
-| Time | Rubric segment and screen | Narration and action |
-| --- | --- | --- |
-| 0:00–0:18 | **Problem.** Homepage and tagline. | “Agents shouldn’t get a wallet. They should earn a credit line. Routine invoices should be easy to pay, while suspicious invoices still need human review. Agent asks, account decides, settlement is verified, everything replays.” |
-| 0:18–0:39 | **Core demo.** [Unfamiliar recipient request](https://xing-psi-blond.vercel.app/app?tx=0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf) and [settlement](https://xing-psi-blond.vercel.app/app?tx=0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc). | “The agent asks to pay an unfamiliar recipient. Xing puts the request in the review queue. Here is the owner-authorized settlement for the stored recipient and amount.” Show both receipts. **TODO:** add a browser-approval shot only after verifying a fresh browser-signed settlement. |
-| 0:39–0:57 | **Core demo.** [Mandate auto-pay](https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d) and [hard-cap block](https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a). | “An eligible mandate can pay automatically. This other request exceeded the per-payment cap by one base unit. No USDT0 moved.” |
-| 0:57–1:13 | **Why different.** [Capability Separation code](../src/XingAccount.sol#L187-L241) and [Match Verifier replay](https://xing-psi-blond.vercel.app/app?tx=0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc). | “Capability Separation gives the agent request authority without a transfer key. Match Verifier checks that settlement equals the recorded recipient and amount.” |
-| 1:13–1:41 | **Why different.** [Trust Ladder and Panic Latch replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19). | “Trust Ladder records earned and lost payee trust on chain. This unusual invoice reset tier 2 to 0 and went to review. Panic Latch can freeze the account after consecutive hard blocks inside its risk window.” Click Replay on TapeOut, then show the recorded trust and panic states. The [freeze test](ASSURANCE.md) is separate evidence. |
-| 1:41–2:01 | **Users and revenue.** “Who it’s for” and [business model](BUSINESS.md). | “We’re building for small operations teams and agent developers who need a review queue and verifiable receipts. The proposed model is a fee for screened requests and a team subscription. The demo collects no fees, and pricing is untested.” |
-| 2:01–2:28 | **TapeOut integration.** [Circuit certificates](https://xing-psi-blond.vercel.app/certificates) and [DeWEB replay](https://2-2-478.tapekit.org/). | “Nine published circuits cover screening and settlement. This trust-reset request evaluated eight because Match Verifier runs at settlement. We published the replay on DeWEB. TapeKit opens it without a wallet, and the published edition matched 255 circuit evaluations.” |
-| 2:28–2:55 | **TapeOut integration and close.** [TapeSend inbox](https://xing-psi-blond.vercel.app/inbox), then [verification map](VERIFY.md). | “TapeSend delivered the alerts. Our inbox checks the message digest against the Hub. The official client still hides these X Layer messages. These are small mainnet demo balances. There is no third-party audit. Open the receipts and replay the checks yourself.” Click Verify on X Layer for an alert. |
+## 0:00–0:45 · The invoice the agent couldn’t pay
+
+“Imagine you run operations for a small team. Your agent handles recurring bills. You want the routine ones to go through within your limits, and a chance to review the ones that look wrong.”
+
+Open [Replay a trust reset](https://xing-psi-blond.vercel.app/app?demo=1#trust). “This payee earned trust after two owner-approved demo payments of 0.06 and 0.07 USDT0. When the agent asked for 0.16, Xing dropped the payee from trust tier 2 to 0 and held the request for the owner. No USDT0 moved.”
+
+Click **Replay on TapeOut**. Show the Trust Ladder’s before and after state and the eight matching historical evaluations. The settlement circuit runs when a payment settles. [Trust-reset transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+
+## 0:45–1:30 · Follow one request all the way to the recipient
+
+“Here’s what happens when the owner approves a payment. In request #10, the agent asked for 0.01 USDT0 to a separate recipient. The owner authorized settlement. The recipient and amount in the request, Xing’s receipt, and the USDT0 transfer all match.”
+
+Open the [agent request](https://xing-psi-blond.vercel.app/app?tx=0x620879f285d850e3444a28b70df45ec1bfce1ddcc4165a532ea29dc6c2ac4686), then the [owner settlement](https://xing-psi-blond.vercel.app/app?tx=0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922). Point to the Match Verifier, then use the [transfer receipt on OKLink](https://www.oklink.com/x-layer/tx/0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922) to show the USDT0 transfer.
+
+“The relay also sent a TapeSend alert for that same request.” Use **Verify on X Layer** on the settled request #10 card to show the matching inbox digest. [TapeSend delivery transaction](https://www.oklink.com/x-layer/tx/0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85)
+
+## 1:30–2:00 · Show the owner’s boundaries
+
+“Routine payments can go through automatically when the owner’s rules allow it. This 0.04 USDT0 payment fit a live mandate. This other request asked for 0.250001 USDT0 against a 0.25 limit. The contract blocked it, and no USDT0 moved.”
+
+Open [mandate auto-pay](https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d), then the [hard-cap block](https://xing-psi-blond.vercel.app/app?demo=1#hard-limit).
+
+## 2:00–2:30 · Explain what judges can reproduce
+
+“The agent key can submit requests. The Xing account holds the funds and enforces the rules. TapeOut runs the published checks, and anyone can replay the recorded decisions without connecting a wallet.”
+
+Open the [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) and show the scenario selector. The published edition covers nine scenarios and 255 circuit evaluations. Close with the audience and business model. “We’re starting with small teams that want agents to handle recurring payments. We’re proposing fees for screened requests and a team subscription. This mainnet demo uses small balances and collects no Xing fees.”
+
+## Recording notes
+
+Request #4 is the invoice held for review. Request #10 is the separate example that completed settlement and produced the settled alert. Show their IDs on screen to keep the sequence clear. The recorded #10 transaction proves an owner-authorized settlement. A fresh settlement signed through the browser is still pending verification. [Verification guide](VERIFY.md) · [Separate-recipient proof](separate-recipient.md)

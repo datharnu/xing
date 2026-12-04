@@ -10,7 +10,7 @@ import { WALLET_KEY } from "../../lib/wallet";
 export default function Entry({ demoDashboardHref }: { demoDashboardHref: string }) {
   const router = useRouter();
   const [showWallets, setShowWallets] = useState(false);
-  return <div className="site">
+  return <div className="site site-accord">
     <SiteHeader entry />
     <main className="site-entry">
       <div className="site-grid" aria-hidden="true" />

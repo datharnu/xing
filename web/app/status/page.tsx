@@ -30,7 +30,7 @@ export default function StatusPage() {
     ]).then(() => { if (!abort.signal.aborted) setDone(true); });
     return () => abort.abort();
   }, [check]);
-  return <div className="site"><SiteHeader entry /><main className="public-evidence judge-demo">
+  return <div className="site site-accord"><SiteHeader entry /><main className="public-evidence judge-demo">
     <header className="judge-intro"><h1>Xing status</h1><p>Read-only checks on X Layer mainnet. Small demo balances.</p></header>
     <div className="site-actions"><button className="site-button site-primary" disabled={!done} onClick={() => setCheck((i) => i + 1)}>Check again</button>
       <Link className="site-button site-secondary" href="/app?demo=1">Open public demo</Link></div>

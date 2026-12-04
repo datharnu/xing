@@ -39,7 +39,7 @@ export default function CertificatesPage() {
     }
   }
 
-  return <div className="site">
+  return <div className="site site-accord">
     <SiteHeader entry />
     <main className="public-evidence">
       <h1>Circuit certificates</h1>
