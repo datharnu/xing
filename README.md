@@ -32,7 +32,7 @@ Two small payments went through. Then the agent asked to pay the same recipient 
 
 Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
 
-Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the event. The web console adapted Covenant’s navigation, overview grid, payment ledger and Account settings layouts. [Overview and ledger port](https://github.com/datharnu/xing/commit/9211c26) · [Settings layout port](https://github.com/datharnu/xing/commit/18ee891)
+Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the event.
 
 <details>
 <summary><strong>Contents</strong></summary>
