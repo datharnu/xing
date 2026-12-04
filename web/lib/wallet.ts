@@ -46,3 +46,26 @@ export async function discoverWallets(): Promise<WalletOption[]> {
 export function noWalletError() {
   return new Error("Open Xing in your wallet’s browser or enable a browser wallet extension.");
 }
+
+export async function requestWalletAddress(option: WalletOption): Promise<string> {
+  let accounts: unknown;
+  try {
+    accounts = await option.provider.request({ method: "eth_requestAccounts" });
+  } catch (error) {
+    const failure = typeof error === "object" && error !== null
+      ? error as { code?: unknown; message?: unknown }
+      : undefined;
+    const code = String(failure?.code ?? "");
+    if (code === "4001") throw new Error("Connection was declined. Click Connect wallet to try again.");
+    if (code === "-32002") throw new Error("A connection request is already open. Unlock your wallet and open the extension to respond.");
+    if (code === "4100") throw new Error("The wallet hasn’t authorized Xing. Unlock it and approve the site connection.");
+    if (code === "4900" || code === "4901") throw new Error("The wallet is disconnected. Unlock it and switch to X Layer Mainnet, then try again.");
+    const message = failure?.message ?? error;
+    if (typeof message === "string" && message.trim()) throw new Error(message.trim().split("\n\n")[0]);
+    throw new Error("The wallet could not connect. Unlock the extension and click Connect wallet again.");
+  }
+  if (!Array.isArray(accounts) || typeof accounts[0] !== "string" || !accounts[0]) {
+    throw new Error("The wallet returned no account. Unlock it and select an account to connect.");
+  }
+  return accounts[0];
+}

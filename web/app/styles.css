@@ -355,8 +355,9 @@ dd, .notice { overflow-wrap: anywhere; }
 .entry-card h2 { font: 500 26px/1.12 "Inter Display", var(--sans); letter-spacing: -.035em; }
 .entry-card p { color: var(--site-muted); margin-bottom: 7px; }
 .entry-card .site-button { margin-top: auto; }
+.entry-card:hover, .entry-card:focus-visible { border-color: var(--site-blue); }
+.entry-card:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
 .entry-indicator { color: var(--site-muted); font-size: 12px; background: var(--site-surface); padding: 3px 7px; border-radius: 6px; }
-.entry-error { position: relative; max-width: 720px; color: #9d2432; padding: 11px 15px; background: #fff1f3; border: 1px solid #f4c5c9; border-radius: 10px; }
 @media (max-width: 810px) {
   .site-nav-inner { padding-inline: 16px; }
   .site-hero { padding: 55px 16px 0; gap: 38px; }
@@ -389,7 +390,6 @@ dd, .notice { overflow-wrap: anywhere; }
   background: transparent; padding: 7px 9px; text-align: left; }
 .wallet-actions button:hover:not(:disabled), .wallet-actions button:focus-visible { background: var(--surface); }
 .wallet-actions .wallet-disconnect { color: var(--bad); }
-.entry-wallets { display: flex; flex-wrap: wrap; gap: 7px; }
 
 /* Covenant product primitives for the account overview and payment ledger. */
 .card-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }

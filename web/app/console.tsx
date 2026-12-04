@@ -8,7 +8,7 @@ import {
   getAddress, money, names, payments, reader, readProof, replay, short, statuses, token,
   tokenAbi, write, zeroAddress, type Payment, type Proof,
 } from "../lib/chain";
-import { discoverWallets, DISCONNECTED, noWalletError, WALLET_KEY, type WalletOption } from "../lib/wallet";
+import { discoverWallets, DISCONNECTED, noWalletError, requestWalletAddress, WALLET_KEY, type WalletOption } from "../lib/wallet";
 
 type View = "Overview" | "Requests" | "Decision log" | "Account";
 type Snapshot = Awaited<ReturnType<typeof accountSnapshot>>;
@@ -354,8 +354,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
       return;
     }
     const option = choices[0];
-    const [address] = await option.provider.request({ method: "eth_requestAccounts" });
-    if (!address) throw new Error("The wallet did not return an address.");
+    const address = await requestWalletAddress(option);
     await loadWallet(getAddress(address), option);
   }
 
