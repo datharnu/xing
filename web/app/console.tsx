@@ -196,6 +196,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
   const [setting, setSetting] = useState<Setting>("Account");
   const [wallet, setWallet] = useState<Address>();
   const [walletOption, setWalletOption] = useState<WalletOption>();
+  const [walletHasNoAccount, setWalletHasNoAccount] = useState(false);
   const [walletMenu, setWalletMenu] = useState(false);
   const walletButton = useRef<HTMLButtonElement>(null);
   const connection = useRef<{ address: Address; option: WalletOption } | null>(null);
@@ -356,7 +357,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
     ++walletRevision.current;
     connection.current = null;
     window.sessionStorage.setItem(WALLET_KEY, DISCONNECTED);
-    setWallet(undefined); setWalletOption(undefined); setWalletMenu(false);
+    setWallet(undefined); setWalletOption(undefined); setWalletHasNoAccount(false); setWalletMenu(false);
     clearWorkspace();
     setDemoMode(false);
     window.history.replaceState(null, "", "?workspace=1");
@@ -387,7 +388,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
     const stillActive = () => revision === walletRevision.current;
     connection.current = { address: active, option };
     window.sessionStorage.setItem(WALLET_KEY, option.id);
-    setWallet(active); setWalletOption(option);
+    setWallet(active); setWalletOption(option); setWalletHasNoAccount(false);
     if (changed && !demoMode && account && (active === snapshot?.owner || active === snapshot?.agent)) {
       await openAccount(account, false, stillActive);
       return;
@@ -402,8 +403,9 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
     if (registered !== zeroAddress) {
       await openAccount(getAddress(registered), false, stillActive);
       if (stillActive()) navigate("Overview");
-    } else if (changed || demoMode) {
-      navigate("Account");
+    } else {
+      setWalletHasNoAccount(true);
+      if (changed || demoMode) navigate("Account");
     }
   }
 
@@ -537,7 +539,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
   }
 
   return <div className="shell" data-collapsed={collapsed}>
-    {walletMenu && <WalletDialog onClose={() => setWalletMenu(false)} onConnect={(address, option) => loadWallet(getAddress(address), option)}
+    {walletMenu && <WalletDialog demoDashboardHref={`/app?account=${demo.account}`} onClose={() => setWalletMenu(false)} onConnect={(address, option) => loadWallet(getAddress(address), option)}
       connection={wallet ? { address: wallet, option: walletOption } : undefined}
       accountActions={<div className="wallet-dialog-actions">
         <button type="button" className="secondary" onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
@@ -636,6 +638,16 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
         </nav>}
 
         {showRecordedEvidence && <RecordedAccountEvidence evidence={recordedEvidence} demo={demo} />}
+        {!demoMode && !account && walletHasNoAccount && <Panel title="No Xing account for this wallet">
+          <div className="account-evidence">
+            <p>Your wallet is connected. You can explore the existing demo account and its payment history, or set up an account for this wallet.</p>
+            <div className="actions">
+              <a className="primary" href={`/app?account=${demo.account}`}>Open demo dashboard <span aria-hidden="true">→</span></a>
+              <a className="secondary" href="/app?demo=1">Start public walkthrough</a>
+              {view !== "Account" && <button className="secondary" onClick={() => { setSetting("Account"); navigate("Account"); }}>Set up my account</button>}
+            </div>
+          </div>
+        </Panel>}
         {busy && !(showRecordedEvidence && !snapshot) && <p className="notice" role="status">{busy}…</p>}
         {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{error}</p>}
         {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
@@ -670,6 +682,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             {!demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
               <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button>
             </form>}
+            {!demoMode && !walletHasNoAccount && <a className="secondary" href={`/app?account=${demo.account}`}>Open demo dashboard <span aria-hidden="true">→</span></a>}
           </div>
         </Panel>)}
 

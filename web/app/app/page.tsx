@@ -41,7 +41,7 @@ export default async function Page({ searchParams }: {
     if (typeof params.tx === "string" && recordedDemoProof(params.tx)) return <DemoEvidence hash={params.tx} />;
     if (params.demo === "1" && !params.account && !params.tx) return <DemoEvidence />;
   }
-  if (params.demo !== "1" && params.workspace !== "1" && !params.account && !params.tx) return <Entry />;
+  if (params.demo !== "1" && params.workspace !== "1" && !params.account && !params.tx) return <Entry demoDashboardHref={`/app?account=${demo.account}`} />;
   const publicDemoAccount = params.workspace !== "1" && !params.tx
     && typeof params.account === "string" && params.account.toLowerCase() === demo.account.toLowerCase();
   const recordedEvidence = publicDemoAccount

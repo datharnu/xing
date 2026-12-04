@@ -660,3 +660,5 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
 .account-evidence li a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--control); padding: 6px 10px; }
 .account-evidence li a:hover { background: var(--surface); border-color: var(--line-strong); }
 .account-evidence li a > span { color: var(--muted); font-size: 12px; }
+.wallet-demo-option { background: var(--picker-surface); }
+.wallet-demo-option .wallet-dialog-retry { gap: 6px; }

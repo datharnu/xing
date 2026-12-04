@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { discoverWallets, requestWalletAddress, type WalletOption } from "../lib/wallet";
 
@@ -18,11 +19,12 @@ export function WalletIcon({ option }: { option?: WalletOption }) {
   </span>;
 }
 
-export default function WalletDialog({ onClose, onConnect, connection, accountActions }: {
+export default function WalletDialog({ onClose, onConnect, connection, accountActions, demoDashboardHref }: {
   onClose: () => void;
   onConnect: (address: string, option: WalletOption) => void | Promise<void>;
   connection?: Connection;
   accountActions?: ReactNode;
+  demoDashboardHref?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const mounted = useRef(false);
@@ -88,6 +90,12 @@ export default function WalletDialog({ onClose, onConnect, connection, accountAc
         <div className="wallet-provider current"><WalletIcon option={connection.option} /><div><strong>{connection.option?.name ?? "Browser wallet"}</strong><small className="mono">{connection.address}</small></div></div>
         {accountActions}
       </>}
+
+      {!connection && demoDashboardHref && <div className="wallet-dialog-state wallet-demo-option">
+        <strong>Exploring Xing?</strong>
+        <p>The demo dashboard has real payment history and opens without a wallet.</p>
+        <Link className="wallet-dialog-retry" href={demoDashboardHref}>Open demo dashboard <span aria-hidden="true">→</span></Link>
+      </div>}
 
       {!available && <p className="wallet-dialog-state" role="status">Checking this browser for wallets…</p>}
       {available?.length === 0 && !connection && <div className="wallet-dialog-state">
