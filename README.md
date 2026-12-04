@@ -9,7 +9,7 @@
 | Criterion | Where to check |
 | --- | --- |
 | User Value & Commercial Potential | [Who pays, proposed economics and demand evidence](docs/BUSINESS.md) |
-| Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#what-makes-xing-different) |
+| Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#four-controls-that-shape-a-payment) |
 | Ecosystem Integration | [TapeOut features and replay](#tapeout-features-used-and-why) · [TapeSend receipts](docs/tapesend.md) |
 | Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) |
 | Demo Video | TODO: add the finished video link |
@@ -33,8 +33,8 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Xing gives agents a request key](#xing-gives-agents-a-request-key)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
 - [From payment request to receipt](#from-payment-request-to-receipt)
-- [What makes Xing different](#what-makes-xing-different)
-- [Watch the evidence](#watch-the-evidence)
+- [Four controls that shape a payment](#four-controls-that-shape-a-payment)
+- [Verify a result on X Layer](#verify-a-result-on-x-layer)
 - [Built on TapeOut](#built-on-tapeout)
 - [What each key can do](#what-each-key-can-do)
 - [What was built when](#what-was-built-when)
@@ -117,29 +117,28 @@ The account records circuit inputs and prior latch state in `Decision` events an
 - **Herald** is the contract that checks the alert against Xing’s recorded request state before posting it through TapeSend.
 - **Base unit** is the smallest indivisible amount of a token. USDT0 uses six decimal places, so one base unit is 0.000001 USDT0.
 
-## What makes Xing different
+<a id="what-makes-xing-different"></a>
 
-- **Trust Ladder.** Successful routine payments earn trust on chain, and unusual activity can remove it. In the recorded trust reset, a larger-than-usual invoice took the recipient from tier **2 to 0**, and that request stayed unpaid pending approval. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
-- **Panic Latch.** The circuit remembers recent blocked activity and can freeze payment attempts. This behavior is covered by the [account test](test/XingAccount.t.sol) and the [freeze path](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L370-L381).
-- **Match Verifier.** Settlement reads the stored recipient and amount, measures token balance changes, and compares the requested and executed bytes. A mismatch reverts the transfer. [Settlement implementation](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L278-L307) · [Separate-recipient proof](docs/separate-recipient.md)
-- **Capability Separation.** The agent held zero USDT0 in the recorded demo. It can call [`request`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L191-L198), which may trigger a payment under [the contract’s auto-pay rules](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L224-L237). [`onlyOwner`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L106-L109) protects [manual settlement](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L239-L241) and [withdrawal](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L187-L189). The agent key has no direct transfer authority over the funds held by Xing. [Agent permission invariant](test/XingAccount.t.sol) · [Request replay](https://xing-psi-blond.vercel.app/app?tx=0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf)
+## Four controls that shape a payment
 
-```text
-Agent key → request → contract rules → eligible auto-pay from Xing
-Owner key → manual settlement or withdrawal → Xing
-```
+- **Capability Separation.** The agent key can request a payment, and the account contract controls whether funds move. [Contract permissions](src/XingAccount.sol#L187-L241) · [Agent request replay](https://xing-psi-blond.vercel.app/app?tx=0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf)
+- **Match Verifier.** Settlement must match the recipient and amount recorded in the request. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#match-verifier-byte) · [Settlement replay](https://xing-psi-blond.vercel.app/app?tx=0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc)
+- **Trust Ladder.** Saved payees earn and lose trust on chain, and the replay shows the tier before and after a change. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#trust-ladder) · [Trust reset replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+- **Panic Latch.** Consecutive blocks within the risk window can freeze the account. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#panic-latch) · [Recorded latch state](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Local freeze test](docs/VERIFY.md)
 
-## Watch the evidence
+## Verify a result on X Layer
 
-The [Xing console](https://xing-psi-blond.vercel.app) presents the recorded mainnet transactions and explains why each request paid, waited, or was blocked.
+| Claim | Transaction, page, or command | What it proves |
+| --- | --- | --- |
+| The agent key has no direct transfer authority over Xing funds | `forge test --offline --match-contract XingAgentInvariant` · [Permission code](src/XingAccount.sol#L187-L241) | The agent can submit a request. Manual settlement and withdrawal require owner authority. |
+| A held request can be settled by the owner | [Request](https://www.oklink.com/x-layer/tx/0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf) · [Settlement replay](https://xing-psi-blond.vercel.app/app?tx=0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc) | The request waited for review. A separate transaction settled the recorded recipient and amount. |
+| A mandate can qualify a request for automatic payment | [Automatic payment](https://www.oklink.com/x-layer/tx/0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d) · [Over-cap request](https://www.oklink.com/x-layer/tx/0x2faf61b6513f8e10d8697be474b5bf66cd50586b182a7edd1e356cd430a30d23) | The qualifying request paid automatically. A later request above the mandate cap waited for review. |
+| A change in payee behavior can remove earned trust | [Trust reset replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) | The tier fell from **2 to 0** and the request stayed pending. |
+| A hard cap can stop a payment | [Request #8](https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a) · [Blocked alert](https://www.oklink.com/x-layer/tx/0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee) | A request one USDT0 base unit over the single-payment cap was blocked. The alert was recorded separately. |
+| Published evaluations match the console | [DeWEB replay](https://2-2-478.tapekit.org/) · `node deweb/verify-published.mjs` | All **255 evaluations across nine published scenarios** matched, including recorded latch values. The DeWEB readback matched the **7,350-byte** build in **one chunk**. [Readback evidence](deweb/README.md) |
+| TapeSend deliveries can be verified | [Xing inbox](https://xing-psi-blond.vercel.app/inbox) · [Digest evidence](docs/tapesend.md#inbox-digest-readback) | **Eight alerts** matched the digests stored in the inbox. |
 
-**Start with an unfamiliar payee.** Xing held the request for review. The owner then settled **0.05 USDT0**. This is the manual path. [Request](https://www.oklink.com/x-layer/tx/0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf) · [Settlement](https://www.oklink.com/x-layer/tx/0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc)
-
-**Give a familiar payee a spending limit.** Xing paid **0.04 USDT0** under an owner-approved mandate, a spending permission with a cap and expiry. A later **0.11 USDT0** request crossed the **0.08 USDT0** cap and waited for review. [Automatic payment](https://www.oklink.com/x-layer/tx/0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d) · [Over-cap request](https://www.oklink.com/x-layer/tx/0x2faf61b6513f8e10d8697be474b5bf66cd50586b182a7edd1e356cd430a30d23)
-
-**See a hard limit stop a payment.** Request #8 exceeded the single-payment limit by one USDT0 base unit. Xing blocked it and moved no USDT0. Railway delivered the blocked alert as a separate transaction. [Blocked request](https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a) · [Blocked alert](https://www.oklink.com/x-layer/tx/0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee)
-
-**Replay the decisions yourself.** The [DeWEB edition](https://2-2-478.tapekit.org/) is a read-only HTML page published on X Layer. It reads each recorded transaction and repeats the recorded circuit evaluations at the original block. All **255 circuit evaluations across nine DeWEB scenarios** matched the main console, including the before-and-after values of rules that remember state. The nine DeWEB scenarios cover requests #1–#6 and the separate settlements for #1–#3, with #5 settling inside its request transaction; later recorded requests, including #9 and #10, replay in the web console. The published file is **7,350 bytes in one chunk**, and the chain readback matched the build. [DeWEB readback and replay evidence](deweb/README.md)
+The published DeWEB page covers requests #1–#6 and the three separate settlements for #1–#3. Request #5 settled inside its request transaction. Later recorded requests #7–#10 replay in the [web console](https://xing-psi-blond.vercel.app/app?demo=1). [Scenario scope](deweb/README.md) · [Mainnet request hashes](docs/submission.md) · [Verification commands](docs/VERIFY.md)
 
 ## Built on TapeOut
 
