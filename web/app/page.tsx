@@ -5,6 +5,15 @@ import launch from "../../deployments/xlayer.json";
 import journal from "../../deployments/xlayer-demo.json";
 
 const repo = "https://github.com/datharnu/xing";
+const review = `/app?tx=${journal.steps["request:anomaly"].receipt.transactionHash}`;
+const manual = `/app?tx=${journal.steps["settle:unknown"].receipt.transactionHash}`;
+const primitives = [
+  { name: "Capability Separation", description: "The agent can request a payment. The owner retains transfer authority and sets the limits for automatic payments.", proof: `/app?tx=${journal.steps["request:unknown"].receipt.transactionHash}`, rule: `${repo}/blob/main/src/XingAccount.sol#L187-L241`, ruleLabel: "Contract permissions" },
+  { name: "Match Verifier", description: "Settlement must match the recipient and amount recorded in the request.", proof: manual, rule: "/certificates#match-verifier-byte", ruleLabel: "Circuit certificate" },
+  { name: "Trust Ladder", description: "Payees earn trust on chain and can lose it when their behavior changes.", proof: review, rule: "/certificates#trust-ladder", ruleLabel: "Circuit certificate" },
+  { name: "Panic Latch", description: "Consecutive hard blocks inside the risk window can freeze the account.", proof: review, rule: "/certificates#panic-latch", ruleLabel: "Circuit certificate" },
+];
+
 const evidence = [
   { label: "Manual settlement", outcome: "Settled", kind: "good", amount: "0.05", tx: journal.steps["settle:unknown"].receipt.transactionHash },
   { label: "Trust reset", outcome: "Manual review", kind: "warn", amount: "0.16", tx: journal.steps["request:anomaly"].receipt.transactionHash },
@@ -29,14 +38,21 @@ export default async function Home({ searchParams }: {
         <div className="site-grid" aria-hidden="true" />
         <div className="site-intro">
           <a href="#proof" className="site-announcement"><span>Live</span>X Layer mainnet · Small demo balances <b aria-hidden="true">›</b></a>
-          <h1>The wallet where<br className="desktop-break" /> the agent holds nothing.</h1>
-          <p>Xing screens AI-agent payment requests against owner-set limits and payee history, then pays, waits for approval, or blocks.</p>
+          <h1>Agents shouldn’t get a wallet.<br className="desktop-break" /> They should earn a credit line.</h1>
+          <p>Agent asks, account decides, settlement is verified, everything replays.</p>
           <div className="site-actions">
             <Link className="site-button site-primary" href="/app?demo=1">Try the live demo <span aria-hidden="true">→</span></Link>
             <Link className="site-button site-secondary" href={`/app?account=${journal.steps.verifiedDemo.account}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
           </div>
           <div className="site-actions"><Link href="/attack">See blocked attacks</Link><Link href="/certificates">Circuit certificates</Link><Link href="/inbox">TapeSend receipt</Link></div>
         </div>
+
+        <section className="site-feature-grid landing-primitives" aria-label="The four Xing primitives">
+          {primitives.map(({ name, description, proof, rule, ruleLabel }) => <article key={name}>
+            <h3>{name}</h3><p>{description}</p>
+            <div className="primitive-links"><Link href={proof}>{name === "Panic Latch" ? "Replay the reported latch state" : "Replay on TapeOut"}</Link><a href={rule}>{ruleLabel}</a></div>
+          </article>)}
+        </section>
 
         <div className="site-plate" id="proof">
           <section className="site-proof" aria-label="Live Xing payment evidence">
@@ -60,13 +76,14 @@ export default async function Home({ searchParams }: {
       </section>
 
       <section className="site-section" id="how-it-works" aria-labelledby="how-heading">
-        <header><h2 id="how-heading">From request to receipt.</h2><p>Every payment follows the same path.</p></header>
-        <div className="site-feature-grid">
-          <article><h3>The agent requests</h3><p>It submits a recipient and amount. Your Xing account holds the USDT0.</p></article>
-          <article><h3>TapeOut screens</h3><p>Nine published circuits check policy, limits, duplicates, and earned trust.</p></article>
-          <article><h3>Xing verifies settlement</h3><p>Approval or bounded auto-pay releases the recorded amount to the recorded recipient.</p></article>
-        </div>
-        <Link href="/app" className="site-button site-primary">Open app <span aria-hidden="true">↗</span></Link>
+        <header><h2 id="how-heading">From request to replay</h2><p>Earned trust can reduce review. The owner’s hard caps still apply.</p></header>
+        <ol className="site-feature-grid landing-flow">
+          <li><strong>Request</strong><p>The agent supplies a recipient and amount. USDT0 stays in the Xing account.</p></li>
+          <li><strong>Check</strong><p>Nine published TapeOut circuits cover screening and settlement.</p></li>
+          <li><strong>Pay, hold, or block</strong><p>Eligible requests auto-pay, unusual ones wait in the review queue, and hard failures stay unpaid.</p></li>
+          <li><strong>Settle</strong><p>The Match Verifier checks the recorded recipient and the transferred amount.</p></li>
+          <li><strong>Replay</strong><p>Open the receipts and repeat the circuit evaluations at the original block.</p></li>
+        </ol>
       </section>
       <section className="site-section" id="who-its-for" aria-labelledby="audience-heading">
         <header><h2 id="audience-heading">Who it’s for</h2><p>For people and teams whose agents handle recurring payments.</p></header>

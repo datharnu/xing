@@ -702,3 +702,19 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
   .landing-footer { gap: 16px 28px; }
   .landing-footer > div { flex-basis: 100%; }
 }
+.landing-primitives { width: min(100%, 1080px); grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--site-bg); }
+.primitive-links { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 10px; }
+.primitive-links a { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; }
+.landing-flow { margin: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.landing-flow li { padding: 16px 12px; }
+.landing-flow li + li { border-left: 1px solid var(--site-line); }
+.landing-flow p { margin-top: 4px; color: var(--site-muted); }
+.public-evidence article[id] { scroll-margin-top: 76px; }
+@media (max-width: 810px) {
+  .landing-primitives, .landing-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-primitives article + article, .landing-flow li + li { border-top: 1px solid var(--site-line); }
+}
+@media (max-width: 540px) {
+  .landing-primitives, .landing-flow { grid-template-columns: minmax(0, 1fr); }
+  .landing-primitives article + article, .landing-flow li + li { border-left: 0; }
+}

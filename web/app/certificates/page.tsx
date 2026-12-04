@@ -47,7 +47,7 @@ export default function CertificatesPage() {
       <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>
         {busy ? "Checking X Layer…" : "Verify all nine hashes"}
       </button>
-      {certificates.circuits.map((circuit) => <article key={circuit.slot}>
+      {certificates.circuits.map((circuit) => <article key={circuit.slot} id={circuit.name}>
         <h2>{circuit.name.replaceAll("-", " ")}</h2>
         <p>Circuit {circuit.id} · {circuit.vectorsChecked.toLocaleString("en-US")} test vectors · {circuit.stateBits} latch bits</p>
         <code>{circuit.netlistHash}</code>
