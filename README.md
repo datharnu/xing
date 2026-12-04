@@ -9,7 +9,7 @@
 | Criterion | Where to check |
 | --- | --- |
 | User Value & Commercial Potential | [Who pays, proposed economics and demand evidence](docs/BUSINESS.md) |
-| Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#four-controls-that-shape-a-payment) |
+| Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#what-makes-xing-different) |
 | Ecosystem Integration | [TapeOut features and replay](#tapeout-features-used-and-why) · [TapeSend receipts](docs/tapesend.md) |
 | Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) |
 | Demo Video | TODO: add the finished video link |
@@ -21,6 +21,8 @@
 **Agents shouldn’t get a wallet. They should earn a credit line.**
 
 ---
+
+Two small payments went through. Then the agent asked to pay the same recipient **0.16 USDT0**, more than its usual amount. Xing dropped the recipient's trust tier from **2 to 0** and left the request waiting for the owner. The payment stayed in the account. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 
 Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
 
