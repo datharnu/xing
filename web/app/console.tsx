@@ -62,7 +62,7 @@ function Field({ name, label, placeholder, defaultValue, numeric }: {
     defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
 }
 
-function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
+export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
   const [result, setResult] = useState<{ text: string; tone: string }>();
   const [busy, setBusy] = useState(false);
   const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
@@ -83,16 +83,25 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
     setResult(undefined);
     try {
       let matched = 0;
-      for (const decision of decisions) if (await replay(decision, proof.block)) matched++;
+      const batchSize = 4;
+      for (let index = 0; index < decisions.length; index += batchSize) {
+        const matches = await Promise.all(decisions.slice(index, index + batchSize).map((decision) => replay(decision, proof.block)));
+        matched += matches.filter(Boolean).length;
+      }
       setResult({ text: `${matched} of ${decisions.length} circuit evaluations matched`, tone: matched === decisions.length ? "good" : "bad" });
     } catch (error) {
-      setResult({ text: explanation(error), tone: "bad" });
+      setResult({ text: `Live replay unavailable: ${explanation(error)}`, tone: "bad" });
     } finally {
       setBusy(false);
     }
   }
+  const controls = <div className="actions"><button className="secondary" disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
+      <button className="secondary" onClick={downloadCsv}>Export CSV</button>
+      <a className="secondary" href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON</a>
+      {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}</div>;
   return <div className="proof">
-    <div className="split proof-meta"><Link type="tx" value={proof.hash} /><span className="mono muted">Block {String(proof.block)}</span></div>
+    <div className="split proof-meta"><Link type="tx" value={proof.hash} /><span className="mono muted">{proof.source === "recorded" ? "Recorded receipt" : "X Layer receipt"} · Block {String(proof.block)}</span></div>
+    {proof.source === "recorded" && controls}
     {proof.receipts.map((receipt) => <div className="receipt split" key={String(receipt.id)}>
       <Badge tone="good">Receipt #{String(receipt.id)}</Badge><span className="mono">{money(receipt.amount)} USDT0</span>
     </div>)}
@@ -110,10 +119,7 @@ function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
         {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}
       </Badge></summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
       <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>}
-    <div className="actions"><button className="secondary" disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
-      <button className="secondary" onClick={downloadCsv}>Export CSV</button>
-      <a className="secondary" href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON</a>
-      {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}</div>
+    {proof.source === "rpc" && controls}
   </div>;
 }
 
@@ -648,9 +654,9 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
         /> : <Panel title={demoMode ? "Mainnet account" : "Set up your Xing account"}>
           <div className="empty"><span className="empty-icon"><Icon name="Account" /></span>
             <strong>{demoMode ? "Live account data" : "Open a Xing account"}</strong>
-            <p>{demoMode ? busy ? "Reading the account from X Layer." : "The demo account could not be loaded."
+            <p>{demoMode ? busy ? "Reading the account from X Layer." : "Live account data is unavailable. Recorded evidence is still available."
               : "Connect the owner wallet or open an existing account by its public address."}</p>
-            {demoMode && !busy && <button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry</button>}
+            {demoMode && !busy && <div className="actions"><a className="secondary" href="/app?demo=1">Open recorded evidence</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button></div>}
             {!demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
               <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button>
             </form>}
@@ -682,8 +688,8 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
                   <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button>
                 </div>}
               </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : demoMode ? "Live requests" : "Open a Xing account"}</strong>
-                <p>{snapshot ? "Requests from the authorized agent will appear here." : demoMode ? busy ? "Loading the demo account on X Layer." : "The demo account could not be loaded." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
-                {!snapshot && demoMode && !busy && <button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry</button>}
+                <p>{snapshot ? "Requests from the authorized agent will appear here." : demoMode ? busy ? "Loading the demo account on X Layer." : "Live account data is unavailable. Recorded evidence is still available." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
+                {!snapshot && demoMode && !busy && <div className="actions"><a className="secondary" href="/app?demo=1">Open recorded evidence</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button></div>}
                 {!snapshot && !demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
                   <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button></form>}
               </div>}

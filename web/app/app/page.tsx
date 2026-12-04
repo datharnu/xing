@@ -1,6 +1,8 @@
 import { decodeEventLog, parseAbiItem, type Hex } from "viem";
 import Console from "../console";
 import Entry from "./entry";
+import DemoEvidence from "./demo-evidence";
+import { recordedDemoProof } from "../../lib/demo-evidence";
 import journal from "../../../deployments/xlayer-demo.json";
 
 const requested = parseAbiItem(
@@ -35,6 +37,10 @@ export default async function Page({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  if (params.workspace !== "1") {
+    if (typeof params.tx === "string" && recordedDemoProof(params.tx)) return <DemoEvidence hash={params.tx} />;
+    if (params.demo === "1" && !params.account && !params.tx) return <DemoEvidence />;
+  }
   if (params.demo !== "1" && params.workspace !== "1" && !params.account && !params.tx) return <Entry />;
   return <Console demo={demo} initialMode={params.workspace === "1" ? "workspace" : "demo"} />;
 }

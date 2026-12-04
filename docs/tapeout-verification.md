@@ -1,5 +1,13 @@
 # TapeOut verification
 
+## Replay terminology
+
+- **Request** is one agent submission.
+- **Decision** is one recorded `Decision` event.
+- **Evaluation** is one circuit run on the processor. Replay repeats it at the transaction’s original block and compares the result with the decision.
+
+## Initial protocol notes
+
 - OKX lists the submission deadline as 7 December 2026 at 23:59 UTC. [Event page](https://web3.okx.com/xlayer/build-x-series)
 - TAP-02 documents eval(uint256,bytes), step(uint256,bytes,bytes) returning (newState, outputs), and tapeout(bytes,uint32,uint32). Input and output widths in the draft allow up to 65,536 bits, including two-bit outputs. Pack LSB first. The draft's reported ABI and behavior verification is on BNB Smart Chain. Its publication fee is implementation-specific. [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md)
 - Fusebox's public README identifies OrderGuard on X Layer at 0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355. OKX lists USDT0 at 0x779Ded0c9e1022225f8E0630b35a9b54bE713736. These are the candidates for direct RPC checks. [Fusebox README](https://github.com/0xdopewilly/fusebox) · [OKX contracts](https://web3.okx.com/pt/onchainos/dev-docs/xlayer/developer/build-on-xlayer/contracts)
@@ -53,20 +61,20 @@ The user's extended rehearsal published the first five circuits, checked all 44 
 
 ## Phase 4 settlement and state replay on the latest-block fork
 
-The user's latest-block extended rehearsal published all nine original circuits and matched 92 processor checks against the local simulator. It then replayed all 60 account decisions at their recorded fork blocks, including stateful calls with the emitted latch pre-state and next state. The agent's settlement attempt was rejected. Owner settlement of request 1 paid the stored recipient exactly 5000000 test-token base units and emitted a matching receipt. Observed request gas was 808093 and settlement gas was 8276962.
+The user's latest-block extended rehearsal published all nine original circuits and matched 92 processor evaluations against the local simulator. It then replayed 60 processor evaluations at their original fork blocks using the account’s recorded decisions, including stateful calls with the emitted latch pre-state and next state. The agent's settlement attempt was rejected. Owner settlement of request 1 paid the stored recipient exactly 5000000 test-token base units and emitted a matching receipt. Observed request gas was 808093 and settlement gas was 8276962.
 
 The rehearsal minted 167 NAND and 5 LATCH transistors. Creation and the two mint calls used 12000000 BEM base units in total. Nine publications attached 0.0117 OKB in total before gas. The first five circuit hashes matched the earlier rehearsal. The additional fork IDs and hashes were:
 
-- Anomaly Guard, ID 6, 8 checks, hash `0xb98197099d158044be442c345f78580111cda9e8d217c3eeba27b06aca12b966`
-- Velocity Guard, ID 7, 8 checks, hash `0x78157e02d874c3a304e504a2d389b70b68a18e29c809d145745d847de7f7cde9`
-- Trust Ladder, ID 8, 16 checks, hash `0xb91d9a7993c7a4b36f533f794fedb199c8460fdadfbe0d005d5d71b1ee1bf422`
-- Panic Latch, ID 9, 16 checks, hash `0x04c8eeceed446026d02122ef178695a738477d7fcb74a29db1bdd4aa96cb3499`
+- Anomaly Guard, ID 6, 8 evaluations, hash `0xb98197099d158044be442c345f78580111cda9e8d217c3eeba27b06aca12b966`
+- Velocity Guard, ID 7, 8 evaluations, hash `0x78157e02d874c3a304e504a2d389b70b68a18e29c809d145745d847de7f7cde9`
+- Trust Ladder, ID 8, 16 evaluations, hash `0xb91d9a7993c7a4b36f533f794fedb199c8460fdadfbe0d005d5d71b1ee1bf422`
+- Panic Latch, ID 9, 16 evaluations, hash `0x04c8eeceed446026d02122ef178695a738477d7fcb74a29db1bdd4aa96cb3499`
 
-The run used a disposable fork and a test ERC-20. Mainnet publication and settlement with USDT0 remain pending.
+The run used a disposable fork and a test ERC-20.
 
 ## Phase 5 USDT0 rehearsal
 
-The user's latest-block X Layer fork rehearsal used the real USDT0 contract at 0x779Ded0c9e1022225f8E0630b35a9b54bE713736. The factory funded the new account with 5000000 USDT0 base units, the agent's settlement simulation reverted with Unauthorized, and owner settlement paid the stored recipient exactly 5000000 base units. The run matched 92 circuit checks and replayed all 60 account decisions at their recorded fork blocks. Observed gas was 808093 for request and 8291094 for settlement. All nine circuit hashes matched the Phase 4 run. The run was confined to Anvil. Mainnet deployment remains pending.
+The user's latest-block X Layer fork rehearsal used the real USDT0 contract at 0x779Ded0c9e1022225f8E0630b35a9b54bE713736. The factory funded the new account with 5000000 USDT0 base units, the agent's settlement simulation reverted with Unauthorized, and owner settlement paid the stored recipient exactly 5000000 base units. The run matched 92 circuit evaluations and replayed 60 processor evaluations at their original fork blocks using the account’s recorded decisions. Observed gas was 808093 for request and 8291094 for settlement. All nine circuit hashes matched the Phase 4 run. The run was confined to Anvil.
 
 ## X Layer mainnet deployment
 
@@ -79,8 +87,8 @@ The deployed account received 5 USDT0. Its separate agent received at most
 as the demo recipient. The six request transactions and three manual settlements
 in the [mainnet demo journal](../deployments/xlayer-demo.json) reproduced the
 manual review, trust promotion and anomaly reset, mandate auto-payment, and
-above-cap fallback cases. All 255 recorded circuit decisions matched during
-historical replay. A second replay in the Web UI matched all eight decisions
+above-cap fallback cases. All 255 circuit evaluations matched during
+historical replay. A second replay in the Web UI matched all eight evaluations
 from the live anomaly request.
 
 ## Live wallet signing through the Web UI

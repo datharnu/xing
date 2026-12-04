@@ -1,7 +1,7 @@
 import {
   createPublicClient, createWalletClient, custom, decodeEventLog, defineChain,
   formatUnits, getAddress, http, parseAbi, parseAbiItem, parseUnits, zeroAddress,
-  type Address, type EIP1193Provider, type Hex,
+  type Address, type EIP1193Provider, type Hex, type TransactionReceipt,
 } from "viem";
 import manifest from "../../deployments/xlayer.json";
 
@@ -14,7 +14,7 @@ export const xLayer = defineChain({
   rpcUrls: { default: { http: ["https://rpc.xlayer.tech"] } },
   blockExplorers: { default: { name: "OKLink", url: explorer } },
 });
-export const reader = createPublicClient({ chain: xLayer, transport: http("/api/rpc", { retryCount: 1 }) });
+export const reader = createPublicClient({ chain: xLayer, transport: http("/api/rpc", { retryCount: 0, timeout: 15_000 }) });
 export const factoryAbi = parseAbi([
   "function accounts(address owner) view returns (address)",
   "function create(address agent, (uint256 single, uint256 daily, uint256 autoPay, uint256 expiry, uint256 duplicateWindow) limits, address[] savedPayees, uint256 deposit) returns (address)",
@@ -60,7 +60,7 @@ export type Decision = {
   output: Hex; preState: Hex; valid: boolean; nextState?: Hex; logIndex: number;
 };
 export type Proof = {
-  hash: Hex; block: bigint; account: Address; decisions: Decision[];
+  hash: Hex; block: bigint; account: Address; decisions: Decision[]; source: "recorded" | "rpc";
   receipts: { id: bigint; payee: Address; amount: bigint }[];
 };
 
@@ -139,6 +139,14 @@ export async function findRequest(address: Address, id: bigint, toBlock: bigint)
 
 export async function readProof(hash: Hex, client = reader): Promise<Proof> {
   const receipt = await client.getTransactionReceipt({ hash });
+  const proof = decodeProof(receipt, "rpc");
+  const owner = await client.readContract({ address: proof.account, abi: accountAbi, functionName: "owner" });
+  const registered = await client.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] });
+  if (getAddress(registered) !== getAddress(proof.account)) throw new Error("This address is not registered with the Xing factory.");
+  return proof;
+}
+
+export function decodeProof(receipt: TransactionReceipt, source: Proof["source"]): Proof {
   if (receipt.status !== "success") throw new Error("This transaction reverted.");
   const decisions: Decision[] = [];
   const receipts: Proof["receipts"] = [];
@@ -162,8 +170,7 @@ export async function readProof(hash: Hex, client = reader): Promise<Proof> {
     }
   }
   if (!account || decisions.length === 0) throw new Error("This transaction has no Xing decision events.");
-  await accountSnapshot(account, client);
-  return { hash, account, block: receipt.blockNumber, decisions, receipts };
+  return { hash: receipt.transactionHash, account, block: receipt.blockNumber, decisions, receipts, source };
 }
 
 export async function replay(decision: Decision, blockNumber: bigint) {

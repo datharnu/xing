@@ -1,21 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice, type Hex } from "viem";
+import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
 import { explorer, reader } from "../../lib/chain";
 import SiteHeader from "../site-header";
 
 const hub = "0xe61a9c7213a6aa616c246a2b569e555b417b25ee";
 const endpoint = "0x0000000000000000000000c45902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed";
-const tx = "0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9";
+const alerts = [
+  { label: "Pending request #7", index: 4n, tx: "0x44c17a039e4c0d474e9afe00615be465984dcdce7c8f34fc5228a2561530ebc7", digest: "0x84ac6bcf625a5e70d98c3e9fff8ab0a9033e76cbb90a6326bdecbc0626a85d36" },
+  { label: "Blocked request #8", index: 5n, tx: "0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee", digest: "0x37e6c32d8a76990b8f9b459dc4040cb761304f897ce300c35d4f96a23d2700a1" },
+  { label: "Settled request #1", index: 0n, tx: "0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9", digest: "0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d" },
+] as const;
 const sent = parseAbiItem("event Sent(bytes32 indexed to, address indexed from, bytes32 indexed ref, uint256 inboxIndex, uint256 outboxIndex, bytes payload)");
 const abi = parseAbi([
   "function inboxCount(bytes32 to) view returns (uint256)",
   "function inboxAt(bytes32 to, uint256 i) view returns ((address from, uint256 blockNumber, uint256 timestamp, bytes32 digest))",
 ]);
 
-export default function InboxPage() {
-  const [message, setMessage] = useState<{ subject: string; body: string; digest: Hex; count: bigint }>();
+function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
+  const { tx } = alert;
+  const [message, setMessage] = useState<{ subject: string; body: string; count: bigint }>();
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -31,13 +36,13 @@ export default function InboxPage() {
       ));
       if (!log) throw new Error("TapeSend event missing.");
       const { args } = decodeEventLog({ abi: [sent], data: log.data, topics: log.topics });
-      if (args.to !== endpoint) throw new Error("Unexpected recipient endpoint.");
+      if (args.to !== endpoint || args.inboxIndex !== alert.index) throw new Error("Unexpected recipient endpoint or inbox index.");
       const [entry, count] = await Promise.all([
         reader.readContract({ address: hub, abi, functionName: "inboxAt", args: [endpoint, args.inboxIndex] }),
         reader.readContract({ address: hub, abi, functionName: "inboxCount", args: [endpoint] }),
       ]);
       const digest = keccak256(concatHex([args.ref, keccak256(args.payload)]));
-      if (entry.digest !== digest || entry.from !== args.from || entry.blockNumber !== receipt.blockNumber || args.inboxIndex >= count) {
+      if (digest !== alert.digest || entry.digest !== digest || entry.from !== args.from || entry.blockNumber !== receipt.blockNumber || args.inboxIndex >= count) {
         throw new Error("The event did not match the stored inbox entry.");
       }
       if (slice(args.payload, 0, 4) !== "0x54530200") throw new Error("Expected a public TAP-10 message.");
@@ -45,23 +50,31 @@ export default function InboxPage() {
       if (value?.v !== 1 || value.kind !== "message" || typeof value.subject !== "string" || typeof value.body !== "string") {
         throw new Error("Invalid public message.");
       }
-      setMessage({ subject: value.subject, body: value.body, digest, count });
+      setMessage({ subject: value.subject, body: value.body, count });
       setStatus("The event digest matches the on-chain inbox entry.");
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "TapeSend verification failed.");
+      setStatus(`Live verification did not complete: ${error instanceof Error ? error.message.split("\n\n")[0] : "Unknown error."}`);
     } finally {
       setBusy(false);
     }
   }
 
+  return <article>
+    <h2>{alert.label}</h2>
+    <p>Recorded inbox index {String(alert.index)} · Stored digest <code>{alert.digest}</code></p>
+    <div className="site-actions">
+      <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>{busy ? "Verifying…" : "Verify on X Layer"}</button>
+      <a className="site-button site-secondary" href={`${explorer}/tx/${tx}`}>View delivery transaction</a>
+    </div>
+    <p role="status">{status}</p>
+    {message && <div><strong>{message.subject}</strong><p>{message.body}</p><p>Inbox entries: {String(message.count)}</p></div>}
+  </article>;
+}
+
+export default function InboxPage() {
   return <div className="site"><SiteHeader entry /><main className="public-evidence">
     <h1>TapeSend inbox proof</h1>
-    <p>Verify the recorded public alert against the owner’s inbox on X Layer.</p>
-    <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>Verify demo alert</button>
-    <p role="status">{status}</p>
-    {message && <article><h2>{message.subject}</h2><p>{message.body}</p>
-      <p>Inbox entries: {String(message.count)}</p><code>{message.digest}</code>
-      <a href={`${explorer}/tx/${tx}`}>View delivery transaction</a>
-    </article>}
+    <p>Inspect the three recorded delivery receipts or verify each message against the owner's inbox on X Layer. No wallet is required.</p>
+    {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
   </main></div>;
 }

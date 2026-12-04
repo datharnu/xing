@@ -1,5 +1,6 @@
 import { createPublicClient, http, isHash, type Hex } from "viem";
 import { readProof, xLayer } from "../../../../lib/chain";
+import { recordedDemoProof } from "../../../../lib/demo-evidence";
 
 export async function GET(_request: Request, context: { params: Promise<{ tx: string }> }) {
   const { tx } = await context.params;
@@ -10,7 +11,7 @@ export async function GET(_request: Request, context: { params: Promise<{ tx: st
     transport: http(process.env.XLAYER_RPC_URL ?? "https://rpc.xlayer.tech", { timeout: 12_000, retryCount: 0 }),
   });
   try {
-    const proof = await readProof(tx as Hex, client);
+    const proof = recordedDemoProof(tx)?.proof ?? await readProof(tx as Hex, client);
     return new Response(JSON.stringify(proof, (_, value) => typeof value === "bigint" ? value.toString() : value), {
       headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
     });

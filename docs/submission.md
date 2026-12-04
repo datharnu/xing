@@ -1,32 +1,78 @@
 # TapeOut Accelerate submission
 
-**Public access** [Xing](https://xing-psi-blond.vercel.app) · [Wallet-free mainnet demo](https://xing-psi-blond.vercel.app/app?demo=1)
+## Access links
 
-[DeWEB edition on TapeKit](https://2-2-478.tapekit.org/) · On-chain name `tape://2.2.478.tape/`
+[Live demo without a wallet](https://xing-psi-blond.vercel.app/app?demo=1) · [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) · [GitHub repository](https://github.com/datharnu/xing)
 
-## Project description
+DeWEB name: `tape://2.2.478.tape/`
 
-Xing is an X Layer payment account for AI agents. The agent can request a payment. USDT0 stays in an owner-controlled contract, and settlement uses the exact recipient and amount recorded in the screened request. Owners can approve payments by hand or authorize bounded auto-pay through mandates and earned payee trust.
+Demo video: Planned. [Recording script](demo-script.md)
 
-Xing is built for individuals and small teams whose agents handle bills, subscriptions, and API spend. Agent platforms can integrate the same request and receipt flow. We plan to reach users through MCP, developer communities, and a wallet-free demo. The planned model is a fee per screened request, with a team tier for audit history, multiple agents, and mandate management. Payee history and reusable mandates make repeated payments easier to manage.
+## Product or service
 
-## TapeOut integration and evidence
+Xing is an X Layer payment account for AI agents. An agent can ask for a payment. USDT0 stays in the owner-controlled account until the owner approves the request or the spending rules authorize automatic payment. Settlement uses the exact recipient and amount recorded in the screened request.
 
-Xing uses the TapeOut factory, TAP-02 netlists, and the processor’s `eval` and `step` calls. Requests emit circuit inputs, outputs, and latch pre-state for replay. The Match Verifier runs during settlement. The mainnet processor address, all nine circuit IDs, and supporting transactions are in the [deployment section](../README.md#mainnet-deployment).
+## Target users and how to reach them
 
-Mainnet evidence covers manual approval, a live mandate with auto-pay and over-cap fallback, and earned trust dropping after an anomalous request. The recorded run replayed 255 circuit evaluations, including the Match Verifier’s byte checks. Request #10 paid 0.01 USDT0 to a separate recipient, and all 60 evaluations matched during replay. The contracts use small demo balances. There is no third-party audit.
+Xing is for people and small teams whose AI agents handle money:
 
-[Separate-recipient settlement evidence](separate-recipient.md)
+- **A solo founder** whose assistant pays SaaS subscriptions and API bills.
+- **A small operations or procurement team** with an agent paying invoices.
+- **A developer building agents** who wants spending controls without writing them.
 
-TapeSend delivery is verified on chain. The official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests.
+Agent platforms can offer the same request-and-receipt flow to customers who need spending rules they can check.
 
-[Settled #1 alert transaction](https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
+**How we plan to reach them.** We plan to publish the MCP server and SDK with a one-line install for agent builders, and to share the wallet-free live demo in X Layer and TapeOut developer communities. Anyone can open the demo, replay a recorded payment and see why it paid, waited or was blocked, without connecting a wallet.
 
-The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Phone screenshot](evidence/phone-replay.jpg)
+## Revenue model (planned)
+
+Xing is free for individuals. Revenue is planned from three places:
+
+1. **A small fee per screened request.** Taken from the account's prepaid balance each time the circuits screen a request. It grows with payment volume, not with seats, and part of it can go to the designers of the circuits used. This is the foundation of the model, not the main income on its own.
+2. **A monthly team tier.** For several agents under one account, mandate management, audit history, and CSV and JSON exports. Teams pay for it because they need a record of what each agent was allowed to do and why.
+3. **Agent platforms.** Platforms that run agents for their customers integrate Xing's request-and-receipt flow, so they can offer verifiable spending limits without building them.
+
+Prices are proposed and untested. The current demo collects no Xing fees.
+
+## Why users would pay and keep using it
+
+- **One bad payment costs more than the fees.** A misdirected or inflated payment can cost more than a year of Xing fees, and Xing is built to catch it.
+- **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones. Leaving means starting that history again.
+- **There is a record you can check.** Every request, decision and settlement is public on X Layer and can be replayed, which gives finance and audit teams a trail they can verify without trusting Xing.
+
+## TapeOut features used
+
+- **Circuits and processor.** Xing publishes TAP-02 netlists through the TapeOut factory. The processor’s `eval` and `step` calls screen payment requests and verify the executed transfer at settlement. Recorded inputs, outputs and latch state support replay at the original block.
+- **TapeSend.** The hosted relay sends pending, blocked, and settled alerts. TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [TapeSend evidence](tapesend.md) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
+- **DeWEB.** Stores Xing’s read-only replay page on X Layer.
+- **TapeKit.** Opens the DeWEB page in a browser for wallet-free replay. All 255 circuit evaluations matched across the nine published scenarios. The selector covers requests #1–#6, including three separate settlements and one automatic settlement. Later recorded requests replay in the web console. [Replay evidence](../deweb/README.md)
+
+## Mainnet processor and circuit IDs
+
+X Layer processor: `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`
+
+1. Payee Book
+2. Spend Window
+3. Duplicate Guard
+4. Mandate Check
+5. Match Verifier
+6. Anomaly Guard
+7. Velocity Guard
+8. Trust Ladder
+9. Panic Latch
+
+[Deployment manifest](../deployments/xlayer.json)
+
+## What was built during the event
+
+Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the event. The web console adapted Covenant’s navigation, overview grid, payment ledger and Account settings layouts. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
+
+## Evidence and limits
+
+The mainnet demo uses small balances and has no third-party audit. Recorded scenarios show manual approval, mandate auto-pay and over-cap fallback, and a trust reset after an anomalous request. Request #10 settled 0.01 USDT0 to a distinct recipient. The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Settlement evidence](separate-recipient.md) · [Phone screenshot](evidence/phone-replay.jpg)
 
 ## Before sending the form
 
-- Verify the public access link in a private browser window. Open the demo and replay the trust reset without a wallet.
-- Add the video URL. Record from the [demo script](demo-script.md) and keep the finished video under three minutes.
-- Copy the verified processor and circuit IDs from the README. Briefly disclose any planned integrations.
+- Verify the public access links in a private browser window and replay the trust reset without a wallet.
+- Add the finished demo video URL and confirm its runtime is under three minutes.
 - Submit through the [official Google Form](https://forms.gle/EoDNbxQ65dev1wFd9) by **7 December 2026 at 23:59 UTC**.

@@ -21,11 +21,34 @@ export async function POST(request: Request) {
         return Response.json({ error: "An address and a range of at most 500 blocks are required" }, { status: 400 });
       }
     }
-    const upstream = await fetch(process.env.XLAYER_RPC_URL ?? "https://rpc.xlayer.tech", {
-      method: "POST", headers: { "content-type": "application/json" }, body: raw,
-      cache: "no-store", signal: AbortSignal.timeout(12_000),
-    });
-    return new Response(upstream.body, { status: upstream.status, headers: { "content-type": "application/json" } });
+    const origins = new Set([
+      process.env.XLAYER_RPC_URL,
+      "https://rpc.xlayer.tech",
+      "https://xlayerrpc.okx.com",
+    ]);
+    let missingResult: unknown;
+    let lastRpcError: unknown;
+    for (const origin of origins) {
+      if (!origin) continue;
+      try {
+        const upstream = await fetch(origin, {
+          method: "POST", headers: { "content-type": "application/json" }, body: raw,
+          cache: "no-store", signal: AbortSignal.timeout(4_000),
+        });
+        if (!upstream.ok) continue;
+        const result = await upstream.json();
+        if (result?.jsonrpc !== "2.0" || result.id !== payload.id) continue;
+        if ("result" in result && result.result !== null) return Response.json(result);
+        if (result.error?.code === 3 || result.error?.code === -32602) return Response.json(result);
+        if (result.result === null) missingResult = result;
+        else if (result.error) lastRpcError = result;
+      } catch {
+        // Try the next configured or public X Layer endpoint.
+      }
+    }
+    if (missingResult) return Response.json(missingResult);
+    if (lastRpcError) return Response.json(lastRpcError);
+    return Response.json({ error: "X Layer RPC unavailable" }, { status: 502 });
   } catch {
     return Response.json({ error: "X Layer RPC unavailable" }, { status: 502 });
   }
