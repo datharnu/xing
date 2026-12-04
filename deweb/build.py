@@ -10,7 +10,7 @@ RPC = "https://rpc.xlayer.tech"
 EXTERNAL = re.compile(r"https?:|wss?:|//[\w.-]+|url\s*\(|@import", re.IGNORECASE)
 
 
-def build():
+def build(candidate=False):
     journal = json.loads((ROOT.parent / "deployments/xlayer-demo.json").read_text())["steps"]
     evidence = {
         name: {"hash": item["receipt"]["transactionHash"], "block": item["receipt"]["blockNumber"]}
@@ -18,6 +18,9 @@ def build():
         if name.startswith(("request:", "settle:"))
     }
     rendered = (ROOT / "replay.template.html").read_text()
+    if candidate:
+        evidence.update(json.loads((ROOT / "candidate-transactions.json").read_text()))
+        rendered = rendered.replace("<h1>", "<p>Unpublished candidate replay</p><h1>", 1)
     rendered = rendered.replace("@RPC@", RPC).replace("@EVIDENCE@", json.dumps(evidence))
     rendered = rendered.replace("@ACCOUNT@", journal["verifiedDemo"]["account"])
     if rendered.count(RPC) != 1 or EXTERNAL.search(rendered.replace(RPC, "", 1)):
@@ -28,6 +31,7 @@ def build():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--candidate", action="store_true", help="Include later X Layer receipts in an unpublished preview")
     options = parser.parse_args()
     options.output.parent.mkdir(parents=True, exist_ok=True)
-    options.output.write_text(build(), encoding="utf-8")
+    options.output.write_text(build(options.candidate), encoding="utf-8")
