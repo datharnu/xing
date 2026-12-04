@@ -34,13 +34,13 @@ Xing is free for individuals. Revenue is planned from three places:
 2. **A monthly team tier.** For several agents under one account, mandate management, audit history, and CSV and JSON exports. Teams pay for it because they need a record of what each agent was allowed to do and why.
 3. **Agent platforms.** Platforms that run agents for their customers integrate Xing's request-and-receipt flow, so they can offer verifiable spending limits without building them.
 
-Prices are proposed and untested. The current demo collects no Xing fees.
+Prices are proposed and untested. The current demo collects no Xing fees. The [commercial assumptions](commercial.md#proposed-pricing-example) show the monthly and annual fee calculation with unpriced inputs.
 
 ## Why users would pay and keep using it
 
-- **One bad payment costs more than the fees.** A misdirected or inflated payment can cost more than a year of Xing fees, and Xing is built to catch it.
-- **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones. Leaving means starting that history again.
-- **There is a record you can check.** Every request, decision and settlement is public on X Layer and can be replayed, which gives finance and audit teams a trail they can verify without trusting Xing.
+- **Reduce avoidable payment losses.** A misdirected or inflated payment may cost more than a year of Xing fees, depending on pricing and payment size. [Worked example](commercial.md#proposed-pricing-example)
+- **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones.
+- **There is a record you can check.** Finance and audit teams can inspect the on-chain receipts and replay recorded circuit decisions at their original blocks.
 
 ## TapeOut features used and why
 
