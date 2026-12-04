@@ -38,10 +38,11 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Built on TapeOut](#built-on-tapeout)
 - [What each key can do](#what-each-key-can-do)
 - [What was built when](#what-was-built-when)
-- [Run locally](#run-locally)
 - [What you can try today](#what-you-can-try-today)
 - [What Xing leaves out by design](#what-xing-leaves-out-by-design)
 - [Current limits](#current-limits)
+- [Run Xing locally](#run-xing-locally)
+- [Find the code and evidence](#find-the-code-and-evidence)
 
 </details>
 
@@ -209,35 +210,6 @@ The original [mainnet demo journal](deployments/xlayer-demo.json) contains six r
 | 3 Dec 2026 | [Mainnet deployment](https://github.com/datharnu/xing/commit/acad21e), [payment scenarios](https://github.com/datharnu/xing/commit/14c2b38), and [agent tools](https://github.com/datharnu/xing/commit/16f4051) |
 | 3–4 Dec 2026 | [Hosted TapeSend relay](https://github.com/datharnu/xing/commit/7d044c1) and [alert and DeWEB replay verification](https://github.com/datharnu/xing/commit/5dc842a) |
 
-## Run locally
-
-Use Node.js 22 for the web console and Foundry for the contract tests.
-
-```sh
-cd web
-npm install
-npm run dev
-```
-
-Open the local URL and choose **Open app → Open live demo**. Use `/app?tx=0x…` for a specific transaction, `/app?account=0x…` for an account, or `/api/decisions/<txHash>` for JSON. Open `/attack` to replay three recorded requests that stayed unpaid, or `/certificates` to compare the tested circuit hashes with the published ones. Set `XLAYER_RPC_URL` on the server to use an alternative X Layer RPC.
-
-From the repository root:
-
-```sh
-forge test
-python3 -B -m unittest discover -s circuits -v
-python3 -B circuits/prove.py
-```
-
-The local Foundry suite uses test doubles. The optional fork rehearsal uses the deployed TapeOut processor and can exercise real X Layer USDT0 inside a disposable Anvil fork. Replace the placeholder with a public address holding at least 5 USDT0. Anvil impersonates that address only inside the fork.
-
-```sh
-XLAYER_FORK_USDT0_HOLDER=0xYOUR_PUBLIC_HOLDER_ADDRESS \
-XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
-```
-
-For a read-only deployment funding check, run `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` with the public owner address. [Agent setup](docs/agent-integration.md) · [Separate-recipient rehearsal](docs/separate-recipient.md)
-
 ## What you can try today
 
 - **Follow a payment.** The public console shows the request, the reason it paid, waited, or was blocked, and the receipt if it settled. Request #10 paid a recipient distinct from the owner and agent. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Separate-recipient proof](docs/separate-recipient.md)
@@ -265,5 +237,47 @@ For a read-only deployment funding check, run `python3 -B circuits/deploy.py --o
 - **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the account rules. The agent cannot move funds itself, and loss is bounded by the owner's limits, mandates and hard caps. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Relay limits](docs/tapesend.md)
 
 [Compare static spend limits, session keys, pre-sign checkers and Fusebox](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
+
+<a id="run-locally"></a>
+
+## Run Xing locally
+
+Use Git and Node.js 22 for the console. Install Python 3 and Foundry for the checks. Confirm that `forge --version` reports the Foundry CLI.
+
+1. **Clone the repository.**
+
+   ```sh
+   git clone https://github.com/datharnu/xing.git
+   cd xing
+   ```
+
+2. **Start the console.** From the repository root, install from the web lockfile and run the development server.
+
+   ```sh
+   npm --prefix web ci
+   npm --prefix web run dev
+   ```
+
+   Open the local URL printed by Next.js and add `/app?demo=1` to view recorded requests without connecting a wallet. Open `/inbox` for TapeSend alerts or `/certificates` for circuit hashes. Live reads and replay need a reachable X Layer RPC. Set `XLAYER_RPC_URL` on the server to use a different endpoint. [Hosting settings](docs/hosting.md)
+
+3. **Check the contracts and circuit truth tables.** In a second terminal, run these commands from the repository root. Foundry runs the local contract tests with test doubles, and the Python commands check the circuit outputs and state transitions.
+
+   ```sh
+   forge test --offline
+   python3 -B -m unittest discover -s circuits -v
+   python3 -B circuits/prove.py
+   ```
+
+   Foundry needs a cached Solidity compiler for offline runs. On a fresh setup, run `forge test` with network access to fetch the compiler. See the [assurance notes](docs/ASSURANCE.md) for expected coverage and the [fork rehearsal](docs/separate-recipient.md) for testing against the deployed processor on a local Anvil fork.
+
+4. **Try the agent tools.** Build the SDK and MCP server from the clone, then use the read-only receipt example in the [agent quickstart](docs/agent-integration.md#60-second-quickstart).
+
+## Find the code and evidence
+
+- [`src/`](src/) holds the account, factory, registry, and TapeSend herald contracts. [`test/`](test/) covers permissions, settlement, stateful rules, and alert delivery.
+- [`circuits/`](circuits/) defines the circuit logic and includes the proof and fork rehearsal scripts.
+- [`web/`](web/) contains the console, inbox, and decision JSON API. [`agent/`](agent/) contains the SDK and MCP server.
+- [`deweb/`](deweb/) contains the replay build and published-byte verifier. [`deployments/`](deployments/) holds addresses, circuit certificates, and recorded transaction journals.
+- [`docs/`](docs/) contains the [submission](docs/submission.md), [verification guide](docs/VERIFY.md), and [assurance notes](docs/ASSURANCE.md).
 
 [Back to top](#top)
