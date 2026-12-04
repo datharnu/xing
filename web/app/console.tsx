@@ -62,7 +62,7 @@ function Field({ name, label, placeholder, defaultValue, numeric }: {
     defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
 }
 
-export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
+export function ProofView({ proof, onlyId, guided = false }: { proof: Proof; onlyId?: bigint; guided?: boolean }) {
   const [result, setResult] = useState<{ text: string; tone: string }>();
   const [busy, setBusy] = useState(false);
   const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
@@ -95,15 +95,17 @@ export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) 
       setBusy(false);
     }
   }
-  const controls = <div className="actions"><button className="secondary" disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
-      <button className="secondary" onClick={downloadCsv}>Export CSV</button>
-      <a className="secondary" href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON</a>
-      {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}</div>;
-  return <div className="proof">
-    <div className="split proof-meta"><Link type="tx" value={proof.hash} /><span className="mono muted">{proof.source === "recorded" ? "Recorded receipt" : "X Layer receipt"} · Block {String(proof.block)}</span></div>
-    {proof.source === "recorded" && controls}
+  const recorded = proof.source === "recorded";
+  const controls = <div className={recorded ? "site-actions recorded-actions" : "actions"}>
+    <button className={recorded ? "site-button site-primary" : "secondary"} disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
+    <button className={recorded ? "site-button site-secondary" : "secondary"} onClick={downloadCsv}>Export CSV</button>
+    <a className={recorded ? "site-button site-secondary" : "secondary"} href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON {recorded && <span aria-hidden="true">↗</span>}</a>
+    {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}
+  </div>;
+  const details = <>
     {proof.receipts.map((receipt) => <div className="receipt split" key={String(receipt.id)}>
       <Badge tone="good">Receipt #{String(receipt.id)}</Badge><span className="mono">{money(receipt.amount)} USDT0</span>
+      {recorded && <dl className="receipt-payee"><dt>Paid to</dt><dd>{receipt.payee}</dd></dl>}
     </div>)}
     {decisions.filter((item) => item.slot !== 4).map((item) => <details className="decision" key={item.logIndex}>
       <summary><span className="timeline-icon"><Icon name="shield" /></span><div><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong><small>{explain(item)}</small></div>
@@ -119,7 +121,15 @@ export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) 
         {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}
       </Badge></summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
       <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>}
-    {proof.source === "rpc" && controls}
+  </>;
+  return <div className={recorded ? "proof recorded-proof" : "proof"}>
+    {recorded && controls}
+    <div className="split proof-meta">
+      <Link type="tx" value={proof.hash}>{recorded ? "View transaction on OKLink" : undefined}</Link>
+      <span className="mono muted">{recorded ? "Recorded receipt" : "X Layer receipt"} · Block {String(proof.block)}</span>
+    </div>
+    {guided ? <details className="recorded-details"><summary>Inspect the recorded circuit decisions</summary>{details}</details> : details}
+    {!recorded && controls}
   </div>;
 }
 

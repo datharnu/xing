@@ -554,3 +554,44 @@ dd, .notice { overflow-wrap: anywhere; }
 .public-evidence article h2 { font-size: 1.25rem; text-transform: capitalize; }
 .public-evidence article code { overflow-wrap: anywhere; }
 .public-evidence .site-actions { justify-content: flex-start; flex-wrap: wrap; }
+
+.judge-demo { display: grid; gap: 20px; padding-top: clamp(2rem, 7vw, 5rem); }
+.judge-intro { display: grid; gap: 10px; }
+.judge-intro h1 { line-height: 1.08; }
+.judge-intro p { max-width: 42rem; color: var(--site-muted); font-size: 16px; }
+.judge-back { margin-bottom: 12px; }
+.judge-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 4px 0; padding: 0; }
+.judge-steps a, .judge-more li a { display: grid; align-items: start; gap: 10px; border: 1px solid var(--site-line); border-radius: 10px; padding: 12px; }
+.judge-steps a { grid-template-columns: auto minmax(0, 1fr) auto; height: 100%; }
+.judge-steps a:hover, .judge-more li a:hover { background: var(--site-surface); border-color: var(--site-blue); color: var(--site-ink); }
+.judge-steps a:hover strong, .judge-more li a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.judge-steps small { display: block; color: var(--site-muted); margin-top: 4px; }
+.judge-step-number { display: grid; place-items: center; color: var(--site-blue); background: var(--site-surface); width: 27px; height: 27px; border-radius: 50%; font-weight: 650; }
+.judge-card { min-width: 0; border-radius: 15px; border: 1px solid var(--site-line); padding: clamp(14px, 3vw, 24px); scroll-margin-top: 82px; }
+.judge-section-head { display: flex; gap: 10px; align-items: center; margin-bottom: 9px; }
+.judge-section-head h2 { font-size: clamp(1.2rem, 3.5vw, 1.5rem); letter-spacing: -.025em; }
+.judge-card > p { max-width: 43rem; color: var(--site-muted); margin-bottom: 12px; }
+.judge-card > p strong { color: var(--site-ink); }
+.judge-outcome { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; border-radius: 8px; border: 1px solid #ead8b7; background: #fff8ec; color: #754712; padding: 10px 12px; margin: 12px 0; }
+.judge-card .site-actions { margin-top: 6px; }
+.site .site-primary:hover:not(:disabled) { color: #fff; background: #303644; }
+.site .site-secondary:hover:not(:disabled) { color: var(--site-ink); background: var(--site-surface); border-color: var(--site-blue); }
+.recorded-proof { padding: 8px 0 0; min-width: 0; }
+.recorded-proof .recorded-actions { flex-wrap: wrap; justify-content: flex-start; }
+.recorded-actions [role="status"] { flex-basis: 100%; font-weight: 600; overflow-wrap: anywhere; }
+.recorded-proof .proof-meta { flex-wrap: wrap; gap: 6px 12px; }
+.recorded-proof .proof-meta .external { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.recorded-proof .receipt { flex-wrap: wrap; }
+.receipt-payee { flex-basis: 100%; font-family: var(--mono); }
+.judge-history, .recorded-details { border-top: 1px solid var(--site-line); margin-top: 8px; }
+.judge-card details summary, .judge-card.judge-more > summary { cursor: pointer; }
+.judge-history > summary, .recorded-details > summary, .judge-card.judge-more > summary { color: var(--site-blue); font-weight: 600; padding-block: 12px; }
+.judge-history > summary:hover, .recorded-details > summary:hover, .judge-card.judge-more > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.judge-more ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.judge-more li a { grid-template-columns: minmax(0, 1fr) auto; }
+.judge-more li a > span { color: var(--site-muted); }
+@media (max-width: 620px) {
+  .judge-steps { grid-template-columns: 1fr; }
+  .judge-card .site-actions { gap: 8px; }
+  .judge-more li a { grid-template-columns: 1fr; gap: 2px; }
+}

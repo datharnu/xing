@@ -4,6 +4,14 @@ import { explorer, money } from "../../lib/chain";
 import { ProofView } from "../console";
 import SiteHeader from "../site-header";
 
+const steps = [
+  { id: "trust", title: "Replay a trust reset", description: "See why an unusual invoice stopped auto-pay." },
+  { id: "payment", title: "Trace a manual payment", description: "Compare the agent’s request with what the owner paid." },
+  { id: "alerts", title: "Verify TapeSend alerts", description: "Check pending, blocked, and settled deliveries." },
+];
+
+const proofUrl = (hash: string) => `/app?tx=${hash}`;
+
 export default function DemoEvidence({ hash }: { hash?: string }) {
   const selected = hash ? recordedDemoProof(hash) : undefined;
   const trust = demoScenarios[6].proof;
@@ -11,36 +19,89 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
   const trustChange = trust.decisions.find((decision) => decision.slot === 7);
   const before = Number(trustChange?.preState);
   const after = Number(trustChange?.nextState);
+  const payment = manual.receipts[0];
 
-  return <div className="site"><SiteHeader entry /><main className="public-evidence">
-    <h1>{selected?.title ?? "Xing mainnet evidence"}</h1>
-    <p>Read recorded X Layer receipts without a wallet. Live replay runs the circuits again at the original block and requires an X Layer RPC connection.</p>
+  return <div className="site"><SiteHeader entry /><main className="public-evidence judge-demo">
     {selected ? <>
-      <ProofView key={selected.proof.hash} proof={selected.proof} />
-      <p><Link href="/app?demo=1">Back to all demo evidence</Link></p>
+      <Link className="site-button site-secondary judge-back" href="/app?demo=1">← Back to the walkthrough</Link>
+      <header className="judge-intro">
+        <h1>{selected.title}</h1>
+        <p>Open the transaction to see its X Layer receipt, or replay the spending rules and compare the results with the original record.</p>
+        {selected.proof.hash === demoScenarios[0].proof.hash && <p>
+          The agent requested {money(payment.amount)} USDT0. The unfamiliar recipient required owner approval.
+        </p>}
+      </header>
+      <section className="judge-card" aria-label="Recorded transaction proof">
+        <ProofView key={selected.proof.hash} proof={selected.proof} />
+        {selected.proof.hash === demoScenarios[0].proof.hash && <div className="site-actions">
+          <Link className="site-button site-primary" href={proofUrl(manual.hash)}>Continue to settlement proof <span aria-hidden="true">→</span></Link>
+        </div>}
+      </section>
     </> : <>
-      <article>
-        <h2>Trust Ladder reset</h2>
-        <p>Two routine payments earned trust. When the next invoice exceeded the payee’s usual amount, its trust tier fell from {before} to {after}. The request needed owner approval and no payment settled in that transaction.</p>
-        <p><Link href={`/app?tx=${demoScenarios[3].proof.hash}`}>First routine settlement</Link> · <Link href={`/app?tx=${demoScenarios[5].proof.hash}`}>Second routine settlement</Link></p>
-        <ProofView proof={trust} />
-      </article>
-      <article>
-        <h2>Manual payment receipt</h2>
-        <p>The owner approved the exact recorded payment of {money(manual.receipts[0].amount)} USDT0. This settlement used a terminal signer.</p>
-        <p><Link href={`/app?tx=${demoScenarios[0].proof.hash}`}>Original request</Link> · <Link href={`/app?tx=${manual.hash}`}>Settlement proof</Link></p>
-      </article>
-      <article>
-        <h2>TapeSend alerts</h2>
-        <p><Link href="/inbox">Inspect pending, blocked, and settled alerts</Link></p>
-      </article>
-      <article>
-        <h2>All published replay scenarios</h2>
-        <ol>{demoScenarios.map(({ title, proof }) => <li key={proof.hash}>
-          <Link href={`/app?tx=${proof.hash}`}>{title}</Link> · {proof.decisions.length} recorded decisions
-        </li>)}</ol>
-        <p><a href="https://2-2-478.tapekit.org/">Open the TapeKit replay</a> · <a href={`${explorer}/address/${demoAccount}`}>Mainnet demo account</a> · <Link href={`/app?account=${demoAccount}`}>Open live account</Link></p>
-      </article>
+      <header className="judge-intro">
+        <h1>Follow an agent payment</h1>
+        <p>Xing lets an AI agent request a payment while the owner sets when it can go through. Follow three recorded X Layer examples to see the rules in action. No wallet needed.</p>
+      </header>
+      <nav aria-label="Demo walkthrough">
+        <ol className="judge-steps">
+          {steps.map(({ id, title, description }, index) => <li key={id}>
+            <a href={`#${id}`}><span className="judge-step-number" aria-hidden="true">{index + 1}</span><span><strong>{title}</strong><small>{description}</small></span><span aria-hidden="true">↓</span></a>
+          </li>)}
+        </ol>
+      </nav>
+
+      <section className="judge-card" id="trust" aria-labelledby="judge-trust-title">
+        <header className="judge-section-head">
+          <span className="judge-step-number" aria-hidden="true">1</span>
+          <h2 id="judge-trust-title">Replay a trust reset</h2>
+        </header>
+        <p>Two routine payments earned the recipient automatic payment privileges. When a larger-than-usual invoice came in, Xing reset the recipient’s trust and held the payment for owner approval.</p>
+        <div className="judge-outcome">
+          <strong>Trust tier {before} → {after}</strong><span>Owner approval required</span>
+        </div>
+        <p>Click <strong>Replay on TapeOut</strong> to check that all {trust.decisions.length} circuit results match the original transaction.</p>
+        <ProofView proof={trust} guided />
+        <details className="judge-history">
+          <summary>See the two payments that earned trust</summary>
+          <div className="site-actions">
+            <Link className="site-button site-secondary" href={proofUrl(demoScenarios[3].proof.hash)}>First routine settlement <span aria-hidden="true">→</span></Link>
+            <Link className="site-button site-secondary" href={proofUrl(demoScenarios[5].proof.hash)}>Second routine settlement <span aria-hidden="true">→</span></Link>
+          </div>
+        </details>
+      </section>
+
+      <section className="judge-card" id="payment" aria-labelledby="judge-payment-title">
+        <header className="judge-section-head">
+          <span className="judge-step-number" aria-hidden="true">2</span>
+          <h2 id="judge-payment-title">Trace a manual payment</h2>
+        </header>
+        <p>In a separate example, an unfamiliar recipient had to be approved by the owner. Open the request first, then the settlement to see the {money(payment.amount)} USDT0 receipt. The owner signed this settlement in the terminal.</p>
+        <div className="site-actions">
+          <Link className="site-button site-primary" href={proofUrl(demoScenarios[0].proof.hash)}>Open original request <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href={proofUrl(manual.hash)}>Open settlement proof <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
+      <section className="judge-card" id="alerts" aria-labelledby="judge-alerts-title">
+        <header className="judge-section-head">
+          <span className="judge-step-number" aria-hidden="true">3</span>
+          <h2 id="judge-alerts-title">Verify TapeSend alerts</h2>
+        </header>
+        <p>The inbox has one example of each status: pending, blocked, and settled. Open it and click <strong>Verify on X Layer</strong> on each card to check that the delivery matches the stored message.</p>
+        <div className="site-actions"><Link className="site-button site-primary" href="/inbox">Open the TapeSend inbox <span aria-hidden="true">→</span></Link></div>
+      </section>
+
+      <details className="judge-card judge-more">
+        <summary>Browse all nine recorded transactions</summary>
+        <ul>{demoScenarios.map(({ title, proof }) => <li key={proof.hash}>
+          <Link href={proofUrl(proof.hash)}><strong>{title}</strong> <span>{proof.decisions.length} recorded decisions <span aria-hidden="true">→</span></span></Link>
+        </li>)}</ul>
+        <div className="site-actions">
+          <a className="site-button site-secondary" href="https://2-2-478.tapekit.org/">Open TapeKit replay <span aria-hidden="true">↗</span></a>
+          <a className="site-button site-secondary" href={`${explorer}/address/${demoAccount}`}>View account on OKLink <span aria-hidden="true">↗</span></a>
+          <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>Open live account <span aria-hidden="true">→</span></Link>
+        </div>
+      </details>
     </>}
   </main></div>;
 }

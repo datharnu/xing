@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
 import { explorer, reader } from "../../lib/chain";
 import SiteHeader from "../site-header";
@@ -73,6 +74,7 @@ function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
 
 export default function InboxPage() {
   return <div className="site"><SiteHeader entry /><main className="public-evidence">
+    <Link className="site-button site-secondary judge-back" href="/app?demo=1#alerts">← Back to the walkthrough</Link>
     <h1>TapeSend inbox proof</h1>
     <p>Inspect the three recorded delivery receipts or verify each message against the owner's inbox on X Layer. No wallet is required.</p>
     {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
