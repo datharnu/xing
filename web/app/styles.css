@@ -651,3 +651,12 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
 .site .wallet-dialog-error { color: #b52c3d; }
 .wallet-dialog-retry { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; padding: 0; color: var(--picker-accent); text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .wallet-dialog[open] { animation: none; } }
+
+.account-evidence { display: grid; gap: 12px; padding: 14px 20px; }
+.account-evidence > p { color: var(--muted); }
+.account-evidence summary { cursor: pointer; color: var(--ink); font-weight: 600; width: fit-content; padding-block: 6px; }
+.account-evidence summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.account-evidence ul { display: grid; gap: 5px; list-style: none; margin: 8px 0 0; padding: 0; }
+.account-evidence li a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--control); padding: 6px 10px; }
+.account-evidence li a:hover { background: var(--surface); border-color: var(--line-strong); }
+.account-evidence li a > span { color: var(--muted); font-size: 12px; }

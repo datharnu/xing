@@ -158,7 +158,40 @@ type Demo = {
   replayed: number; requestTransactions: Record<string, string>;
 };
 
-export default function Console({ demo, initialMode }: { demo: Demo; initialMode: "demo" | "workspace" }) {
+type RecordedEvidence = { title: string; hash: string; decisionCount: number };
+
+function RecordedAccountEvidence({ evidence, demo }: { evidence: RecordedEvidence[]; demo: Demo }) {
+  return <Panel title="Recorded mainnet evidence" aside={<Badge>Read-only</Badge>}>
+    <div className="account-evidence">
+      <p>Inspect the recorded transactions and replay their circuit decisions. These receipts are available while the live account loads.</p>
+      <div className="actions">
+        <a className="primary" href={`/app?tx=${demo.anomaly}`}>Replay trust reset <span aria-hidden="true">→</span></a>
+        <a className="secondary" href={`/app?tx=${demo.manual}`}>View payment receipt <span aria-hidden="true">→</span></a>
+        <a className="secondary" href="/inbox">Verify TapeSend alerts <span aria-hidden="true">→</span></a>
+        <a className="secondary" href="/app?demo=1">Open public walkthrough <span aria-hidden="true">→</span></a>
+      </div>
+      <details>
+        <summary>Browse all {evidence.length} recorded transactions</summary>
+        <ul>{evidence.map(({ title, hash, decisionCount }) => <li key={hash}>
+          <a href={`/app?tx=${hash}`}><strong>{title}</strong><span>{decisionCount} recorded decisions <span aria-hidden="true">→</span></span></a>
+        </li>)}</ul>
+      </details>
+      <details>
+        <summary>More mainnet evidence</summary>
+        <ul>
+          <li><a href="https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a"><strong>Blocked request #8</strong><span>OKLink ↗</span></a></li>
+          <li><a href="https://www.oklink.com/x-layer/tx/0xd415c5569062950a991c17ad08eb33145d7fff741e4e60d2e2103f80cede2b14"><strong>Pending request #9</strong><span>OKLink ↗</span></a></li>
+          <li><a href="https://www.oklink.com/x-layer/tx/0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922"><strong>Separate-recipient settlement #10</strong><span>OKLink ↗</span></a></li>
+          <li><a href="https://2-2-478.tapekit.org/"><strong>DeWEB replay</strong><span>TapeKit ↗</span></a></li>
+        </ul>
+      </details>
+    </div>
+  </Panel>;
+}
+
+export default function Console({ demo, initialMode, recordedEvidence }: {
+  demo: Demo; initialMode: "demo" | "workspace"; recordedEvidence?: RecordedEvidence[];
+}) {
   const [view, setView] = useState<View>("Overview");
   const [setting, setSetting] = useState<Setting>("Account");
   const [wallet, setWallet] = useState<Address>();
@@ -192,6 +225,9 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
   const [scrolled, setScrolled] = useState(false);
   const isOwner = !demoMode && !!wallet && wallet === snapshot?.owner;
   const isAgent = !demoMode && !!wallet && wallet === snapshot?.agent;
+  const showRecordedEvidence = demoMode && recordedEvidence && (!account || account.toLowerCase() === demo.account.toLowerCase());
+  const liveAccountStatus = error ? "Live balances and request status are unavailable. You can still inspect the recorded receipts above."
+    : "Reading live balances and request status from X Layer.";
 
   async function run(label: string, action: () => Promise<void>) {
     if (running.current) return;
@@ -564,7 +600,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
             <p>Review agent payment requests and verify the exact recipient and amount on X Layer.</p>
             <div className="identity-status">
               <Badge tone={snapshot?.frozen ? "bad" : account ? "good" : "neutral"}>
-                <i />{demoMode ? "Live mainnet demo" : snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
+                <i />{demoMode ? "Read-only mainnet demo" : snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
               </Badge>
               <span><Icon name="shield" />{demoMode ? "Read-only · no wallet required" : "Owner-controlled funds"}</span>
             </div>
@@ -599,8 +635,9 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
           </button>)}
         </nav>}
 
-        {busy && <p className="notice" role="status">{busy}…</p>}
-        {error && <p className="notice danger" role="alert">{error}</p>}
+        {showRecordedEvidence && <RecordedAccountEvidence evidence={recordedEvidence} demo={demo} />}
+        {busy && !(showRecordedEvidence && !snapshot) && <p className="notice" role="status">{busy}…</p>}
+        {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{error}</p>}
         {transaction && <p className="notice split" role="status">Transaction confirmed <Link type="tx" value={transaction} /></p>}
 
         {view === "Overview" && (snapshot && account ? <Overview account={account} agent={snapshot.agent}
@@ -619,7 +656,12 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
             {demoMode && <div className="actions"><a className="secondary" href={`?tx=${demo.manual}`}>Manual settlement</a>
               <a className="primary" href={`?tx=${demo.automatic}`}>Mandate auto-pay</a></div>}
           </div>}
-        /> : <Panel title={demoMode ? "Mainnet account" : "Set up your Xing account"}>
+        /> : showRecordedEvidence ? <Panel title="Live account data">
+          <div className="account-evidence">
+            <p role={error ? "alert" : "status"}>{liveAccountStatus}</p>
+            {error && <button className="secondary" disabled={!!busy} onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button>}
+          </div>
+        </Panel> : <Panel title={demoMode ? "Mainnet account" : "Set up your Xing account"}>
           <div className="empty"><span className="empty-icon"><Icon name="Account" /></span>
             <strong>{demoMode ? "Live account data" : "Open a Xing account"}</strong>
             <p>{demoMode ? busy ? "Reading the account from X Layer." : "Live account data is unavailable. Recorded evidence is still available."
@@ -656,7 +698,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
                   <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button>
                 </div>}
               </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : demoMode ? "Live requests" : "Open a Xing account"}</strong>
-                <p>{snapshot ? "Requests from the authorized agent will appear here." : demoMode ? busy ? "Loading the demo account on X Layer." : "Live account data is unavailable. Recorded evidence is still available." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
+                <p>{snapshot ? "Requests from the authorized agent will appear here." : showRecordedEvidence ? liveAccountStatus : demoMode ? busy ? "Loading the demo account on X Layer." : "Live account data is unavailable. Recorded evidence is still available." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
                 {!snapshot && demoMode && !busy && <div className="actions"><a className="secondary" href="/app?demo=1">Open recorded evidence</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button></div>}
                 {!snapshot && !demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
                   <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button></form>}

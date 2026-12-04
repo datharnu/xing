@@ -2,7 +2,7 @@ import { decodeEventLog, parseAbiItem, type Hex } from "viem";
 import Console from "../console";
 import Entry from "./entry";
 import DemoEvidence from "./demo-evidence";
-import { recordedDemoProof } from "../../lib/demo-evidence";
+import { demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
 import journal from "../../../deployments/xlayer-demo.json";
 
 const requested = parseAbiItem(
@@ -42,5 +42,10 @@ export default async function Page({ searchParams }: {
     if (params.demo === "1" && !params.account && !params.tx) return <DemoEvidence />;
   }
   if (params.demo !== "1" && params.workspace !== "1" && !params.account && !params.tx) return <Entry />;
-  return <Console demo={demo} initialMode={params.workspace === "1" ? "workspace" : "demo"} />;
+  const publicDemoAccount = params.workspace !== "1" && !params.tx
+    && typeof params.account === "string" && params.account.toLowerCase() === demo.account.toLowerCase();
+  const recordedEvidence = publicDemoAccount
+    ? demoScenarios.map(({ title, proof }) => ({ title, hash: proof.hash, decisionCount: proof.decisions.length }))
+    : undefined;
+  return <Console demo={demo} initialMode={params.workspace === "1" ? "workspace" : "demo"} recordedEvidence={recordedEvidence} />;
 }
