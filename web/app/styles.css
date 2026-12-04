@@ -721,3 +721,5 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
 .landing-replay-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
 .landing-replay-links strong { flex-basis: 100%; }
 .landing-replay-links a { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; }
+.status-list { margin: 12px 0; }
+.status-list a { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; }

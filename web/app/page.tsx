@@ -135,7 +135,7 @@ export default async function Home({ searchParams }: {
     <footer className="site-footer landing-footer">
       <div><Link href="/" className="site-brand"><span className="brand-mark" aria-hidden="true" />Xing</Link><p>Request-only agent payments on X Layer.</p></div>
       <nav aria-label="Product links"><strong>Product</strong><Link href="/app?demo=1">Public demo</Link><Link href="/app">Open app</Link><Link href="/inbox">TapeSend inbox</Link></nav>
-      <nav aria-label="Evidence links"><strong>Evidence</strong><a href="https://2-2-478.tapekit.org/">DeWEB replay</a><Link href="/attack">See blocked attacks</Link><Link href="/certificates">Circuit certificates</Link></nav>
+      <nav aria-label="Evidence links"><strong>Evidence</strong><Link href="/status">Status</Link><a href="https://2-2-478.tapekit.org/">DeWEB replay</a><Link href="/attack">See blocked attacks</Link><Link href="/certificates">Circuit certificates</Link></nav>
       <nav aria-label="Builder links"><strong>Builders</strong><a href={repo}>GitHub repo</a><a href={`${repo}/blob/main/docs/agent-integration.md`}>Docs and quickstart</a><a href={`${repo}/issues`}>Contact via GitHub Issues</a>
         <a href={`https://www.oklink.com/x-layer/address/${launch.steps.verifiedDeployment.processor}`}>TapeOut processor</a></nav>
     </footer>
