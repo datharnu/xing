@@ -26,6 +26,7 @@ export const accountAbi = parseAbi([
   "function limits() view returns (uint256 single, uint256 daily, uint256 autoPay, uint256 expiry, uint256 duplicateWindow)",
   "function nextRequestId() view returns (uint256)",
   "function dailySpend(uint256 day) view returns (uint256)",
+  "function typicalAmount(address payee) view returns (uint256)",
   "function payments(uint256 id) view returns (address payee, uint256 amount, uint256 expiresAt, uint8 status)",
   "function request(address payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash) returns (uint256)",
   "function settle(uint256 id)",

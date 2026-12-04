@@ -234,6 +234,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
   const [rows, setRows] = useState<Payment[]>([]);
   const [cursor, setCursor] = useState(0n);
   const [selected, setSelected] = useState<Payment>();
+  const [usualAmount, setUsualAmount] = useState<bigint>();
   const [proof, setProof] = useState<Proof>();
   const [requestProof, setRequestProof] = useState<Proof>();
   const [searchBlock, setSearchBlock] = useState<bigint>();
@@ -468,6 +469,16 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
       provider.removeListener?.("disconnect", disconnectWallet);
     };
   }, [walletOption]);
+
+  useEffect(() => {
+    setUsualAmount(undefined);
+    if (!account || !selected || selected.status !== 2 || !snapshot) return;
+    let active = true;
+    void reader.readContract({
+      address: account, abi: accountAbi, functionName: "typicalAmount", args: [selected.payee], blockNumber: snapshot.block,
+    }).then((value) => { if (active) setUsualAmount(value); }).catch(() => {});
+    return () => { active = false; };
+  }, [account, selected, snapshot]);
 
   async function switchPage(next: bigint) {
     if (!account || !snapshot) return;
@@ -748,6 +759,12 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             {selected && <Panel title={`Request #${String(selected.id)}`} aside={<Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
               {selected ? <div className="detail" id="request-details"><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
                 <dl className="kv"><dt>Recipient</dt><dd className="mono" title={selected.payee}>{short(selected.payee)}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
+                {selected.status === 2 && <div className="notice">
+                  {usualAmount === undefined ? "Typical amount unavailable or still loading." : usualAmount === 0n
+                    ? "No typical amount is configured for this payee."
+                    : `Current typical amount: ${money(usualAmount)} USDT0. This request: ${money(selected.amount)} USDT0.`}
+                  <p className="muted">The screening receipt shows which rules ran at submission, including any duplicate flag.</p>
+                </div>}
                 {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
                   <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>Approve and settle</button>
                   <button className="secondary" disabled={!!busy} onClick={() => setConfirm("reject")}>Reject</button>
