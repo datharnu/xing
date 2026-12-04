@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.datharnu/xing",
+  "title": "Xing",
+  "description": "Submit and verify request-only agent payments on X Layer.",
+  "repository": { "url": "https://github.com/datharnu/xing", "source": "github" },
+  "version": "0.1.0",
+  "packages": [{
+    "registryType": "npm",
+    "identifier": "xing-mcp",
+    "version": "0.1.0",
+    "transport": { "type": "stdio" },
+    "environmentVariables": [
+      { "name": "XING_ACCOUNT", "description": "Public Xing account address", "isRequired": true },
+      { "name": "XLAYER_RPC_URL", "description": "Optional X Layer RPC URL", "isSecret": true },
+      { "name": "XING_AGENT_KEYSTORE", "description": "Optional local Foundry agent keystore name" },
+      { "name": "XING_AGENT_PASSWORD_FILE", "description": "Path to the protected local keystore password file", "isSecret": true }
+    ]
+  }]
+}

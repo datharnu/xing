@@ -73,7 +73,7 @@ test("MCP starts in read-only configuration and exposes exactly four scoped tool
     await client.connect(transport);
     const listing = await client.listTools();
     assert.deepEqual(listing.tools.map(({ name }) => name).sort(),
-      ["xing_preflight", "xing_request", "xing_status", "xing_wait_for_receipt"]);
+      ["xing_preflight", "xing_receipt", "xing_request", "xing_status"]);
     const refusal = await client.callTool({ name: "xing_request", arguments: { payee, usdt0: "0.01" } });
     assert.equal(refusal.isError, true);
     assert.match(refusal.content[0].text, /request-only agent signer/);

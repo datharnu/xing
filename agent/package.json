@@ -15,7 +15,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/*.test.mjs",
     "mcp": "node dist/mcp.js",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "pack:split": "npm run build && node pack.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",

@@ -88,11 +88,11 @@ export default async function Home({ searchParams }: {
       </section>
 
       <section className="site-section" id="builders" aria-labelledby="builders-heading">
-        <header><h2 id="builders-heading">For builders</h2><p>Use the TypeScript SDK or run the MCP server. Public npm publication is planned.</p></header>
+        <header><h2 id="builders-heading">For builders</h2><p>Use the TypeScript SDK or MCP server from a clone. Public npm publication is outside the demo until package ownership is confirmed.</p></header>
         <div className="landing-builder-install">
           <p>From a clone of the repo, use Node.js 22 to build a local npm package.</p>
-          <code>npm pack ./agent --pack-destination /tmp</code>
-          <code>npm install /tmp/xing-agent-0.1.0.tgz</code>
+          <code>npm --prefix agent run pack:split -- /tmp</code>
+          <code>npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz</code>
         </div>
         <div className="site-actions">
           <a className="site-button site-primary" href={`${repo}/blob/main/docs/agent-integration.md#60-second-quickstart`}>Open the quickstart <span aria-hidden="true">↗</span></a>

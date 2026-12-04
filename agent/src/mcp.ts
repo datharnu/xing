@@ -81,7 +81,7 @@ async function main() {
     annotations: { readOnlyHint: true },
   }, ({ id }) => tool(() => client.getStatus(BigInt(id))));
 
-  server.registerTool("xing_wait_for_receipt", {
+  server.registerTool("xing_receipt", {
     description: "Wait for a matching settlement receipt or a terminal request state. Pass the block returned by xing_request.",
     inputSchema: { id: digits, requestBlock: digits, timeoutMs: z.number().int().min(1).max(180_000).optional() },
     annotations: { readOnlyHint: true },

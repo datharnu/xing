@@ -74,6 +74,8 @@ Prices are proposed and untested. The current demo collects no Xing fees. The [c
 
 [Competition comparison](docs/commercial.md#competition) · [Demand evidence TODOs](docs/commercial.md#demand-evidence) · [Distribution plan](docs/commercial.md#go-to-market)
 
+**Install from a clone** · After packing the SDK and MCP server, run `npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz`. [60-second quickstart](docs/agent-integration.md#60-second-quickstart) · [Publish checklist](docs/PUBLISH.md)
+
 ## Follow a payment
 
 The AI agent sends a request naming who should be paid and how much. Xing checks the owner’s limits and the recipient’s payment history, then pays automatically, waits for the owner, or blocks the request. The TapeSend relay can notify the owner about a pending, blocked, or settled request.
