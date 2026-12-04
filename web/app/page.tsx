@@ -44,6 +44,11 @@ export default async function Home({ searchParams }: {
             <Link className="site-button site-primary" href="/app?demo=1">Try the live demo <span aria-hidden="true">→</span></Link>
             <Link href={`/app?account=${journal.steps.verifiedDemo.account}`}>View read-only dashboard</Link>
           </div>
+          <div className="landing-replay-links">
+            <strong>{journal.steps.verifiedDemo.replayedDecisions} matching circuit evaluations</strong>
+            <a href="https://2-2-478.tapekit.org/">Verify on DeWEB ↗</a>
+            <Link href={`/api/decisions/${journal.steps["request:anomaly"].receipt.transactionHash}`}>Trust reset decision JSON ↗</Link>
+          </div>
           <div className="site-actions"><Link href="/attack">See blocked attacks</Link><Link href="/certificates">Circuit certificates</Link><Link href="/inbox">TapeSend receipt</Link></div>
         </div>
 
