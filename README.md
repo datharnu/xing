@@ -32,11 +32,11 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [A familiar payee sends a larger invoice](#a-familiar-payee-sends-a-larger-invoice)
 - [Xing gives agents a request key](#xing-gives-agents-a-request-key)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
-- [Follow a payment](#follow-a-payment)
+- [From payment request to receipt](#from-payment-request-to-receipt)
 - [What makes Xing different](#what-makes-xing-different)
 - [Watch the evidence](#watch-the-evidence)
 - [Built on TapeOut](#built-on-tapeout)
-- [How it fits together](#how-it-fits-together)
+- [What each key can do](#what-each-key-can-do)
 - [What was built when](#what-was-built-when)
 - [Threat model and limitations](#threat-model-and-limitations)
 - [Run locally](#run-locally)
@@ -95,15 +95,19 @@ Prices are proposed and untested. The current demo collects no Xing fees. The [c
 
 **Install from a clone** · After packing the SDK and MCP server, run `npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz`. [60-second quickstart](docs/agent-integration.md#60-second-quickstart) · [Publish checklist](docs/PUBLISH.md)
 
-## Follow a payment
-
-The AI agent sends a request naming who should be paid and how much. Xing checks the owner’s limits and the recipient’s payment history, then pays automatically, waits for the owner, or blocks the request. The TapeSend relay can notify the owner about a pending, blocked, or settled request.
+## From payment request to receipt
 
 ```text
-Agent → Request → TapeOut rules decide → Pay / Wait for owner / Block
-                                             ↓
-                                TapeSend alerts the owner
+Agent submits recipient and amount → Xing account applies TapeOut rules
+  ├─ Qualifies for automatic payment → verify settlement → paid
+  ├─ Needs owner review              → wait for approval → verify settlement if approved
+  └─ Hits a blocking rule            → blocked
+TapeSend relay can alert the owner about paid, waiting, or blocked requests.
 ```
+
+The account holds USDT0 and applies the rules. A request can qualify for automatic payment when it clears screening, the payee is saved, and a live mandate or earned trust permits the amount. The account also checks that it has enough funds. The owner can approve or reject a pending request. On settlement, the Match Verifier checks the transfer against the recorded recipient and amount. [Account request and settlement code](src/XingAccount.sol)
+
+The account records circuit inputs and prior latch state in `Decision` events and validated next state in `LatchState` events. The web console uses those records to inspect and replay decisions. A separate relay posts status alerts through TapeSend. [Replay verification](docs/tapeout-verification.md) · [TapeSend delivery](docs/tapesend.md)
 
 ### Glossary
 
@@ -173,14 +177,16 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 | 8 | Trust Ladder | How clean payments, anomalies, and rejections change payee trust |
 | 9 | Panic Latch | Whether consecutive blocks should freeze the account |
 
-## How it fits together
+## What each key can do
 
-- [**Xing contracts**](src/) hold funds, enforce owner and agent permissions, and record request and settlement decisions.
-- [**TapeOut circuits**](circuits/) evaluate the nine spending checks. Xing published their logic to a dedicated processor and pins the published hashes in its registry. [Circuit rules and bit layouts](docs/circuit-spec.md) · [Publication receipts](deployments/xlayer.json) · [Test certificates](deployments/xlayer-certificates.json)
-- [**Web console**](web/) lets the owner manage the account and lets anyone inspect recorded decisions. It exports CSV and exposes read-only decision JSON. [Hosting notes](docs/hosting.md)
-- [**Agent tools**](docs/agent-integration.md) provide a TypeScript SDK and MCP tools for submitting requests and reading their status and receipts.
-- [**TapeSend relay**](docs/tapesend.md) uses a separate crier key to post alerts through the restricted herald. The owner retains control of the sender circuit.
-- [**DeWEB build**](deweb/) packages the wallet-free replay page for TapeKit.
+| Actor | What it can do | What the evidence establishes |
+| --- | --- | --- |
+| Agent key | Submit a recipient and amount to the account. | The account accepts requests from its configured agent. A request can trigger automatic payment only through the account's eligibility checks. [Request code](src/XingAccount.sol#L191-L237) |
+| Owner key | Set spending rules, approve or reject pending requests, and withdraw account funds. | The contract checks owner authority on these calls. [Account code](src/XingAccount.sol) · [Permission invariant](docs/VERIFY.md) |
+| Xing account | Hold USDT0, evaluate rules through TapeOut, and execute qualifying settlements. | The registry pins the published circuit hashes, and the account checks settlement against the recorded payment. [Registry and account code](src/) · [Circuit publication](deployments/xlayer.json) |
+| Crier key | Submit an alert through the restricted herald. | The herald restricts the caller and checks the payload against the recorded request before posting to TapeSend. [Herald code](src/XingCrierHerald.sol) · [Delivery evidence](docs/tapesend.md) |
+
+The [SDK and MCP tools](docs/agent-integration.md) submit requests and read receipts. The [web console](web/) supports owner actions and public inspection. [DeWEB](deweb/) packages the wallet-free replay for TapeKit.
 
 <details>
 <summary><strong>Mainnet addresses and decision records</strong></summary>
