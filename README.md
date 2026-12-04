@@ -1,12 +1,24 @@
-**Problem** · AI agents can request routine expenses, but an unusual invoice needs a human decision without giving the agent control of payment funds.<br>
-**Solution** · Xing screens agent requests against owner-set limits and on-chain payee history, then pays, waits for approval, or blocks.<br>
+**Problem** · An AI agent needs to request routine expenses while an owner keeps control of payment funds.<br>
+**Solution** · Agent asks, account decides, settlement is verified, everything replays.<br>
 **TapeOut usage** · Stateful circuits screen and verify payments, TapeSend delivers alerts, and DeWEB plus TapeKit publish wallet-free replay.<br>
 **Links** · [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) · [DeWEB replay](https://2-2-478.tapekit.org/) · [Repo](https://github.com/datharnu/xing)<br>
 **Video** · TODO: add the finished demo link.
 
+### Judging criteria
+
+| Criterion | Where to check |
+| --- | --- |
+| User Value & Commercial Potential | [Who pays, proposed economics and demand evidence](docs/BUSINESS.md) |
+| Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#what-makes-xing-different) |
+| Ecosystem Integration | [TapeOut features and replay](#tapeout-features-used-and-why) · [TapeSend receipts](docs/tapesend.md) |
+| Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) |
+| Demo Video | TODO: add the finished video link |
+
 <a id="top"></a>
 
 <h1 align="center">Xing</h1>
+
+**Agents shouldn’t get a wallet. They should earn a credit line.**
 
 ---
 
@@ -96,10 +108,10 @@ Agent → Request → TapeOut rules decide → Pay / Wait for owner / Block
 
 ## What makes Xing different
 
-- **Trust Ladder.** Successful routine payments can earn automatic payment privileges for a saved recipient. In the recorded trust reset, a larger-than-usual invoice took the recipient from tier **2 to 0**, and that request stayed unpaid pending approval. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+- **Trust Ladder.** Successful routine payments earn trust on chain, and unusual activity can remove it. In the recorded trust reset, a larger-than-usual invoice took the recipient from tier **2 to 0**, and that request stayed unpaid pending approval. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 - **Panic Latch.** The circuit remembers recent blocked activity and can freeze payment attempts. This behavior is covered by the [account test](test/XingAccount.t.sol) and the [freeze path](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L370-L381).
 - **Match Verifier.** Settlement reads the stored recipient and amount, measures token balance changes, and compares the requested and executed bytes. A mismatch reverts the transfer. [Settlement implementation](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L278-L307) · [Separate-recipient proof](docs/separate-recipient.md)
-- **Request-only agent key.** The agent held zero USDT0 in the recorded demo. It can call [`request`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L191-L198), which may trigger a payment under [the contract’s auto-pay rules](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L224-L237). [`onlyOwner`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L106-L109) protects [manual settlement](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L239-L241) and [withdrawal](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L187-L189). The agent key has no direct transfer authority over the funds held by Xing. [Agent permission invariant](test/XingAccount.t.sol)
+- **Capability Separation.** The agent held zero USDT0 in the recorded demo. It can call [`request`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L191-L198), which may trigger a payment under [the contract’s auto-pay rules](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L224-L237). [`onlyOwner`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L106-L109) protects [manual settlement](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L239-L241) and [withdrawal](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L187-L189). The agent key has no direct transfer authority over the funds held by Xing. [Agent permission invariant](test/XingAccount.t.sol) · [Request replay](https://xing-psi-blond.vercel.app/app?tx=0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf)
 
 ```text
 Agent key → request → contract rules → eligible auto-pay from Xing
