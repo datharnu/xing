@@ -42,12 +42,21 @@ Prices are proposed and untested. The current demo collects no Xing fees.
 - **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones. Leaving means starting that history again.
 - **There is a record you can check.** Every request, decision and settlement is public on X Layer and can be replayed, which gives finance and audit teams a trail they can verify without trusting Xing.
 
-## TapeOut features used
+## TapeOut features used and why
 
-- **Circuits and processor.** Xing publishes TAP-02 netlists through the TapeOut factory. The processor’s `eval` and `step` calls screen payment requests and verify the executed transfer at settlement. Recorded inputs, outputs and latch state support replay at the original block.
-- **TapeSend.** The hosted relay sends pending, blocked, and settled alerts. TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [TapeSend evidence](tapesend.md) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
-- **DeWEB.** Stores Xing’s read-only replay page on X Layer.
-- **TapeKit.** Opens the DeWEB page in a browser for wallet-free replay. All 255 circuit evaluations matched across the nine published scenarios. The selector covers requests #1–#6, including three separate settlements and one automatic settlement. Later recorded requests replay in the web console. [Replay evidence](../deweb/README.md)
+| Feature | What Xing uses it for |
+| --- | --- |
+| Circuits | Encode spending limits, payee trust, freezes and transfer matching. |
+| Processor | Runs the published circuits on X Layer during screening and settlement. |
+| TapeSend | Delivers pending, blocked and settled alerts. |
+| DeWEB | Stores the read-only replay page on X Layer. |
+| TapeKit | Opens the deployed replay page without a wallet. |
+
+The recorded inputs, outputs and latch state let anyone repeat the checks at the original block, including the stateful Trust Ladder and Panic Latch. All **255 circuit evaluations across nine DeWEB scenarios** matched. The replay edition is **7,350 bytes in one chunk**. [Replay evidence](../deweb/README.md)
+
+TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. All **eight verified alerts** matched their stored inbox digests. [TapeSend evidence](tapesend.md) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
+
+**FabX and TapeCode** · Neither is listed in the integration evidence. **TODO:** confirm whether either was evaluated.
 
 ## Mainnet processor and circuit IDs
 
@@ -67,11 +76,11 @@ X Layer processor: `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`
 
 ## What was built during the event
 
-Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the event. The web console adapted Covenant’s navigation, overview grid, payment ledger and Account settings layouts. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
+The [first commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248) is dated 3 December 2026. The repo records payment contracts, nine TapeOut circuits, agent tools, a hosted TapeSend relay and DeWEB replay. [Dated build log](../README.md#what-was-built-when)
 
 ## Evidence and limits
 
-The mainnet demo uses small balances and has no third-party audit. Recorded scenarios show manual approval, mandate auto-pay and over-cap fallback, and a trust reset after an anomalous request. Request #10 settled 0.01 USDT0 to a distinct recipient. The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Settlement evidence](separate-recipient.md) · [Phone screenshot](evidence/phone-replay.jpg)
+The mainnet demo uses small balances and has no third-party audit. The agent has request authority only. Owner authorization gates manual settlement and withdrawal, and auto-pay follows the contract’s recorded rules. [Contract proof and threat model](../README.md#what-makes-xing-different) Recorded scenarios show manual approval, mandate auto-pay and over-cap fallback, and a trust reset after an anomalous request. Request #10 settled 0.01 USDT0 to a distinct recipient. The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Settlement evidence](separate-recipient.md) · [Phone screenshot](evidence/phone-replay.jpg)
 
 ## Before sending the form
 

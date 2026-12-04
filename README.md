@@ -1,30 +1,12 @@
+**Problem** · AI agents can request routine expenses, but an unusual invoice needs a human decision without giving the agent control of payment funds.<br>
+**Solution** · Xing screens agent requests against owner-set limits and on-chain payee history, then pays, waits for approval, or blocks.<br>
+**TapeOut usage** · Stateful circuits screen and verify payments, TapeSend delivers alerts, and DeWEB plus TapeKit publish wallet-free replay.<br>
+**Links** · [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) · [DeWEB replay](https://2-2-478.tapekit.org/) · [Repo](https://github.com/datharnu/xing)<br>
+**Video** · TODO: add the finished demo link.
+
 <a id="top"></a>
 
 <h1 align="center">Xing</h1>
-
-<p align="center">
-  <strong>Give your agent a way to ask for money.</strong><br>
-  The agent holds no payment funds and has no key that can transfer them.<br>
-  Xing pays exactly the recipient and amount it recorded.
-</p>
-
-<p align="center">
-  <a href="https://xing-psi-blond.vercel.app/app?demo=1"><strong>Start the public demo ↗</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b">View the read-only dashboard ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
-  &nbsp; · &nbsp;
-  <a href="#run-locally">Run it locally</a>
-  &nbsp; · &nbsp;
-  <a href="#what-works-today">What works today</a>
-</p>
-
-<p align="center">
-  <strong>Demo video</strong> · Planned<br>
-  <sub>X LAYER MAINNET &nbsp; / &nbsp; TAPEOUT &nbsp; / &nbsp; USDT0<br>
-  You can watch the recorded payments and replay their decisions without a wallet.</sub>
-</p>
 
 ---
 
@@ -40,9 +22,12 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Why Xing exists](#why-xing-exists)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
 - [Follow a payment](#follow-a-payment)
+- [What makes Xing different](#what-makes-xing-different)
 - [Watch the evidence](#watch-the-evidence)
 - [Built on TapeOut](#built-on-tapeout)
 - [How it fits together](#how-it-fits-together)
+- [What was built when](#what-was-built-when)
+- [Threat model and limitations](#threat-model-and-limitations)
 - [Run locally](#run-locally)
 - [What works today](#what-works-today)
 - [Planned](#planned)
@@ -87,10 +72,33 @@ Prices are proposed and untested. The current demo collects no Xing fees.
 
 ## Follow a payment
 
-1. **The agent asks.** It submits the recipient and amount. In the recorded demo, the agent had **0.001 OKB** for gas and held **zero USDT0**.
-2. **Xing checks the request.** The account checks who is being paid, how much, whether the request looks like a duplicate, and whether the owner has already authorized payments within a limit. TapeOut evaluates those rules on X Layer. Xing records the decisions.
-3. **The account pays, waits, or blocks.** An eligible request can settle automatically. A pending request waits for the owner. A blocked request stays unpaid.
-4. **The owner can follow what happened.** Xing can relay a public TapeSend alert for a pending, blocked, or settled request. An alert carries the request ID, status, amount, and a short payee label. The console can replay the decisions from the original transaction. [TapeSend evidence and relay limits](docs/tapesend.md)
+The AI agent sends a request naming who should be paid and how much. Xing checks the owner’s limits and the recipient’s payment history, then pays automatically, waits for the owner, or blocks the request. The TapeSend relay can notify the owner about a pending, blocked, or settled request.
+
+```text
+Agent → Request → TapeOut rules decide → Pay / Wait for owner / Block
+                                             ↓
+                                TapeSend alerts the owner
+```
+
+### Glossary
+
+- **Trust tier** is the on-chain level earned by a saved recipient through clean payments. It can fall when the recipient’s activity changes.
+- **Mandate** is an owner-approved spending permission for a recipient, with limits and an expiry.
+- **Crier key** signs alert submissions and pays their gas.
+- **Herald** is the contract that checks the alert against Xing’s recorded request state before posting it through TapeSend.
+- **Base unit** is the smallest indivisible amount of a token. USDT0 uses six decimal places, so one base unit is 0.000001 USDT0.
+
+## What makes Xing different
+
+- **Trust Ladder.** Successful routine payments can earn automatic payment privileges for a saved recipient. In the recorded trust reset, a larger-than-usual invoice took the recipient from tier **2 to 0**, and that request stayed unpaid pending approval. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+- **Panic Latch.** The circuit remembers recent blocked activity and can freeze payment attempts. This behavior is covered by the [account test](test/XingAccount.t.sol) and the [freeze path](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L370-L381).
+- **Match Verifier.** Settlement reads the stored recipient and amount, measures token balance changes, and compares the requested and executed bytes. A mismatch reverts the transfer. [Settlement implementation](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L278-L307) · [Separate-recipient proof](docs/separate-recipient.md)
+- **Request-only agent key.** The agent held zero USDT0 in the recorded demo. It can call [`request`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L191-L198), which may trigger a payment under [the contract’s auto-pay rules](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L224-L237). [`onlyOwner`](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L106-L109) protects [manual settlement](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L239-L241) and [withdrawal](https://github.com/datharnu/xing/blob/5f2e771dcbfdfd6c22d02ee322aa9dd15bfb56af/src/XingAccount.sol#L187-L189). The agent key has no direct transfer authority over the funds held by Xing. [Agent permission invariant](test/XingAccount.t.sol)
+
+```text
+Agent key → request → contract rules → eligible auto-pay from Xing
+Owner key → manual settlement or withdrawal → Xing
+```
 
 ## Watch the evidence
 
@@ -102,14 +110,25 @@ The [Xing console](https://xing-psi-blond.vercel.app) presents the recorded main
 
 **See a hard limit stop a payment.** Request #8 exceeded the single-payment limit by one USDT0 base unit. Xing blocked it and moved no USDT0. Railway delivered the blocked alert as a separate transaction. [Blocked request](https://www.oklink.com/x-layer/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a) · [Blocked alert](https://www.oklink.com/x-layer/tx/0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee)
 
-**Replay the decisions yourself.** The [DeWEB edition](https://2-2-478.tapekit.org/) is a read-only HTML page published on X Layer. It reads each recorded transaction and repeats the recorded circuit evaluations at the original block. All **255 evaluations across nine scenarios** matched the main console, including the before-and-after values of rules that remember state. The nine DeWEB scenarios cover requests #1–#6 and the separate settlements for #1–#3, with #5 settling inside its request transaction; later recorded requests, including #9 and #10, replay in the web console. The published file is **7,350 bytes in one chunk**, and the chain readback matched the build. [DeWEB readback and replay evidence](deweb/README.md)
+**Replay the decisions yourself.** The [DeWEB edition](https://2-2-478.tapekit.org/) is a read-only HTML page published on X Layer. It reads each recorded transaction and repeats the recorded circuit evaluations at the original block. All **255 circuit evaluations across nine DeWEB scenarios** matched the main console, including the before-and-after values of rules that remember state. The nine DeWEB scenarios cover requests #1–#6 and the separate settlements for #1–#3, with #5 settling inside its request transaction; later recorded requests, including #9 and #10, replay in the web console. The published file is **7,350 bytes in one chunk**, and the chain readback matched the build. [DeWEB readback and replay evidence](deweb/README.md)
 
 ## Built on TapeOut
 
-- **Circuits and processor** apply Xing's spending rules on X Layer and let anyone repeat the recorded evaluations.
-- **TapeSend** carries pending, blocked, and settled alerts. TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [Settled #1 alert transaction](https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
-- **DeWEB** stores Xing's read-only replay page on X Layer.
-- **TapeKit** opens that page in a browser so anyone can replay the demo without a wallet. [Open the TapeKit replay](https://2-2-478.tapekit.org/)
+### TapeOut features used and why
+
+| Feature | What Xing uses it for |
+| --- | --- |
+| Circuits | Encodes spending limits, repeat invoices, payee risk, trust, freezes, and transfer matching. |
+| Processor | Runs the published circuits on X Layer during screening and settlement. |
+| TapeSend | Delivers pending, blocked, and settled alerts to the owner’s inbox. |
+| DeWEB | Publishes the recorded replay page on X Layer. |
+| TapeKit | Opens the DeWEB replay in a browser without a wallet. |
+
+Circuits make the checks independently replayable at the original block, including rules that remember state, such as the Trust Ladder and Panic Latch. [Verification notes](docs/tapeout-verification.md)
+
+TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [Xing inbox](https://xing-psi-blond.vercel.app/inbox) · [TapeSend evidence](docs/tapesend.md)
+
+**FabX and TapeCode** · Neither is listed in Xing’s deployment or integration evidence. **TODO:** confirm whether either was evaluated.
 
 <a id="mainnet-deployment"></a>
 
@@ -151,6 +170,22 @@ The original [mainnet demo journal](deployments/xlayer-demo.json) contains six r
 
 </details>
 
+## What was built when
+
+| Date | Git milestone |
+| --- | --- |
+| 3 Dec 2026 | [First commit: circuit specs and rehearsal](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248) |
+| 3 Dec 2026 | [Request and settlement contracts](https://github.com/datharnu/xing/commit/a268a0f) and [stateful screening and replay](https://github.com/datharnu/xing/commit/896de6d) |
+| 3 Dec 2026 | [Mainnet deployment](https://github.com/datharnu/xing/commit/acad21e), [payment scenarios](https://github.com/datharnu/xing/commit/14c2b38), and [agent tools](https://github.com/datharnu/xing/commit/16f4051) |
+| 3–4 Dec 2026 | [Hosted TapeSend relay](https://github.com/datharnu/xing/commit/7d044c1) and [alert and DeWEB replay verification](https://github.com/datharnu/xing/commit/5dc842a) |
+
+## Threat model and limitations
+
+- A compromised agent can submit requests, spend its own gas, and trigger payments already allowed by the contract. Spending rules, expiry, freezes and stored-recipient settlement constrain that authority. Keep the owner key separate.
+- A compromised crier can affect alert delivery and spend its gas. The restricted herald checks the destination, request status and message before posting. TapeSend messages are public. [Relay limits](docs/tapesend.md)
+- A missing or faulty RPC can stop live reads or replay. Judges can still open the recorded proofs and their explorer links. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1)
+- No third-party audit. Mainnet evidence uses small demo balances. The official TapeSend client has the display gap described above. The recorded manual settlements used a terminal signer. **TODO:** add a browser-signed settlement receipt after it is verified.
+
 ## Run locally
 
 Use Node.js 22 for the web console and Foundry for the contract tests.
@@ -183,7 +218,7 @@ For a read-only deployment funding check, run `python3 -B circuits/deploy.py --o
 ## What works today
 
 - **Payments and replay are live on mainnet with small demo balances.** Request #10 paid **0.01 USDT0** to a recipient distinct from the owner and agent. The balance changes matched the transfer, and the recorded evaluations matched on replay across the request and settlement. [Separate-recipient proof](docs/separate-recipient.md). The owner signed a **0.01 USDT0** deposit through the web UI. The recorded manual settlements used a terminal signer. [Deposit receipt](https://www.oklink.com/x-layer/tx/0x38f44e9ddda168e715cf2525a1aae4e6a171f4f5f16d5aeead1a2999f21bfe7a)
-- **Pending, blocked, and settled alerts landed.** All eight verified alerts matched the owner's stored inbox digests. Railway delivered the pending and blocked examples with the laptop relay stopped. The fallback viewer shows the first alert and the live count. After a gas top-up, Railway delivered the pending alert for request #9 and the settled alert for request #10. [Pending alert](https://www.oklink.com/x-layer/tx/0x8efe30bce567b8d2f679608863372cfaeb411ce170f1cc9cc41c922e034fb98b) · [Settled alert](https://www.oklink.com/x-layer/tx/0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85) · [Fallback inbox](https://xing-psi-blond.vercel.app/inbox) · [Receipts and limits](docs/tapesend.md)
+- **Pending, blocked, and settled alerts landed.** All eight verified alerts matched the owner's stored inbox digests. Railway delivered the pending and blocked examples with the laptop relay stopped. The fallback viewer shows one example of each status and verifies its Hub digest. After a gas top-up, Railway delivered the pending alert for request #9 and the settled alert for request #10. [Pending alert](https://www.oklink.com/x-layer/tx/0x8efe30bce567b8d2f679608863372cfaeb411ce170f1cc9cc41c922e034fb98b) · [Settled alert](https://www.oklink.com/x-layer/tx/0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85) · [Fallback inbox](https://xing-psi-blond.vercel.app/inbox) · [Receipts and limits](docs/tapesend.md)
 - **You can inspect the demo without connecting a wallet.** On a physical phone, the hosted console replayed the trust reset and matched all eight circuit evaluations. [Phone screenshot](docs/evidence/phone-replay.jpg) All nine published scenarios passed in the TapeKit gateway. [Live demo](https://xing-psi-blond.vercel.app/app?demo=1) · [DeWEB evidence](deweb/README.md)
 - **The contracts have no third-party audit.** Local tests, fork rehearsals, and recorded mainnet receipts provide the current evidence. [Verification notes](docs/tapeout-verification.md)
 
