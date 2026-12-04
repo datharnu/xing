@@ -22,8 +22,6 @@
 
 ---
 
-Two small payments went through. Then the agent asked to pay the same recipient **0.16 USDT0**, more than its usual amount. Xing dropped the recipient's trust tier from **2 to 0** and left the request waiting for the owner. The payment stayed in the account. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
-
 Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
 
 Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the event.
@@ -31,7 +29,8 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 <details>
 <summary><strong>Contents</strong></summary>
 
-- [Why Xing exists](#why-xing-exists)
+- [A familiar payee sends a larger invoice](#a-familiar-payee-sends-a-larger-invoice)
+- [Xing gives agents a request key](#xing-gives-agents-a-request-key)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
 - [Follow a payment](#follow-a-payment)
 - [What makes Xing different](#what-makes-xing-different)
@@ -46,11 +45,19 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 
 </details>
 
-## Why Xing exists
+## A familiar payee sends a larger invoice
 
-Imagine an agent handling recurring subscriptions for a small team. Most invoices look familiar. Then a new recipient appears, or a familiar invoice comes in higher than usual. The owner needs a way to let routine payments through and see what changed when a request needs review.
+An agent handles recurring bills for a small team. Two payments to the same recipient go through. The next invoice is larger than usual. The owner wants routine bills paid automatically and a chance to check this one before money moves.
 
-Xing gives the agent a request-only key. The agent pays for transaction gas in OKB. USDT0 stays in the Xing account until the owner approves a request or the account's rules qualify it for automatic payment. The account checks that the recipient and amount paid are the ones recorded in the request.
+In Xing's recorded demo, the larger request dropped the recipient's trust tier from **2 to 0** and waited for the owner. No funds moved for that request. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+
+## Xing gives agents a request key
+
+The agent submits a recipient and amount with a request-only key. It pays transaction gas in OKB. The recorded demo agent held zero USDT0, and its key has no authority to transfer funds from the Xing account. [Agent permissions and recorded evidence](docs/ASSURANCE.md)
+
+Xing uses nine TapeOut circuits on X Layer to screen requests and verify settlement. The account records its decision and pays automatically, holds the request for the owner, or blocks it. The Match Verifier checks that settlement matches the recorded recipient and amount. Recorded circuit evaluations replay from the chain, including stateful before and after values. [Account implementation](src/XingAccount.sol) · [Verification guide](docs/VERIFY.md)
+
+[Open the public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Replay on DeWEB](https://2-2-478.tapekit.org/)
 
 ## Who it's for and how it earns
 
