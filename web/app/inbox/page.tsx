@@ -79,7 +79,13 @@ export default function InboxPage() {
   return <div className="site"><SiteHeader entry /><main className="public-evidence judge-demo">
     <Link className="site-button site-secondary judge-back" href="/app?demo=1#alerts">← Back to the walkthrough</Link>
     <header className="judge-intro"><h1>TapeSend inbox proof</h1>
-      <p>See what the owner receives when a request waits for approval, is blocked, or is paid. Verify each alert against the on-chain inbox. No wallet is required.</p></header>
+      <p>See the owner’s alerts for waiting, blocked, and paid requests. Xing’s inbox verifies the delivery digest against the X Layer Hub. The official client currently hides these messages because it does not recognize the deployed Hub implementation. No wallet is required.</p></header>
     {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
+    <details className="judge-card judge-more">
+      <summary>How Xing verifies an alert</summary>
+      <p>Read the receipt’s TapeSend <code>Sent</code> event and compare its sender, block and computed digest with the stored entry for the same inbox index.</p>
+      <pre><code>keccak256(concatHex([ref, keccak256(payload)]))</code></pre>
+      <a className="site-button site-secondary" href="https://github.com/datharnu/xing/blob/main/web/app/inbox/page.tsx">Read the verification code ↗</a>
+    </details>
   </main></div>;
 }
