@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { demoAccount, demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
-import { explorer, money } from "../../lib/chain";
+import { explorer, money, paymentOutcomes } from "../../lib/chain";
 import { ProofView } from "../console";
 import SiteHeader from "../site-header";
 
@@ -20,6 +20,8 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
   const before = Number(trustChange?.preState);
   const after = Number(trustChange?.nextState);
   const payment = manual.receipts[0];
+  const paid = paymentOutcomes(demoScenarios[7].proof)[0];
+  const waits = paymentOutcomes(trust)[0];
 
   return <div className="site"><SiteHeader entry /><main className="public-evidence judge-demo">
     {selected ? <>
@@ -42,9 +44,18 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
         <h1>Follow an agent payment</h1>
         <p>Xing lets an AI agent request a payment while the owner sets when it can go through. Follow three recorded X Layer examples to see the rules in action. No wallet needed.</p>
         <div className="site-actions">
+          <a className="site-button site-primary" href="#outcomes">Start judge walkthrough <span aria-hidden="true">↓</span></a>
           <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
         </div>
       </header>
+      <section className="judge-card judge-cases" id="outcomes" aria-labelledby="judge-outcomes">
+        <h2 id="judge-outcomes">Three outcomes on X Layer</h2>
+        <ol>
+          <li><strong>Paid</strong><span>{money(paid.amount)} USDT0 · {paid.rule}</span><p>A valid mandate let this payment go through automatically.</p><Link href={proofUrl(demoScenarios[7].proof.hash)}>Open paid proof →</Link></li>
+          <li><strong>Waiting for approval</strong><span>{money(waits.amount)} USDT0 · {waits.rule}</span><p>The invoice exceeded the recipient’s usual amount and lost automatic payment eligibility.</p><a href="#trust">Replay the trust reset ↓</a></li>
+          <li><strong>Blocked</strong><span>{money(250001n)} USDT0 · Spend window</span><p>Request #8 exceeded the per-payment limit by one base unit. No USDT0 moved.</p><a href={`${explorer}/tx/0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a`}>Open blocked transaction ↗</a></li>
+        </ol>
+      </section>
       <nav aria-label="Demo walkthrough">
         <ol className="judge-steps">
           {steps.map(({ id, title, description }, index) => <li key={id}>
@@ -63,7 +74,7 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
           <strong>Trust tier {before} → {after}</strong><span>Owner approval required</span>
         </div>
         <p>Click <strong>Replay on TapeOut</strong> to check that all {trust.decisions.length} circuit results match the original transaction.</p>
-        <ProofView proof={trust} guided />
+        <ProofView proof={trust} />
         <details className="judge-history">
           <summary>See the two payments that earned trust</summary>
           <div className="site-actions">

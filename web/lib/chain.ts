@@ -41,6 +41,9 @@ export const accountAbi = parseAbi([
   "event Decision(uint256 indexed id, uint8 indexed slot, address processor, uint256 circuitId, bytes inputs, bytes output, bytes preState, bool valid)",
   "event LatchState(uint256 indexed id, uint8 indexed slot, address indexed payee, bytes nextState)",
   "event Receipt(uint256 indexed id, address indexed payee, uint256 amount)",
+  "event Settled(uint256 indexed id, bool automatic)",
+  "event Rejected(uint256 indexed id)",
+  "event Expired(uint256 indexed id)",
 ]);
 export const tokenAbi = parseAbi([
   "function balanceOf(address owner) view returns (uint256)",
@@ -59,9 +62,15 @@ export type Decision = {
   id: bigint; slot: number; processor: Address; circuitId: bigint; inputs: Hex;
   output: Hex; preState: Hex; valid: boolean; nextState?: Hex; logIndex: number;
 };
+type PaymentIntent = { id: bigint; payee: Address; amount: bigint };
 export type Proof = {
   hash: Hex; block: bigint; account: Address; decisions: Decision[]; source: "recorded" | "rpc";
-  receipts: { id: bigint; payee: Address; amount: bigint }[];
+  receipts: PaymentIntent[];
+  requests: PaymentIntent[];
+  settlements: { id: bigint; automatic: boolean }[];
+  terminal: { id: bigint; status: "Rejected" | "Expired" }[];
+  terminalPayments?: PaymentIntent[];
+
 };
 
 export const names = [
@@ -143,6 +152,14 @@ export async function readProof(hash: Hex, client = reader): Promise<Proof> {
   const owner = await client.readContract({ address: proof.account, abi: accountAbi, functionName: "owner" });
   const registered = await client.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] });
   if (getAddress(registered) !== getAddress(proof.account)) throw new Error("This address is not registered with the Xing factory.");
+  if (proof.terminal.length) {
+    proof.terminalPayments = await Promise.all(proof.terminal.map(async ({ id }) => {
+      const [payee, amount] = await client.readContract({
+        address: proof.account, abi: accountAbi, functionName: "payments", args: [id], blockNumber: proof.block,
+      });
+      return { id, payee, amount };
+    }));
+  }
   return proof;
 }
 
@@ -150,27 +167,68 @@ export function decodeProof(receipt: TransactionReceipt, source: Proof["source"]
   if (receipt.status !== "success") throw new Error("This transaction reverted.");
   const decisions: Decision[] = [];
   const receipts: Proof["receipts"] = [];
+  const requests: Proof["requests"] = [];
+  const settlements: Proof["settlements"] = [];
+  const terminal: Proof["terminal"] = [];
   let account: Address | undefined;
   for (const raw of receipt.logs) {
-    try {
-      const log = decodeEventLog({ abi: accountAbi, ...raw });
-      if (log.eventName === "Decision") {
-        if (account && account !== raw.address) throw new Error("Receipt spans multiple Xing accounts.");
-        account = raw.address;
-        decisions.push({ ...log.args, logIndex: raw.logIndex });
-      } else if (log.eventName === "LatchState" && raw.address === account) {
-        const { id, slot, nextState } = log.args;
-        const prior = decisions.findLast((item) => item.id === id && item.slot === slot);
-        if (prior) prior.nextState = nextState;
-      } else if (log.eventName === "Receipt" && raw.address === account) {
-        receipts.push(log.args);
-      }
-    } catch (error) {
-      if (error instanceof Error && error.message.startsWith("Receipt spans")) throw error;
+    let log;
+    try { log = decodeEventLog({ abi: accountAbi, ...raw }); }
+    catch { continue; }
+    if (log.eventName === "Requested" || log.eventName === "Decision" || log.eventName === "Receipt"
+        || log.eventName === "Rejected" || log.eventName === "Expired") {
+      if (account && account !== raw.address) throw new Error("Receipt spans multiple Xing accounts.");
+      account = raw.address;
     }
+    if (raw.address !== account) continue;
+    if (log.eventName === "Requested") requests.push(log.args);
+    if (log.eventName === "Decision") decisions.push({ ...log.args, logIndex: raw.logIndex });
+    if (log.eventName === "LatchState") {
+      const { id, slot, nextState } = log.args;
+      const prior = decisions.findLast((item) => item.id === id && item.slot === slot);
+      if (prior) prior.nextState = nextState;
+    }
+    if (log.eventName === "Settled") settlements.push(log.args);
+    if (log.eventName === "Receipt") receipts.push(log.args);
+    if (log.eventName === "Rejected" || log.eventName === "Expired") terminal.push({ id: log.args.id, status: log.eventName });
   }
-  if (!account || decisions.length === 0) throw new Error("This transaction has no Xing decision events.");
-  return { hash: receipt.transactionHash, account, block: receipt.blockNumber, decisions, receipts, source };
+  if (!account) throw new Error("This transaction has no Xing payment evidence.");
+  return { hash: receipt.transactionHash, account, block: receipt.blockNumber, decisions, receipts, requests, settlements, terminal, source };
+}
+
+export function paymentOutcomes(proof: Proof) {
+  const settled = new Map(proof.receipts.map((receipt) => [receipt.id, receipt]));
+  const intents = new Map([...proof.requests, ...proof.receipts, ...(proof.terminalPayments ?? [])].map((item) => [item.id, item]));
+  return Array.from(intents.values(), (item) => {
+    const terminal = proof.terminal.find(({ id }) => id === item.id);
+    if (terminal) return {
+      ...item, status: terminal.status,
+      rule: terminal.status === "Rejected" ? "Owner approval" : "Request expiry",
+      reason: terminal.status === "Rejected" ? "The owner rejected the request." : "The request expired without settlement.",
+    } as const;
+    if (settled.has(item.id)) {
+      const automatic = proof.settlements.find(({ id }) => id === item.id)?.automatic;
+      const mandate = proof.decisions.some((decision) => decision.id === item.id && decision.slot === 3 && decision.output === "0x00");
+      return {
+        ...item, status: "Paid", rule: automatic ? (mandate ? "Mandate check and Match verifier" : "Trust Ladder and Match verifier") : "Owner approval and Match verifier",
+        reason: automatic ? "The contract authorized auto-pay and checked the executed transfer." : "The owner settled the recorded recipient and amount.",
+      } as const;
+    }
+    const screening = proof.decisions.filter(({ id, slot }) => id === item.id && slot !== 4 && slot !== 7);
+    const blocker = screening.find(({ slot, output, valid }) => !valid || (slot === 8 ? output !== "0x00" : output === "0x01"));
+    if (blocker) return { ...item, status: "Blocked", rule: names[blocker.slot], reason: explain(blocker) } as const;
+    if (!screening.length) return {
+      ...item, status: "Blocked", rule: "Account freeze", reason: "The account was frozen before screening started.",
+    } as const;
+    const review = screening.find(({ slot, output }) => slot === 5 && output === "0x02")
+      ?? screening.find(({ slot, inputs, output }) => slot === 3 && output === "0x02" && (Number(inputs) & 5) === 5)
+      ?? screening.find(({ slot, output }) => slot !== 3 && output === "0x02");
+    return {
+      ...item, status: "Waiting for approval",
+      rule: review ? names[review.slot] : "Auto-pay eligibility",
+      reason: review ? explain(review) : "The request did not qualify for automatic payment.",
+    } as const;
+  });
 }
 
 export async function replay(decision: Decision, blockNumber: bigint) {
@@ -198,7 +256,8 @@ export function explain(decision: Decision) {
   }
   if (decision.slot === 4) return "This slice of the recipient and amount matches.";
   if (decision.slot === 5 && !(bits & 1)) return "There is no typical invoice amount for this recipient yet.";
-  if (decision.slot === 5 && decision.output !== "0x00") return "The amount exceeds the recipient’s usual spending threshold.";
+  if (decision.slot === 5 && decision.output === "0x01") return "The amount exceeded the anomaly limit.";
+  if (decision.slot === 5 && decision.output === "0x02") return "The amount exceeds the recipient’s usual spending threshold.";
   if (decision.slot === 6 && decision.output === "0x01") return "The request window has reached its limit.";
   if (decision.slot === 7) return `Trust tier moved from ${Number(decision.preState)} to ${Number(decision.nextState)}.`;
   if (decision.slot === 8 && decision.output === "0x01") return "Two consecutive blocks triggered an account freeze.";

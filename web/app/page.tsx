@@ -29,9 +29,9 @@ export default async function Home({ searchParams }: {
         <div className="site-intro">
           <a href="#proof" className="site-announcement"><span>Live</span>X Layer mainnet <b aria-hidden="true">›</b></a>
           <h1>The wallet where<br className="desktop-break" /> the agent holds nothing.</h1>
-          <p>Give your agent a way to request payments. Keep control of what gets paid, and replay every screening decision on TapeOut.</p>
+          <p>Xing screens AI-agent payment requests against owner-set limits and payee history, then pays, waits for approval, or blocks.</p>
           <div className="site-actions">
-            <Link className="site-button site-primary" href="/app?demo=1">Start public demo <span aria-hidden="true">→</span></Link>
+            <Link className="site-button site-primary" href="/app?demo=1">Try the live demo <span aria-hidden="true">→</span></Link>
             <Link className="site-button site-secondary" href={`/app?account=${journal.steps.verifiedDemo.account}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
           </div>
           <div className="site-actions"><Link href="/attack">Attack Xing</Link><Link href="/certificates">Circuit certificates</Link><Link href="/inbox">TapeSend receipt</Link></div>

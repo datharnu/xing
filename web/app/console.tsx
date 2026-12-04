@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
   accountAbi, accountSnapshot, amount, deployment, explain, explorer, factory, factoryAbi, findRequest,
-  getAddress, money, names, payments, reader, readProof, replay, short, statuses, token,
+  getAddress, money, names, paymentOutcomes, payments, reader, readProof, replay, short, statuses, token,
   tokenAbi, write, zeroAddress, type Payment, type Proof,
 } from "../lib/chain";
 import { discoverWallets, DISCONNECTED, WALLET_KEY, type WalletOption } from "../lib/wallet";
@@ -63,11 +63,12 @@ function Field({ name, label, placeholder, defaultValue, numeric }: {
     defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
 }
 
-export function ProofView({ proof, onlyId, guided = false }: { proof: Proof; onlyId?: bigint; guided?: boolean }) {
+export function ProofView({ proof, onlyId }: { proof: Proof; onlyId?: bigint }) {
   const [result, setResult] = useState<{ text: string; tone: string }>();
   const [busy, setBusy] = useState(false);
   const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
   const match = decisions.filter((item) => item.slot === 4);
+  const outcomes = paymentOutcomes(proof).filter((item) => onlyId === undefined || item.id === onlyId);
   function downloadCsv() {
     const columns = ["id", "slot", "processor", "circuitId", "inputs", "output", "preState", "nextState", "valid", "logIndex"] as const;
     const rows = decisions.map((decision) => columns.map((column) => String(decision[column] ?? "")).join(","));
@@ -104,10 +105,6 @@ export function ProofView({ proof, onlyId, guided = false }: { proof: Proof; onl
     {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}
   </div>;
   const details = <>
-    {proof.receipts.map((receipt) => <div className="receipt split" key={String(receipt.id)}>
-      <Badge tone="good">Receipt #{String(receipt.id)}</Badge><span className="mono">{money(receipt.amount)} USDT0</span>
-      {recorded && <dl className="receipt-payee"><dt>Paid to</dt><dd>{receipt.payee}</dd></dl>}
-    </div>)}
     {decisions.filter((item) => item.slot !== 4).map((item) => <details className="decision" key={item.logIndex}>
       <summary><span className="timeline-icon"><Icon name="shield" /></span><div><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong><small>{explain(item)}</small></div>
         <Badge tone={!item.valid || item.output === "0x01" ? "bad" : item.output === "0x02" ? "warn" : "good"}>
@@ -129,7 +126,17 @@ export function ProofView({ proof, onlyId, guided = false }: { proof: Proof; onl
       <Link type="tx" value={proof.hash}>{recorded ? "View transaction on OKLink" : undefined}</Link>
       <span className="mono muted">{recorded ? "Recorded receipt" : "X Layer receipt"} · Block {String(proof.block)}</span>
     </div>
-    {guided ? <details className="recorded-details"><summary>Inspect the recorded circuit decisions</summary>{details}</details> : details}
+    {outcomes.map(({ id, payee, amount, status, reason, rule }) => <div className="proof-outcome" key={String(id)}>
+      <div className="split"><strong>Request #{String(id)}</strong><Badge tone={status === "Paid" ? "good" : status === "Waiting for approval" ? "warn" : "bad"}>{status}</Badge></div>
+      <dl><dt>Recipient</dt><dd title={payee} className="mono">{short(payee)}</dd>
+        <dt>Amount</dt><dd>{money(amount)} USDT0</dd>
+        <dt>Rule</dt><dd>{rule}</dd></dl>
+      <p>{reason}</p>
+    </div>)}
+    {decisions.length > 0 && <details className="recorded-details">
+      <summary>Evidence · {decisions.length} recorded circuit decisions</summary>
+      {details}
+    </details>}
     {!recorded && controls}
   </div>;
 }
@@ -719,19 +726,21 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             </Panel>
             {selected && <Panel title={`Request #${String(selected.id)}`} aside={<Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
               {selected ? <div className="detail" id="request-details"><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
-                <dl className="kv"><dt>Recipient</dt><dd className="mono">{selected.payee}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
+                <dl className="kv"><dt>Recipient</dt><dd className="mono" title={selected.payee}>{short(selected.payee)}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
                 {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
                   <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>Approve and settle</button>
                   <button className="secondary" disabled={!!busy} onClick={() => setConfirm("reject")}>Reject</button>
                 </div>}
-                {confirm && <div className="confirm" role="group" aria-label="Confirm payment decision"><p>{confirm === "settle" ? `Send ${money(selected.amount)} USDT0 to the recipient shown above?` : "Reject this request on X Layer?"}</p>
+                {confirm && <div className="confirm" role="group" aria-label="Confirm payment decision"><p>{confirm === "settle" ? `Send ${money(selected.amount)} USDT0 to this recipient?` : "Reject this request on X Layer?"}</p>
+                  {confirm === "settle" && <p className="mono">{selected.payee}</p>}
                   <div className="actions"><button className="primary" disabled={!!busy} onClick={() => account && void run("Confirm in wallet", async () => {
                     const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: confirm, args: [selected.id] }));
                     await openAccount(account);
                     if (confirm === "settle") { setProof(await readProof(hash)); setView("Decision log"); }
                   })}>Confirm</button><button className="quiet" onClick={() => setConfirm(undefined)}>Cancel</button></div></div>}
+                {!requestProof && <p className="muted">Open the original screening receipt to see the rules and plain-language reason for this request.</p>}
                 <div className="actions"><button className="secondary" disabled={!!busy}
-                  onClick={() => void run("Finding request receipt", () => findDecision(selected, searchBlock))}>{searchBlock !== undefined ? "Search earlier blocks" : "Read screening decisions"}</button></div>
+                  onClick={() => void run("Finding request receipt", () => findDecision(selected, searchBlock))}>{searchBlock !== undefined ? "Search earlier blocks" : "View screening reason and evidence"}</button></div>
                 {searchHint && <p className="muted">{searchHint}</p>}
                 {requestProof && <ProofView key={requestProof.hash} proof={requestProof} onlyId={selected.id} />}
               </div> : <div className="empty"><span className="empty-icon"><Icon name="shield" /></span><strong>Select a request</strong>
@@ -819,6 +828,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               const value = amount(String(form.get("amount")));
               if (value === 0n) throw new Error("Enter an amount above zero.");
               const withdraw = form.get("direction") === "withdraw";
+              if (withdraw && snapshot && value > snapshot.balance) throw new Error("The withdrawal exceeds the Xing balance.");
               await send(withdraw ? account : token, withdraw
                 ? encodeFunctionData({ abi: accountAbi, functionName: "withdraw", args: [value] })
                 : encodeFunctionData({ abi: tokenAbi, functionName: "transfer", args: [account, value] }));
@@ -852,9 +862,12 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
                 await send(account, encodeFunctionData({ abi: accountAbi, functionName: "revokeMandate", args: [payee] }));
                 return;
               }
+              const cap = amount(String(form.get("cap")));
+              const budget = amount(String(form.get("budget")));
+              if (cap <= 0n || budget < cap) throw new Error("Set a positive per-payment cap and a total budget at least as large as the cap.");
               const expiry = (await reader.getBlock({ blockTag: "latest" })).timestamp + 86400n;
               await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setMandate",
-                args: [payee, amount(String(form.get("cap"))), amount(String(form.get("budget"))), expiry] }));
+                args: [payee, cap, budget, expiry] }));
             })}><Field name="payee" label="Saved recipient address" placeholder="0x…" />
               <label className="field"><span>Action</span><select name="action"><option value="set">Set a 24-hour mandate</option><option value="revoke">Revoke mandate</option></select></label>
               <div className="field-grid"><Field name="cap" label="Per-payment cap (USDT0)" defaultValue="0" numeric />

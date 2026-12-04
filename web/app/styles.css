@@ -662,3 +662,19 @@ button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface);
 .account-evidence li a > span { color: var(--muted); font-size: 12px; }
 .wallet-demo-option { background: var(--picker-surface); }
 .wallet-demo-option .wallet-dialog-retry { gap: 6px; }
+
+.proof-outcome { display: grid; gap: 8px; padding: 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: var(--control); }
+.proof-outcome dl, .proof-outcome p { margin: 0; }
+.proof-outcome p { color: var(--muted); }
+.judge-cases ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; gap: 10px; padding: 0; margin: 12px 0 0; }
+.judge-cases li { display: grid; align-content: start; gap: 5px; padding: 12px; border: 1px solid var(--site-line); border-radius: 10px; }
+.judge-cases li :is(span, p) { color: var(--site-muted); }
+.judge-cases a { color: var(--site-blue); text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; }
+.inbox-alert { display: grid; gap: 8px; }
+.inbox-alert .judge-history code { overflow-wrap: anywhere; }
+.inbox-state { border-radius: 8px; padding: 4px 8px; font-weight: 600; font-size: 12px; }
+.inbox-state.warn { color: #754712; background: #fff8ec; }
+.inbox-state.good { color: #145b43; background: #e7f5ee; }
+.inbox-state.bad { color: #9c2838; background: #fff1f2; }
+.inbox-message { padding: 12px; background: var(--site-surface); border-radius: 8px; }
+@media (max-width: 620px) { .judge-cases ol { grid-template-columns: 1fr; } }

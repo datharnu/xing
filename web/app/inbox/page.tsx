@@ -9,9 +9,9 @@ import SiteHeader from "../site-header";
 const hub = "0xe61a9c7213a6aa616c246a2b569e555b417b25ee";
 const endpoint = "0x0000000000000000000000c45902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed";
 const alerts = [
-  { label: "Pending request #7", index: 4n, tx: "0x44c17a039e4c0d474e9afe00615be465984dcdce7c8f34fc5228a2561530ebc7", digest: "0x84ac6bcf625a5e70d98c3e9fff8ab0a9033e76cbb90a6326bdecbc0626a85d36" },
-  { label: "Blocked request #8", index: 5n, tx: "0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee", digest: "0x37e6c32d8a76990b8f9b459dc4040cb761304f897ce300c35d4f96a23d2700a1" },
-  { label: "Settled request #1", index: 0n, tx: "0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9", digest: "0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d" },
+  { label: "Pending request #7", state: "Waiting for approval", detail: "The agent asked to pay. The owner had not approved it when this alert went out.", tone: "warn", index: 4n, tx: "0x44c17a039e4c0d474e9afe00615be465984dcdce7c8f34fc5228a2561530ebc7", digest: "0x84ac6bcf625a5e70d98c3e9fff8ab0a9033e76cbb90a6326bdecbc0626a85d36" },
+  { label: "Blocked request #8", state: "Blocked", detail: "The request exceeded the account’s per-payment cap. No USDT0 moved.", tone: "bad", index: 5n, tx: "0x35fcb4fa53e2b0c5b445310258f0eea47b2a9e1b6b2258d125a0f2e7a6f23fee", digest: "0x37e6c32d8a76990b8f9b459dc4040cb761304f897ce300c35d4f96a23d2700a1" },
+  { label: "Settled request #1", state: "Paid", detail: "The owner approved the request and the contract recorded settlement.", tone: "good", index: 0n, tx: "0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9", digest: "0x1c78e5f88c92b52ba68def9574ed5a3ff494a462c46d0d6d9a366c1ed6637e3d" },
 ] as const;
 const sent = parseAbiItem("event Sent(bytes32 indexed to, address indexed from, bytes32 indexed ref, uint256 inboxIndex, uint256 outboxIndex, bytes payload)");
 const abi = parseAbi([
@@ -60,23 +60,26 @@ function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
     }
   }
 
-  return <article>
-    <h2>{alert.label}</h2>
-    <p>Recorded inbox index {String(alert.index)} · Stored digest <code>{alert.digest}</code></p>
+  return <section className="judge-card inbox-alert">
+    <header className="split"><h2>{alert.label}</h2><span className={`inbox-state ${alert.tone}`}>{alert.state}</span></header>
+    <p>{alert.detail}</p>
     <div className="site-actions">
       <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>{busy ? "Verifying…" : "Verify on X Layer"}</button>
       <a className="site-button site-secondary" href={`${explorer}/tx/${tx}`}>View delivery transaction</a>
     </div>
     <p role="status">{status}</p>
-    {message && <div><strong>{message.subject}</strong><p>{message.body}</p><p>Inbox entries: {String(message.count)}</p></div>}
-  </article>;
+    {message && <div className="inbox-message"><strong>{message.subject}</strong><p>{message.body}</p><p>Inbox entries: {String(message.count)}</p></div>}
+    <details className="judge-history"><summary>Delivery evidence</summary>
+      <p>Recorded inbox index {String(alert.index)} · Stored digest <code>{alert.digest}</code></p>
+    </details>
+  </section>;
 }
 
 export default function InboxPage() {
-  return <div className="site"><SiteHeader entry /><main className="public-evidence">
+  return <div className="site"><SiteHeader entry /><main className="public-evidence judge-demo">
     <Link className="site-button site-secondary judge-back" href="/app?demo=1#alerts">← Back to the walkthrough</Link>
-    <h1>TapeSend inbox proof</h1>
-    <p>Inspect the three recorded delivery receipts or verify each message against the owner's inbox on X Layer. No wallet is required.</p>
+    <header className="judge-intro"><h1>TapeSend inbox proof</h1>
+      <p>See what the owner receives when a request waits for approval, is blocked, or is paid. Verify each alert against the on-chain inbox. No wallet is required.</p></header>
     {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
   </main></div>;
 }
