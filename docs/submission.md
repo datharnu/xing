@@ -23,29 +23,15 @@ Demo video · **TODO:** add the finished recording link.
 
 ## Target users and how to reach them
 
-Xing is for people and small teams whose AI agents handle money:
-
-- **A solo founder** whose assistant pays SaaS subscriptions and API bills.
-- **A small operations or procurement team** with an agent paying invoices.
-- **A developer building agents** who wants spending controls without writing them.
-
-Agent platforms can offer the same request-and-receipt flow to customers who need spending rules they can check.
-
-**How we plan to reach them.** We plan to publish the MCP server and SDK with a one-line install for agent builders, and to share the wallet-free live demo in X Layer and TapeOut developer communities. Anyone can open the demo, replay a recorded payment and see why it paid, waited or was blocked, without connecting a wallet.
+We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and two expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and run the SDK or MCP server from a clone. [Early demand](BUSINESS.md#early-demand) · [Builder quickstart](agent-integration.md#60-second-quickstart)
 
 ## Revenue model (proposed)
 
-The demo charges no Xing fees. The proposed model has three revenue sources:
-
-1. **A small fee per screened request.** Taken from the account's prepaid balance each time the circuits screen a request. It grows with payment volume, not with seats, and part of it can go to the designers of the circuits used. This is the foundation of the model, not the main income on its own.
-2. **A monthly team tier.** For several agents under one account, mandate management, audit history, and CSV and JSON exports. Teams pay for it because they need a record of what each agent was allowed to do and why.
-3. **Agent platforms.** Platforms that run agents for their customers integrate Xing's request-and-receipt flow, so they can offer verifiable spending limits without building them.
-
-Prices are proposed and untested. The current demo collects no Xing fees. The [commercial assumptions](commercial.md#proposed-pricing-example) show the monthly and annual fee calculation with unpriced inputs.
+The primary source would be a team subscription for shared review, policy management, and audit exports. A usage fee would apply to recorded screenings. The deployed demo collects no Xing fees. [Proposed prices, unit economics, and the Request Finance benchmark](BUSINESS.md#proposed-pricing)
 
 ## Why users would pay and keep using it
 
-- **Reduce avoidable payment losses.** A misdirected or inflated payment may cost more than a year of Xing fees, depending on pricing and payment size. [Worked example](commercial.md#proposed-pricing-example)
+- **Reduce avoidable payment losses.** The value depends on invoice size and how often the controls catch exceptions. [Worked example](commercial.md#proposed-pricing-example)
 - **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones.
 - **There is a record you can check.** Finance and audit teams can inspect the on-chain receipts and replay recorded circuit decisions at their original blocks.
 

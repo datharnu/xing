@@ -54,6 +54,7 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 <summary><strong>Contents</strong></summary>
 
 - [A familiar payee sends a larger invoice](#a-familiar-payee-sends-a-larger-invoice)
+  - [Why this problem is real](#why-this-problem-is-real)
 - [Xing gives agents a request key](#xing-gives-agents-a-request-key)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
 - [From payment request to receipt](#from-payment-request-to-receipt)
@@ -78,6 +79,15 @@ In Xing's recorded demo, the larger request dropped the recipient's trust tier f
 
 Follow request #10 to see a completed payment. The agent requested **0.01 USDT0** for a separate recipient, the owner authorized settlement, and TapeSend delivered a settled alert for the same request. [Request, transfer, and alert receipts](docs/separate-recipient.md) · [Judge demo script](docs/demo-script.md)
 
+### Why this problem is real
+
+- **Business email compromise (BEC)** can use a convincing message to get someone to approve a fraudulent payment. Complaints to the FBI’s Internet Crime Complaint Center recorded **$3.05 billion** in BEC losses in 2025, up from **$2.77 billion** in 2024. [FBI 2025 IC3 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=26)
+- **Payment fraud is widespread among surveyed organizations.** In the Association for Financial Professionals’ 2026 survey of 465 corporate professionals, **76%** of organizations reported attempted or actual payments fraud in 2025, and **74%** reported being affected by BEC. [2026 AFP Payments Fraud and Control Survey](https://www.financialprofessionals.org/training-resources/resources/survey-research-economic-data/Details/payments-fraud) · [Key findings](https://www.truist.com/content/dam/truist-bank/us/en/documents/info/cci/2026-afp-payments-fraud-control-survey-report-key-highlights.pdf#page=6)
+- **AI already features in fraud reports.** The FBI’s 2025 report recorded **22,364 complaints** involving AI and **$893 million** in reported losses. The count depends on complainants recognizing and reporting AI involvement. [FBI 2025 IC3 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=39)
+- **Payment agents add a new risk.** Researchers showed that prompt injection could manipulate an experimental shopping agent built on Google’s Agent Payments Protocol. Deutsche Bank and Ant Digital Technologies recommend that institutions be able to review how agents use their payment permissions and revoke those permissions. [January 2026 preprint](https://arxiv.org/abs/2601.22569) · [Agentic Payments in Wholesale Finance](https://corporates.db.com/files/documents/publications/2026/Agentic-payments-in-wholesale-finance.pdf#page=13)
+
+Two companies expressed interest in a post-launch trial after we contacted approximately five. Pilot participation and willingness to pay remain unverified. [Early demand and market evidence](docs/BUSINESS.md#early-demand)
+
 ## Xing gives agents a request key
 
 The agent submits a recipient and amount with a request-only key. It pays transaction gas in OKB. The recorded demo agent held zero USDT0, and its key has no authority to transfer funds from the Xing account. [Agent permissions and recorded evidence](docs/ASSURANCE.md)
@@ -90,35 +100,21 @@ Xing uses nine TapeOut circuits on X Layer to screen requests and verify settlem
 
 ### Who it's for
 
-Xing is for people and small teams whose AI agents handle money:
-
-- **A solo founder** whose assistant pays SaaS subscriptions and API bills.
-- **A small operations or procurement team** with an agent paying invoices.
-- **A developer building agents** who wants spending controls without writing them.
-
-Agent platforms can offer the same request-and-receipt flow to customers who need spending rules they can check.
-
-**How we plan to reach them.** We plan to publish the MCP server and SDK with a one-line install for agent builders, and to share the wallet-free live demo in X Layer and TapeOut developer communities. Anyone can open the demo, replay a recorded payment and see why it paid, waited or was blocked, without connecting a wallet.
+Xing’s first prospective buyers are small operations and procurement teams already paying vendors in stablecoins. The proposed individual plan serves solo founders. Agent platforms could distribute the request-and-receipt flow through the SDK or MCP server. [Who pays and early demand](docs/BUSINESS.md)
 
 ### Revenue model (proposed)
 
-The demo collects no Xing fees. The proposed model has three revenue sources:
-
-1. **A small fee per screened request.** Taken from the account's prepaid balance each time the circuits screen a request. It grows with payment volume, not with seats, and part of it can go to the designers of the circuits used. This is the foundation of the model, not the main income on its own.
-2. **A monthly team tier.** For several agents under one account, mandate management, audit history, and CSV and JSON exports. Teams pay for it because they need a record of what each agent was allowed to do and why.
-3. **Agent platforms.** Platforms that run agents for their customers integrate Xing's request-and-receipt flow, so they can offer verifiable spending limits without building them.
-
-Prices are proposed and untested. The current demo collects no Xing fees. The [commercial assumptions](docs/commercial.md#proposed-pricing-example) show the monthly and annual fee calculation with unpriced inputs.
+The team subscription would fund shared review, policy management, and audit exports. A usage fee would cover recorded screenings and share a portion with eligible circuit designers. The demo collects no fees. Pricing, multi-user approvals, and the fee module are still to be tested or built. [Proposed pricing and unit economics](docs/BUSINESS.md#proposed-pricing)
 
 ### Why users pay and keep using it
 
-- **Reduce avoidable payment losses.** A misdirected or inflated payment may cost more than a year of Xing fees, depending on pricing and payment size. [Worked example](docs/commercial.md#proposed-pricing-example)
+- **Reduce avoidable payment losses.** The value of preventing misdirected or inflated payments depends on invoice size and how often owners catch exceptions. [Worked example](docs/commercial.md#proposed-pricing-example)
 - **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones.
 - **There is a record you can check.** Finance and audit teams can inspect the on-chain receipts and replay recorded circuit decisions at their original blocks.
 
 ### Alternatives, demand, and distribution
 
-[Competition comparison](docs/commercial.md#competition) · [Demand evidence TODOs](docs/commercial.md#demand-evidence) · [Distribution plan](docs/commercial.md#go-to-market)
+[Competition comparison](docs/commercial.md#competition) · [Early demand](docs/commercial.md#demand-evidence) · [Distribution plan](docs/commercial.md#go-to-market)
 
 **Install from a clone** · After packing the SDK and MCP server, run `npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz`. [60-second quickstart](docs/agent-integration.md#60-second-quickstart) · [Publish checklist](docs/PUBLISH.md)
 
@@ -261,7 +257,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 - **Browser signing.** The recorded browser-wallet deposit is verified. **TODO:** record and verify a browser-wallet settlement. [Signer-path evidence](docs/tapeout-verification.md#live-wallet-signing-through-the-web-ui)
 - **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the account rules. The agent cannot move funds itself, and loss is bounded by the owner's limits, mandates and hard caps. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Relay limits](docs/tapesend.md)
 
-[Compare static spend limits, session keys, pre-sign checkers and Fusebox](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
+[Compare static spend limits, session keys, pre-sign checkers and Request Finance](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
 
 <a id="run-locally"></a>
 

@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { LocalLink as Link } from "../locale";
+import type { Locale } from "../../lib/locale";
+import { translator } from "../../lib/translations";
 import { demoAccount, demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
 import { laterDemoRecords, separateRecipientPayment } from "../../lib/demo-records";
 import { recordedAutonomy, recordedTrustTimelines, reviewedAnomalies } from "../../lib/demo-autonomy";
@@ -17,10 +19,12 @@ const steps = [
 
 const proofUrl = (hash: string) => `/app?tx=${hash}`;
 
-export default async function DemoEvidence({ hash, livePayment }: {
+export default async function DemoEvidence({ hash, livePayment, locale }: {
+  locale: Locale;
   hash?: string;
   livePayment?: typeof separateRecipientPayment[keyof typeof separateRecipientPayment];
 }) {
+  const t = translator(locale);
   const selected = hash ? recordedDemoProof(hash) : undefined;
   const trust = demoScenarios[6].proof;
   const manual = demoScenarios[1].proof;
@@ -40,57 +44,57 @@ export default async function DemoEvidence({ hash, livePayment }: {
     }
   }
 
-  return <div className="site site-accord"><SiteHeader entry /><main className={`public-evidence judge-demo${!selected && !livePayment ? " judge-walkthrough" : ""}`}>
+  return <div className="site site-accord"><SiteHeader pathname="/app" /><main className={`public-evidence judge-demo${!selected && !livePayment ? " judge-walkthrough" : ""}`}>
     {livePayment ? <>
-      <Link className="site-button site-secondary judge-back" href="/app?demo=1#payment">← Back to the walkthrough</Link>
+      <Link className="site-button site-secondary judge-back" href="/app?demo=1#payment">{t("← Back to the walkthrough")}</Link>
       <header className="judge-intro">
-        <h1>{livePayment.title}</h1>
+        <h1>{t(livePayment.title)}</h1>
         <p>{livePayment === separateRecipientPayment.request
-          ? "The agent requested payment to a separate recipient. This receipt shows what the agent asked Xing to pay."
-          : "The owner authorized settlement. Compare the recipient and amount here with the USDT0 transfer on OKLink."}</p>
+          ? t("The agent requested payment to a separate recipient. This receipt shows what the agent asked Xing to pay.")
+          : t("The owner authorized settlement. Compare the recipient and amount here with the USDT0 transfer on OKLink.")}</p>
       </header>
-      <section className="judge-card" aria-label="Transaction proof">
+      <section className="judge-card" aria-label={t("Transaction proof")}>
         {liveProof ? <ProofView key={liveProof.hash} proof={liveProof} publicReceipt /> : <p>
-          The console could not load the X Layer receipt. <a href={`${explorer}/tx/${livePayment.hash}`}>View the transaction on OKLink</a>.
+          {t("The console could not load the X Layer receipt.")}{" "}<a href={`${explorer}/tx/${livePayment.hash}`}>{t("View the transaction on OKLink")}</a>.
         </p>}
         <div className="site-actions">
           {livePayment === separateRecipientPayment.request
-            ? <Link className="site-button site-primary" href={proofUrl(separateRecipientPayment.settlement.hash)}>Continue to settlement #10 <span aria-hidden="true">→</span></Link>
-            : <Link className="site-button site-primary" href="/inbox#settled-alert">Verify the settled alert <span aria-hidden="true">→</span></Link>}
+            ? <Link className="site-button site-primary" href={proofUrl(separateRecipientPayment.settlement.hash)}>{t("Continue to settlement #10")}{" "}<span aria-hidden="true">→</span></Link>
+            : <Link className="site-button site-primary" href="/inbox#settled-alert">{t("Verify the settled alert")}{" "}<span aria-hidden="true">→</span></Link>}
         </div>
       </section>
     </> : selected ? <>
-      <Link className="site-button site-secondary judge-back" href="/app?demo=1">← Back to the walkthrough</Link>
+      <Link className="site-button site-secondary judge-back" href="/app?demo=1">{t("← Back to the walkthrough")}</Link>
       <header className="judge-intro">
-        <h1>{selected.title}</h1>
-        <p>Open the transaction to see its X Layer receipt, or replay the spending rules and compare the results with the original record.</p>
+        <h1>{t(selected.title)}</h1>
+        <p>{t("Open the transaction to see its X Layer receipt, or replay the spending rules and compare the results with the original record.")}</p>
         {selected.proof.hash === demoScenarios[0].proof.hash && <p>
-          The agent requested {money(payment.amount)} USDT0. The unfamiliar recipient required owner approval.
+          {t("The agent requested {0} USDT0. The unfamiliar recipient required owner approval.", money(payment.amount))}
         </p>}
       </header>
-      <section className="judge-card" aria-label="Recorded transaction proof">
+      <section className="judge-card" aria-label={t("Recorded transaction proof")}>
         <ProofView key={selected.proof.hash} proof={selected.proof} />
         {selected.proof.hash === demoScenarios[0].proof.hash && <div className="site-actions">
-          <Link className="site-button site-primary" href={proofUrl(manual.hash)}>Continue to settlement proof <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-primary" href={proofUrl(manual.hash)}>{t("Continue to settlement proof")}{" "}<span aria-hidden="true">→</span></Link>
         </div>}
       </section>
     </> : <>
       <section className="walkthrough-opening" aria-labelledby="walkthrough-title">
         <header className="judge-intro">
-          <p className="evidence-caption network-label">Recorded demo · No wallet needed</p>
-          <h1 id="walkthrough-title">Follow an agent payment</h1>
-          <p>Two routine bills went through. When the next invoice more than doubled, Xing held it for the owner to review.</p>
+          <p className="evidence-caption network-label">{t("Recorded demo · No wallet needed")}</p>
+          <h1 id="walkthrough-title">{t("Follow an agent payment")}</h1>
+          <p>{t("Two routine bills went through. When the next invoice more than doubled, Xing held it for the owner to review.")}</p>
           <div className="site-actions">
-            <a className="site-button site-primary" href="#trust">See why the invoice was held <span aria-hidden="true">↓</span></a>
-            <a className="site-button site-secondary" href="#payment">Trace a completed payment <span aria-hidden="true">↓</span></a>
+            <a className="site-button site-primary" href="#trust">{t("See why the invoice was held")}{" "}<span aria-hidden="true">↓</span></a>
+            <a className="site-button site-secondary" href="#payment">{t("Trace a completed payment")}{" "}<span aria-hidden="true">↓</span></a>
           </div>
         </header>
-        <InvoiceDecision />
+        <InvoiceDecision locale={locale} />
       </section>
-      <nav aria-label="Demo walkthrough">
+      <nav aria-label={t("Demo walkthrough")}>
         <ol className="judge-steps">
           {steps.map(({ id, title }) => <li key={id}>
-            <a href={`#${id}`}><strong>{title}</strong><span aria-hidden="true">↓</span></a>
+            <a href={`#${id}`}><strong>{t(title)}</strong><span aria-hidden="true">↓</span></a>
           </li>)}
         </ol>
       </nav>
@@ -98,93 +102,93 @@ export default async function DemoEvidence({ hash, livePayment }: {
       <section className="judge-card judge-featured" id="trust" aria-labelledby="judge-trust-title">
         <header className="judge-section-head">
           <span className="judge-step-number" aria-hidden="true">1</span>
-          <h2 id="judge-trust-title">Replay a trust reset</h2>
+          <h2 id="judge-trust-title">{t("Replay a trust reset")}</h2>
         </header>
-        <p>Two owner-approved payments of {routineAmounts[0]} and {routineAmounts[1]} USDT0 earned this recipient trust. When the agent requested {money(waits.amount)} USDT0, Xing reset the recipient’s trust and held the request. No USDT0 moved.</p>
+        <p>{t("Two owner-approved payments of {0} and {1} USDT0 earned this recipient trust. When the agent requested {2} USDT0, Xing reset the recipient’s trust and held the request. No USDT0 moved.", ...routineAmounts, money(waits.amount))}</p>
         <div className="judge-outcome">
-          <strong>Trust tier {before} → {after}</strong><span>Owner approval required</span>
+          <strong>{t("Trust tier {0} → {1}", before, after)}</strong><span>{t("Owner approval required")}</span>
         </div>
-        <p>Xing publishes nine circuits. This request evaluated eight because it stayed unpaid, so the Match Verifier only used at settlement did not run.</p>
+        <p>{t("Xing publishes nine circuits. This request evaluated eight because it stayed unpaid, so the Match Verifier only used at settlement did not run.")}</p>
         <ProofView proof={trust} highlightReplay />
         <details className="judge-history">
-          <summary>See the two payments that earned trust</summary>
+          <summary>{t("See the two payments that earned trust")}</summary>
           <div className="site-actions">
-            <Link className="site-button site-secondary" href={proofUrl(demoScenarios[3].proof.hash)}>First routine settlement <span aria-hidden="true">→</span></Link>
-            <Link className="site-button site-secondary" href={proofUrl(demoScenarios[5].proof.hash)}>Second routine settlement <span aria-hidden="true">→</span></Link>
+            <Link className="site-button site-secondary" href={proofUrl(demoScenarios[3].proof.hash)}>{t("First routine settlement")}{" "}<span aria-hidden="true">→</span></Link>
+            <Link className="site-button site-secondary" href={proofUrl(demoScenarios[5].proof.hash)}>{t("Second routine settlement")}{" "}<span aria-hidden="true">→</span></Link>
           </div>
         </details>
-        <div className="site-actions"><a className="site-button site-secondary" href="#payment">Next: trace a completed payment <span aria-hidden="true">↓</span></a></div>
+        <div className="site-actions"><a className="site-button site-secondary" href="#payment">{t("Next: trace a completed payment")}{" "}<span aria-hidden="true">↓</span></a></div>
       </section>
 
       <section className="judge-card" id="payment" aria-labelledby="judge-payment-title">
         <header className="judge-section-head">
           <span className="judge-step-number" aria-hidden="true">2</span>
-          <h2 id="judge-payment-title">Trace a payment to its recipient</h2>
+          <h2 id="judge-payment-title">{t("Trace a payment to its recipient")}</h2>
         </header>
-        <p>Follow request #10 from the agent’s request to the owner’s settlement. Compare the recipient and amount in the request, the settlement receipt, and the USDT0 transfer on OKLink. Then verify the TapeSend alert for the same request.</p>
+        <p>{t("Follow request #10 from the agent’s request to the owner’s settlement. Compare the recipient and amount in the request, the settlement receipt, and the USDT0 transfer on OKLink. Then verify the TapeSend alert for the same request.")}</p>
         <div className="site-actions">
-          <Link className="site-button site-primary" href={proofUrl(separateRecipientPayment.request.hash)}>Open request #10 <span aria-hidden="true">→</span></Link>
-          <Link className="site-button site-secondary" href={proofUrl(separateRecipientPayment.settlement.hash)}>Open settlement #10 <span aria-hidden="true">→</span></Link>
-          <Link className="site-button site-secondary" href="/inbox#settled-alert">Verify the settled alert <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-primary" href={proofUrl(separateRecipientPayment.request.hash)}>{t("Open request #10")}{" "}<span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href={proofUrl(separateRecipientPayment.settlement.hash)}>{t("Open settlement #10")}{" "}<span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href="/inbox#settled-alert">{t("Verify the settled alert")}{" "}<span aria-hidden="true">→</span></Link>
         </div>
-        <p><Link href={proofUrl(demoScenarios[0].proof.hash)}>Open the saved request and settlement for #1</Link></p>
+        <p><Link href={proofUrl(demoScenarios[0].proof.hash)}>{t("Open the saved request and settlement for #1")}</Link></p>
       </section>
 
       <section className="judge-card" id="alerts" aria-labelledby="judge-alerts-title">
         <header className="judge-section-head">
           <span className="judge-step-number" aria-hidden="true">3</span>
-          <h2 id="judge-alerts-title">Verify TapeSend alerts</h2>
+          <h2 id="judge-alerts-title">{t("Verify TapeSend alerts")}</h2>
         </header>
-        <p>The inbox has one example of each status: pending, blocked, and settled. Open it and click <strong>Verify on X Layer</strong> on each card to check that the delivery matches the stored message.</p>
-        <div className="site-actions"><Link className="site-button site-primary" href="/inbox">Open the TapeSend inbox <span aria-hidden="true">→</span></Link></div>
+        <p>{t("The inbox has one example of each status: pending, blocked, and settled. Open it and click")}{" "}<strong>{t("Verify on X Layer")}</strong> {t("on each card to check that the delivery matches the stored message.")}</p>
+        <div className="site-actions"><Link className="site-button site-primary" href="/inbox">{t("Open the TapeSend inbox")}{" "}<span aria-hidden="true">→</span></Link></div>
       </section>
 
       <section className="judge-card" id="hard-limit" aria-labelledby="judge-hard-limit-title">
         <header className="judge-section-head">
           <span className="judge-step-number" aria-hidden="true">4</span>
-          <h2 id="judge-hard-limit-title">See a hard limit stop a payment</h2>
+          <h2 id="judge-hard-limit-title">{t("See a hard limit stop a payment")}</h2>
         </header>
-        <p>Request #8 asked for 0.250001 USDT0, one base unit above the 0.25 USDT0 per-payment limit. The Spend Window blocked it and no USDT0 moved. TapeSend delivered a separate blocked alert.</p>
+        <p>{t("Request #8 asked for 0.250001 USDT0, one base unit above the 0.25 USDT0 per-payment limit. The Spend Window blocked it and no USDT0 moved. TapeSend delivered a separate blocked alert.")}</p>
         <div className="site-actions">
-          <Link className="site-button site-primary" href={proofUrl(laterDemoRecords[0].hash)}>Inspect blocked request <span aria-hidden="true">→</span></Link>
-          <Link className="site-button site-secondary" href="/inbox#blocked-alert">Verify the blocked alert <span aria-hidden="true">→</span></Link>
-          <a className="site-button site-secondary" href={`${explorer}/tx/${laterDemoRecords[0].hash}`}>View on OKLink <span aria-hidden="true">↗</span></a>
+          <Link className="site-button site-primary" href={proofUrl(laterDemoRecords[0].hash)}>{t("Inspect blocked request")}{" "}<span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href="/inbox#blocked-alert">{t("Verify the blocked alert")}{" "}<span aria-hidden="true">→</span></Link>
+          <a className="site-button site-secondary" href={`${explorer}/tx/${laterDemoRecords[0].hash}`}>{t("View on OKLink")}{" "}<span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
       <section className="judge-card judge-cases" id="outcomes" aria-labelledby="judge-outcomes">
-        <h2 id="judge-outcomes">Compare the three outcomes</h2>
+        <h2 id="judge-outcomes">{t("Compare the three outcomes")}</h2>
         <ol>
-          <li><strong>Paid</strong><span>{money(paid.amount)} USDT0</span><p>A valid mandate let this payment go through automatically.</p><Link href={proofUrl(demoScenarios[7].proof.hash)}>Open paid proof →</Link></li>
-          <li><strong>Waiting for approval</strong><span>{money(waits.amount)} USDT0</span><p>The amount exceeded the recipient’s usual spending threshold.</p><a href="#trust">Replay the trust reset ↑</a></li>
-          <li><strong>Blocked</strong><span>{money(250001n)} USDT0</span><p>Request #8 exceeded the per-payment limit by one base unit.</p><a href={`${explorer}/tx/${laterDemoRecords[0].hash}`}>Open blocked transaction ↗</a></li>
+          <li><strong>{t("Paid")}</strong><span>{money(paid.amount)} USDT0</span><p>{t("A valid mandate let this payment go through automatically.")}</p><Link href={proofUrl(demoScenarios[7].proof.hash)}>{t("Open paid proof →")}</Link></li>
+          <li><strong>{t("Waiting for approval")}</strong><span>{money(waits.amount)} USDT0</span><p>{t("The amount exceeded the recipient’s usual spending threshold.")}</p><a href="#trust">{t("Replay the trust reset ↑")}</a></li>
+          <li><strong>{t("Blocked")}</strong><span>{money(250001n)} USDT0</span><p>{t("Request #8 exceeded the per-payment limit by one base unit.")}</p><a href={`${explorer}/tx/${laterDemoRecords[0].hash}`}>{t("Open blocked transaction ↗")}</a></li>
         </ol>
       </section>
 
       <details className="judge-card judge-more" id="trust-history">
-        <summary>View payee history</summary>
-        <p><strong>{recordedAutonomy.filter(({ automatic }) => automatic).length} of {recordedAutonomy.length}</strong> recorded settlements paid automatically. <strong>{reviewedAnomalies.length}</strong> anomalous request entered review in the original DeWEB sample.</p>
+        <summary>{t("View payee history")}</summary>
+        <p>{t("{0} of {1} recorded settlements paid automatically. {2} anomalous request entered review in the original DeWEB sample.", recordedAutonomy.filter(({ automatic }) => automatic).length, recordedAutonomy.length, reviewedAnomalies.length)}</p>
         {[...recordedTrustTimelines()].map(([payee, transitions]) => <div key={payee}>
-          <p className="mono" title={payee}>Payee {short(payee)}</p>
+          <p className="mono" title={payee}>{t("Payee {0}", short(payee))}</p>
           <ul>{transitions.map(({ before, after, hash, block }) => <li key={hash}>
-            <Link href={proofUrl(hash)}>Tier {before} → {after} at block {String(block)}</Link>
+            <Link href={proofUrl(hash)}>{t("Tier {0} → {1} at block {2}", before, after, block)}</Link>
           </li>)}</ul>
         </div>)}
       </details>
 
       <details className="judge-card judge-more">
-        <summary>Browse all recorded transactions</summary>
+        <summary>{t("Browse all recorded transactions")}</summary>
         <ul>{demoScenarios.map(({ title, proof }) => <li key={proof.hash}>
-          <Link href={proofUrl(proof.hash)}><strong>{title}</strong> <span>{proof.decisions.length} circuit evaluations <span aria-hidden="true">→</span></span></Link>
+          <Link href={proofUrl(proof.hash)}><strong>{t(title)}</strong> <span>{t("{0} circuit evaluations", proof.decisions.length)} <span aria-hidden="true">→</span></span></Link>
         </li>)}
           {laterDemoRecords.map(({ title, hash }) => <li key={hash}>
-            <Link href={proofUrl(hash)}><strong>{title}</strong> <span>Inspect and replay <span aria-hidden="true">→</span></span></Link>
+            <Link href={proofUrl(hash)}><strong>{t(title)}</strong> <span>{t("Inspect and replay")}{" "}<span aria-hidden="true">→</span></span></Link>
           </li>)}
         </ul>
         <div className="site-actions">
-          <a className="site-button site-secondary" href="https://2-2-478.tapekit.org/">Open TapeKit replay <span aria-hidden="true">↗</span></a>
-          <a className="site-button site-secondary" href={`${explorer}/address/${demoAccount}`}>View account on OKLink <span aria-hidden="true">↗</span></a>
-          <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
+          <a className="site-button site-secondary" href="https://2-2-478.tapekit.org/">{t("Open TapeKit replay")}{" "}<span aria-hidden="true">↗</span></a>
+          <a className="site-button site-secondary" href={`${explorer}/address/${demoAccount}`}>{t("View account on OKLink")}{" "}<span aria-hidden="true">↗</span></a>
+          <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>{t("View read-only dashboard")}{" "}<span aria-hidden="true">→</span></Link>
         </div>
       </details>
     </>}

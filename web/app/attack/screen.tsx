@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalLink as Link, useLocale } from "../locale";
 import { useState, type FormEvent } from "react";
 import { getAddress, parseAbi, type Hex } from "viem";
 import { deployment, explain, explorer, names, reader, readProof, replay } from "../../lib/chain";
@@ -25,6 +25,7 @@ const cases = [
 ];
 
 export default function AttackPage() {
+  const { t } = useLocale();
   const [active, setActive] = useState<string>();
   const [result, setResult] = useState<Record<string, string>>({});
   const [custom, setCustom] = useState("");
@@ -37,10 +38,10 @@ export default function AttackPage() {
         ? (await reader.readContract({ address, abi: processorAbi, functionName: "step", args: [item.id, item.state, item.input] }))[1]
         : await reader.readContract({ address, abi: processorAbi, functionName: "eval", args: [item.id, item.input] });
       setResult((previous) => ({ ...previous, [item.title]: output === "0x01"
-        ? `Blocked by ${item.circuit}. ${item.why} Circuit-only check.`
-        : `Unexpected result from ${item.circuit}. No claim made about the account.` }));
+        ? t("Blocked by {0}. {1} Circuit-only check.", t(item.circuit), t(item.why))
+        : t("Unexpected result from {0}. No claim made about the account.", t(item.circuit)) }));
     } catch {
-      setResult((previous) => ({ ...previous, [item.title]: "The processor read failed. No outcome was verified." }));
+      setResult((previous) => ({ ...previous, [item.title]: t("The processor read failed. No outcome was verified.") }));
     } finally {
       setActive(undefined);
     }
@@ -57,10 +58,10 @@ export default function AttackPage() {
       const value = await response.json();
       if (!response.ok) throw new Error(value.error);
       setCustom(value.outcome === "Unknown"
-        ? `Outcome unknown at block ${value.block}. The RPC returned a candidate request ID, but could not simulate the following payment-state read.`
-        : `${value.outcome} at block ${value.block}. ${value.rule && value.reason ? `${value.rule} · ${value.reason}` : "The RPC response does not identify the deciding circuit."} Simulated account result.`);
+        ? t("Outcome unknown at block {0}. The RPC returned a candidate request ID, but could not simulate the following payment-state read.", value.block)
+        : t("{0} at block {1}. {2} Simulated account result.", t(value.outcome), value.block, value.rule && value.reason ? `${t(value.rule)} · ${t(value.reason)}` : t("The RPC response does not identify the deciding circuit.")));
     } catch (failure) {
-      setCustom(failure instanceof Error ? failure.message : "Simulation unavailable.");
+      setCustom(t(failure instanceof Error ? failure.message : "Simulation unavailable."));
     } finally {
       setActive(undefined);
     }
@@ -78,45 +79,45 @@ export default function AttackPage() {
       if (matches.some((match) => !match)) throw new Error("At least one circuit evaluation differed.");
       setResult((previous) => ({
         ...previous,
-        [title]: `Waiting for approval · ${names[slot]} · ${explain(fuse)} ${matches.length} circuit evaluations matched at block ${proof.block}.`,
+        [title]: t("Waiting for approval · {0} · {1} {2} circuit evaluations matched at block {3}.", t(names[slot]), t(explain(fuse)), matches.length, proof.block),
       }));
     } catch (error) {
-      setResult((previous) => ({ ...previous, [title]: error instanceof Error ? error.message : "Replay failed." }));
+      setResult((previous) => ({ ...previous, [title]: t(error instanceof Error ? error.message : "Replay failed.") }));
     } finally {
       setActive(undefined);
     }
   }
 
   return <div className="site site-accord">
-    <SiteHeader entry />
+    <SiteHeader pathname="/attack" />
     <main className="public-evidence">
-      <h1>Try to trick Xing</h1>
-      <p>Replay recorded X Layer requests that stayed unpaid. Each check runs on TapeOut at the original block. No wallet is needed.</p>
+      <h1>{t("Try to trick Xing")}</h1>
+      <p>{t("Replay recorded X Layer requests that stayed unpaid. Each check runs on TapeOut at the original block. No wallet is needed.")}</p>
       {cases.map((item) => <article key={item.title}>
-        <h2>{item.title}</h2>
+        <h2>{t(item.title)}</h2>
         <p role="status">{result[item.title]}</p>
         <div className="site-actions">
           <button className="site-button site-primary" disabled={!!active} onClick={() => void run(item)}>
-            {active === item.title ? "Replaying…" : "Replay checks"}
+            {active === item.title ? t("Replaying…") : t("Replay checks")}
           </button>
-          <Link className="site-button site-secondary" href={`/app?tx=${item.tx}`}>Decision log</Link>
-          <a className="site-button site-secondary" href={`${explorer}/tx/${item.tx}`}>Transaction ↗</a>
+          <Link className="site-button site-secondary" href={`/app?tx=${item.tx}`}>{t("Decision log")}</Link>
+          <a className="site-button site-secondary" href={`${explorer}/tx/${item.tx}`}>{t("Transaction ↗")}</a>
         </div>
       </article>)}
       <section className="judge-card">
-        <h2>Run a real processor check</h2>
-        <p>Each button supplies a known input to a deployed circuit. These are circuit checks and do not simulate an entire account.</p>
+        <h2>{t("Run a real processor check")}</h2>
+        <p>{t("Each button supplies a known input to a deployed circuit. These are circuit checks and do not simulate an entire account.")}</p>
         <div className="site-actions">{vectors.map((item) => <button className="site-button site-secondary" key={item.title}
-          disabled={!!active} onClick={() => void runVector(item)}>{item.title}</button>)}</div>
-        {vectors.map((item) => result[item.title] && <p role="status" key={item.title}>{item.title} · {result[item.title]}</p>)}
+          disabled={!!active} onClick={() => void runVector(item)}>{t(item.title)}</button>)}</div>
+        {vectors.map((item) => result[item.title] && <p role="status" key={item.title}>{t(item.title)} · {result[item.title]}</p>)}
       </section>
       <section className="judge-card">
-        <h2>Try a different recipient or amount</h2>
-        <p>Run a read-only simulation against the demo account’s current policy. No wallet or transaction is required.</p>
+        <h2>{t("Try a different recipient or amount")}</h2>
+        <p>{t("Run a read-only simulation against the demo account’s current policy. No wallet or transaction is required.")}</p>
         <form className="site-simulation" onSubmit={(event) => void runCustom(event)}>
-          <label>Recipient address<input name="recipient" required placeholder="0x…" /></label>
-          <label>Amount (USDT0)<input name="amount" required placeholder="0.01" inputMode="decimal" /></label>
-          <button className="site-button site-primary" disabled={!!active}>{active === "custom" ? "Simulating…" : "Simulate request"}</button>
+          <label>{t("Recipient address")}<input name="recipient" required placeholder="0x…" /></label>
+          <label>{t("Amount (USDT0)")}<input name="amount" required placeholder="0.01" inputMode="decimal" /></label>
+          <button className="site-button site-primary" disabled={!!active}>{active === "custom" ? t("Simulating…") : t("Simulate request")}</button>
         </form>
         {custom && <p role="status">{custom}</p>}
       </section>

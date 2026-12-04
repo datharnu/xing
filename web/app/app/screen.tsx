@@ -1,4 +1,5 @@
 import { decodeEventLog, parseAbiItem, type Hex } from "viem";
+import type { Locale } from "../../lib/locale";
 import Console from "../console";
 import Entry from "./entry";
 import DemoEvidence from "./demo-evidence";
@@ -36,18 +37,19 @@ const demo = {
   requestTransactions,
 };
 
-export default async function Page({ searchParams }: {
+export default async function AppScreen({ searchParams, locale }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+  locale: Locale;
 }) {
   const params = await searchParams;
   if (params.workspace !== "1") {
     if (typeof params.tx === "string") {
       const hash = params.tx.toLowerCase();
       const payment = Object.values(separateRecipientPayment).find((record) => record.hash === hash);
-      if (payment) return <DemoEvidence livePayment={payment} />;
-      if (recordedDemoProof(hash)) return <DemoEvidence hash={hash} />;
+      if (payment) return <DemoEvidence locale={locale} livePayment={payment} />;
+      if (recordedDemoProof(hash)) return <DemoEvidence locale={locale} hash={hash} />;
     }
-    if (params.demo === "1" && !params.account && !params.tx) return <DemoEvidence />;
+    if (params.demo === "1" && !params.account && !params.tx) return <DemoEvidence locale={locale} />;
   }
   if (params.demo !== "1" && params.workspace !== "1" && !params.account && !params.tx) return <Entry demoDashboardHref={`/app?account=${demo.account}`} />;
   const publicDemoAccount = params.workspace !== "1" && !params.tx

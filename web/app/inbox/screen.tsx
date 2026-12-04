@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { LocalLink as Link, useLocale } from "../locale";
 import { separateRecipientAlert } from "../../lib/demo-records";
 import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
 import { explorer, reader } from "../../lib/chain";
@@ -21,6 +21,7 @@ const abi = parseAbi([
 ]);
 
 function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
+  const { t } = useLocale();
   const { tx } = alert;
   const [message, setMessage] = useState<{ subject: string; body: string; count: bigint }>();
   const [status, setStatus] = useState("");
@@ -29,7 +30,7 @@ function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
   async function verify() {
     setBusy(true);
     setMessage(undefined);
-    setStatus("Reading the TapeSend Hub…");
+    setStatus(t("Reading the TapeSend Hub…"));
     try {
       const receipt = await reader.getTransactionReceipt({ hash: tx });
       if (receipt.status !== "success") throw new Error("TapeSend transaction failed.");
@@ -53,40 +54,41 @@ function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
         throw new Error("Invalid public message.");
       }
       setMessage({ subject: value.subject, body: value.body, count });
-      setStatus("The event digest matches the on-chain inbox entry.");
+      setStatus(t("The event digest matches the on-chain inbox entry."));
     } catch (error) {
-      setStatus(`Live verification did not complete: ${error instanceof Error ? error.message.split("\n\n")[0] : "Unknown error."}`);
+      setStatus(t("Live verification did not complete: {0}", t(error instanceof Error ? error.message.split("\n\n")[0] : "Unknown error.")));
     } finally {
       setBusy(false);
     }
   }
 
   return <section className="judge-card inbox-alert" id={alert.tone === "bad" ? "blocked-alert" : alert.tone === "good" ? "settled-alert" : undefined}>
-    <header className="split"><h2>{alert.label}</h2><span className={`inbox-state ${alert.tone}`}>{alert.state}</span></header>
-    <p>{alert.detail}</p>
+    <header className="split"><h2>{t(alert.label)}</h2><span className={`inbox-state ${alert.tone}`}>{t(alert.state)}</span></header>
+    <p>{t(alert.detail)}</p>
     <div className="site-actions">
-      <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>{busy ? "Verifying…" : "Verify on X Layer"}</button>
-      <a className="site-button site-secondary" href={`${explorer}/tx/${tx}`}>View delivery transaction</a>
+      <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>{busy ? t("Verifying…") : t("Verify on X Layer")}</button>
+      <a className="site-button site-secondary" href={`${explorer}/tx/${tx}`}>{t("View delivery transaction")}</a>
     </div>
     <p role="status">{status}</p>
-    {message && <div className="inbox-message"><strong>{message.subject}</strong><p>{message.body}</p><p>Inbox entries: {String(message.count)}</p></div>}
-    <details className="judge-history"><summary>Delivery evidence</summary>
-      <p>Recorded inbox index {String(alert.index)} · Stored digest <code>{alert.digest}</code></p>
+    {message && <div className="inbox-message"><strong>{message.subject}</strong><p>{message.body}</p><p>{t("Inbox entries: {0}", message.count)}</p></div>}
+    <details className="judge-history"><summary>{t("Delivery evidence")}</summary>
+      <p>{t("Recorded inbox index {0} · Stored digest", alert.index)} <code>{alert.digest}</code></p>
     </details>
   </section>;
 }
 
 export default function InboxPage() {
-  return <div className="site site-accord"><SiteHeader entry /><main className="public-evidence judge-demo">
-    <Link className="site-button site-secondary judge-back" href="/app?demo=1#alerts">← Back to the walkthrough</Link>
-    <header className="judge-intro"><h1>TapeSend inbox proof</h1>
-      <p>See the owner’s alerts for waiting, blocked, and paid requests. Xing’s inbox verifies the delivery digest against the X Layer Hub. The official client currently hides these messages because it does not recognize the deployed Hub implementation. No wallet is required.</p></header>
+  const { t } = useLocale();
+  return <div className="site site-accord"><SiteHeader pathname="/inbox" /><main className="public-evidence judge-demo">
+    <Link className="site-button site-secondary judge-back" href="/app?demo=1#alerts">{t("← Back to the walkthrough")}</Link>
+    <header className="judge-intro"><h1>{t("TapeSend inbox proof")}</h1>
+      <p>{t("See the owner’s alerts for waiting, blocked, and paid requests. Xing’s inbox verifies the delivery digest against the X Layer Hub. The official client currently hides these messages because it does not recognize the deployed Hub implementation. No wallet is required.")}</p></header>
     {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
     <details className="judge-card judge-more">
-      <summary>How Xing verifies an alert</summary>
-      <p>Read the receipt’s TapeSend <code>Sent</code> event and compare its sender, block and computed digest with the stored entry for the same inbox index.</p>
+      <summary>{t("How Xing verifies an alert")}</summary>
+      <p>{t("Read the receipt’s TapeSend")}{" "}<code>Sent</code> {t("event and compare its sender, block and computed digest with the stored entry for the same inbox index.")}</p>
       <pre><code>keccak256(concatHex([ref, keccak256(payload)]))</code></pre>
-      <a className="site-button site-secondary" href="https://github.com/datharnu/xing/blob/main/web/app/inbox/page.tsx">Read the verification code ↗</a>
+      <a className="site-button site-secondary" href="https://github.com/datharnu/xing/blob/main/web/app/inbox/screen.tsx">{t("Read the verification code ↗")}</a>
     </details>
   </main></div>;
 }

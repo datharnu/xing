@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { getAddress, keccak256, parseAbi } from "viem";
 import { reader } from "../../lib/chain";
+import { useLocale } from "../locale";
 import SiteHeader from "../site-header";
 import certificates from "../../../deployments/xlayer-certificates.json";
 
@@ -12,6 +13,7 @@ const registryAbi = parseAbi([
 const processorAbi = parseAbi(["function netlist(uint256 id) view returns (bytes)"]);
 
 export default function CertificatesPage() {
+  const { t, locale } = useLocale();
   const [results, setResults] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -40,18 +42,18 @@ export default function CertificatesPage() {
   }
 
   return <div className="site site-accord">
-    <SiteHeader entry />
+    <SiteHeader pathname="/certificates" />
     <main className="public-evidence">
-      <h1>Circuit certificates</h1>
-      <p>Each circuit passed exhaustive input and latch pre-state tests. Verify that X Layer’s registry and processor both match the tested netlist hash.</p>
+      <h1>{t("Circuit certificates")}</h1>
+      <p>{t("Each circuit passed exhaustive input and latch pre-state tests. Verify that X Layer’s registry and processor both match the tested netlist hash.")}</p>
       <button className="site-button site-primary" disabled={busy} onClick={() => void verify()}>
-        {busy ? "Checking X Layer…" : "Verify all nine hashes"}
+        {busy ? t("Checking X Layer…") : t("Verify all nine hashes")}
       </button>
       {certificates.circuits.map((circuit) => <article key={circuit.slot} id={circuit.name}>
-        <h2>{circuit.name.replaceAll("-", " ")}</h2>
-        <p>Circuit {circuit.id} · {circuit.vectorsChecked.toLocaleString("en-US")} test vectors · {circuit.stateBits} latch bits</p>
+        <h2>{locale === "en" ? circuit.name.replaceAll("-", " ") : t(circuit.name)}</h2>
+        <p>{t("Circuit {0} · {1} test vectors · {2} latch bits", circuit.id, circuit.vectorsChecked.toLocaleString(locale), circuit.stateBits)}</p>
         <code>{circuit.netlistHash}</code>
-        <p role="status">{results[circuit.slot]}</p>
+        <p role="status">{results[circuit.slot] && t(results[circuit.slot])}</p>
       </article>)}
     </main>
   </div>;

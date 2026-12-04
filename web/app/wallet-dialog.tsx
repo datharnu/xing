@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalLink as Link, useLocale } from "./locale";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { discoverWallets, requestWalletAddress, type WalletOption } from "../lib/wallet";
 
@@ -26,6 +26,7 @@ export default function WalletDialog({ onClose, onConnect, connection, accountAc
   accountActions?: ReactNode;
   demoDashboardHref?: string;
 }) {
+  const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   const mounted = useRef(false);
   const pending = useRef(false);
@@ -79,28 +80,28 @@ export default function WalletDialog({ onClose, onConnect, connection, accountAc
     onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
     <div className="wallet-dialog-body">
       <header className="wallet-dialog-head">
-        <div><h2 id={title}>{connection ? "Connected wallet" : "Connect a wallet"}</h2>
-          <p id={description}>{connection ? "Manage the account Xing uses for signing." : "Choose a browser wallet to open your Xing workspace."}</p></div>
-        <button type="button" className="wallet-dialog-close" aria-label="Close wallet dialog" onClick={() => dialog.current?.close()}>
+        <div><h2 id={title}>{connection ? t("Connected wallet") : t("Connect a wallet")}</h2>
+          <p id={description}>{connection ? t("Manage the account Xing uses for signing.") : t("Choose a browser wallet to open your Xing workspace.")}</p></div>
+        <button type="button" className="wallet-dialog-close" aria-label={t("Close wallet dialog")} onClick={() => dialog.current?.close()}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
       </header>
 
       {connection && <>
-        <div className="wallet-provider current"><WalletIcon option={connection.option} /><div><strong>{connection.option?.name ?? "Browser wallet"}</strong><small className="mono">{connection.address}</small></div></div>
+        <div className="wallet-provider current"><WalletIcon option={connection.option} /><div><strong>{connection.option?.name ?? t("Browser wallet")}</strong><small className="mono">{connection.address}</small></div></div>
         {accountActions}
       </>}
 
       {!connection && demoDashboardHref && <div className="wallet-dialog-state wallet-demo-option">
-        <strong>Exploring Xing?</strong>
-        <p>The demo dashboard has real payment history and opens without a wallet.</p>
-        <Link className="wallet-dialog-retry" href={demoDashboardHref}>Open demo dashboard <span aria-hidden="true">→</span></Link>
+        <strong>{t("Exploring Xing?")}</strong>
+        <p>{t("The demo dashboard has real payment history and opens without a wallet.")}</p>
+        <Link className="wallet-dialog-retry" href={demoDashboardHref}>{t("Open demo dashboard")}{" "}<span aria-hidden="true">→</span></Link>
       </div>}
 
-      {!available && <p className="wallet-dialog-state" role="status">Checking this browser for wallets…</p>}
+      {!available && <p className="wallet-dialog-state" role="status">{t("Checking this browser for wallets…")}</p>}
       {available?.length === 0 && !connection && <div className="wallet-dialog-state">
-        <strong>No browser wallet found</strong><p>Enable and unlock your wallet extension, or open Xing in your wallet’s browser.</p>
-        <button type="button" className="wallet-dialog-retry" onClick={() => void refresh()}>Check again</button>
+        <strong>{t("No browser wallet found")}</strong><p>{t("Enable and unlock your wallet extension, or open Xing in your wallet’s browser.")}</p>
+        <button type="button" className="wallet-dialog-retry" onClick={() => void refresh()}>{t("Check again")}</button>
       </div>}
       {!!available?.length && <ul className="wallet-provider-list">
         {available.map((option) => <li key={option.id}>
@@ -109,8 +110,8 @@ export default function WalletDialog({ onClose, onConnect, connection, accountAc
           </button>
         </li>)}
       </ul>}
-      {busy && <p className="wallet-dialog-state" role="status">Approve the connection in {busy}.</p>}
-      {error && <p className="wallet-dialog-error" role="alert">{error}</p>}
+      {busy && <p className="wallet-dialog-state" role="status">{t("Approve the connection in {0}.", busy)}</p>}
+      {error && <p className="wallet-dialog-error" role="alert">{t(error)}</p>}
     </div>
   </dialog>;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { LanguageSwitch, useLocale } from "./locale";
+import type { translator } from "../lib/translations";
 import Overview from "./overview";
 import { ThemeIcon, ThemeToggle, themes, useTheme } from "./theme";
 import WalletDialog, { WalletIcon } from "./wallet-dialog";
@@ -63,18 +65,19 @@ function Field({ name, label, placeholder, defaultValue, numeric }: {
     defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
 }
 
-function latchValue(slot: number, value?: Hex) {
-  if (!value || value === "0x") return "Unavailable";
+function latchValue(t: ReturnType<typeof translator>, slot: number, value?: Hex) {
+  if (!value || value === "0x") return t("Unavailable");
   const state = Number(value);
-  if (slot === 7) return `Trust tier ${state}`;
-  if (slot === 6) return state === 3 ? "Window counter at its limit (3)" : `Window counter at ${state}`;
-  if (slot === 8) return state ? "Remembers a blocked request" : "No block remembered";
-  return `State ${state}`;
+  if (slot === 7) return t("Trust tier {0}", state);
+  if (slot === 6) return state === 3 ? t("Window counter at its limit (3)") : t("Window counter at {0}", state);
+  if (slot === 8) return state ? t("Remembers a blocked request") : t("No block remembered");
+  return t("State {0}", state);
 }
 
 export function ProofView({ proof, onlyId, highlightReplay = false, publicReceipt = false }: {
   proof: Proof; onlyId?: bigint; highlightReplay?: boolean; publicReceipt?: boolean;
 }) {
+  const { t } = useLocale();
   const [result, setResult] = useState<{ text: string; tone: string }>();
   const [busy, setBusy] = useState(false);
   const decisions = proof.decisions.filter((item) => onlyId === undefined || item.id === onlyId);
@@ -101,9 +104,9 @@ export function ProofView({ proof, onlyId, highlightReplay = false, publicReceip
         const matches = await Promise.all(decisions.slice(index, index + batchSize).map((decision) => replay(decision, proof.block)));
         matched += matches.filter(Boolean).length;
       }
-      setResult({ text: `${matched} of ${decisions.length} circuit evaluations matched`, tone: matched === decisions.length ? "good" : "bad" });
+      setResult({ text: t("{0} of {1} circuit evaluations matched", matched, decisions.length), tone: matched === decisions.length ? "good" : "bad" });
     } catch (error) {
-      setResult({ text: `Live replay unavailable: ${explanation(error)}`, tone: "bad" });
+      setResult({ text: t("Live replay unavailable: {0}", t(explanation(error))), tone: "bad" });
     } finally {
       setBusy(false);
     }
@@ -111,10 +114,10 @@ export function ProofView({ proof, onlyId, highlightReplay = false, publicReceip
   const recorded = proof.source === "recorded";
   const siteControls = recorded || publicReceipt;
   const controls = <div className={siteControls ? `site-actions recorded-actions${highlightReplay ? " replay-highlight" : ""}` : "actions"}>
-    {highlightReplay && <p className="replay-instruction">Start with Replay on TapeOut to check the recorded outcome against the original X Layer block.</p>}
-    <button className={siteControls ? "site-button site-primary" : "secondary"} disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? "Replaying…" : "Replay on TapeOut"}</button>
-    <button className={siteControls ? "site-button site-secondary" : "secondary"} onClick={downloadCsv}>Export CSV</button>
-    <a className={siteControls ? "site-button site-secondary" : "secondary"} href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">Decision JSON {siteControls && <span aria-hidden="true">↗</span>}</a>
+    {highlightReplay && <p className="replay-instruction">{t("Start with Replay on TapeOut to check the recorded outcome against the original X Layer block.")}</p>}
+    <button className={siteControls ? "site-button site-primary" : "secondary"} disabled={busy || decisions.length === 0} onClick={runReplay}>{busy ? t("Replaying…") : t("Replay on TapeOut")}</button>
+    <button className={siteControls ? "site-button site-secondary" : "secondary"} onClick={downloadCsv}>{t("Export CSV")}</button>
+    <a className={siteControls ? "site-button site-secondary" : "secondary"} href={`/api/decisions/${proof.hash}`} target="_blank" rel="noreferrer">{t("Decision JSON")}{" "}{siteControls && <span aria-hidden="true">↗</span>}</a>
     {result && <span role="status" className={`text-${result.tone}`}>{result.text}</span>}
   </div>;
   const details = <>
@@ -124,40 +127,41 @@ export function ProofView({ proof, onlyId, highlightReplay = false, publicReceip
       const tone = trustReset ? "trust-reset" : !item.valid || item.output === "0x01" ? "bad" : item.output === "0x02" ? "warn" : "good";
       const status = trustReset ? "Trust reset" : !item.valid ? "Error" : item.output === "0x01" ? "Block" : item.output === "0x02" ? "Manual" : "Clear";
       return <div className="decision-card" key={item.logIndex}>
-        <div className="split"><strong>{names[item.slot] ?? `Circuit ${item.slot}`}</strong>
-          <Badge tone={tone}>{trustReset && <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M8 2v10m-4-4 4 4 4-4M3 14h10" /></svg>}{status}</Badge></div>
-        <p>{trustReset ? `Trust tier ${Number(item.preState)} → ${Number(item.nextState)}. Automatic payment eligibility was removed.` : explain(item)}</p>
-        {item.preState !== "0x" && <p className="muted">{latchValue(item.slot, item.preState)} → {latchValue(item.slot, item.nextState)}</p>}
-        <details className="decision-bytes"><summary>Evidence</summary>
-          <dl className="bytes"><dt>Input</dt><dd>{item.inputs}</dd><dt>Output</dt><dd>{item.output}</dd>
-            {item.preState !== "0x" && <><dt>Latch before</dt><dd>{item.preState}</dd><dt>Latch after</dt><dd>{item.nextState ?? "Unavailable"}</dd></>}
+        <div className="split"><strong>{names[item.slot] ? t(names[item.slot]) : t("Circuit {0}", item.slot)}</strong>
+          <Badge tone={tone}>{trustReset && <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M8 2v10m-4-4 4 4 4-4M3 14h10" /></svg>}{t(status)}</Badge></div>
+        <p>{trustReset ? t("Trust tier {0} → {1}. Automatic payment eligibility was removed.", Number(item.preState), Number(item.nextState))
+          : item.slot === 7 && item.valid ? t("Trust tier moved from {0} to {1}.", Number(item.preState), Number(item.nextState)) : t(explain(item))}</p>
+        {item.preState !== "0x" && <p className="muted">{latchValue(t, item.slot, item.preState)} → {latchValue(t, item.slot, item.nextState)}</p>}
+        <details className="decision-bytes"><summary>{t("Evidence")}</summary>
+          <dl className="bytes"><dt>{t("Input")}</dt><dd>{item.inputs}</dd><dt>{t("Output")}</dt><dd>{item.output}</dd>
+            {item.preState !== "0x" && <><dt>{t("Latch before")}</dt><dd>{item.preState}</dd><dt>{t("Latch after")}</dt><dd>{item.nextState ?? t("Unavailable")}</dd></>}
           </dl>
         </details>
       </div>;
     })}
     {match.length > 0 && <div className="decision-card">
-      <div className="split"><strong>Match verifier</strong><Badge tone={match.every((item) => item.valid && item.output === "0x00") ? "good" : "bad"}>
-        {match.every((item) => item.valid && item.output === "0x00") ? "Match" : "Mismatch"}</Badge></div>
-      <p>Compared {match.length} slices of the stored recipient and amount.</p>
-      <details className="decision-bytes"><summary>Evidence</summary><dl className="bytes"><dt>Inputs</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
-        <dt>Outputs</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>
+      <div className="split"><strong>{t("Match verifier")}</strong><Badge tone={match.every((item) => item.valid && item.output === "0x00") ? "good" : "bad"}>
+        {match.every((item) => item.valid && item.output === "0x00") ? t("Match") : t("Mismatch")}</Badge></div>
+      <p>{t("Compared {0} slices of the stored recipient and amount.", match.length)}</p>
+      <details className="decision-bytes"><summary>{t("Evidence")}</summary><dl className="bytes"><dt>{t("Inputs")}</dt><dd>{match.map((item) => item.inputs).join(" ")}</dd>
+        <dt>{t("Outputs")}</dt><dd>{match.map((item) => item.output).join(" ")}</dd></dl></details>
     </div>}
   </>;
   return <div className={siteControls ? "proof recorded-proof" : "proof"}>
     <div className="split proof-meta">
-      <Link type="tx" value={proof.hash}>{siteControls ? "View transaction on OKLink" : undefined}</Link>
-      <span className="mono muted">{recorded ? "Recorded receipt" : "X Layer receipt"} · Block {String(proof.block)}</span>
+      <Link type="tx" value={proof.hash}>{siteControls ? t("View transaction on OKLink") : undefined}</Link>
+      <span className="mono muted">{recorded ? t("Recorded receipt") : t("X Layer receipt")} · {t("Block {0}", proof.block)}</span>
     </div>
     {outcomes.map(({ id, payee, amount, status, reason, rule }) => <div className="proof-outcome" key={String(id)}>
-      <div className="split"><strong>Request #{String(id)}</strong><Badge tone={status === "Paid" ? "good" : status === "Waiting for approval" ? "warn" : "bad"}>{status}</Badge></div>
-      <dl><dt>Recipient</dt><dd title={payee} className="mono">{short(payee)}</dd>
-        <dt>Amount</dt><dd>{money(amount)} USDT0</dd>
-        <dt>Rule</dt><dd>{rule}</dd></dl>
-      <p>{reason}</p>
+      <div className="split"><strong>{t("Request #{0}", id)}</strong><Badge tone={status === "Paid" ? "good" : status === "Waiting for approval" ? "warn" : "bad"}>{t(status)}</Badge></div>
+      <dl><dt>{t("Recipient")}</dt><dd title={payee} className="mono">{short(payee)}</dd>
+        <dt>{t("Amount")}</dt><dd>{money(amount)} USDT0</dd>
+        <dt>{t("Rule")}</dt><dd>{t(rule)}</dd></dl>
+      <p>{t(reason)}</p>
     </div>)}
     {controls}
     {decisions.length > 0 && <details className="recorded-details" open={!highlightReplay}>
-      <summary>Rules evaluated · {decisions.length} circuit evaluations</summary>
+      <summary>{t("Rules evaluated · {0} circuit evaluations", decisions.length)}</summary>
       {details}
     </details>}
   </div>;
@@ -188,28 +192,29 @@ type Demo = {
 type RecordedEvidence = { title: string; hash: string; decisionCount: number };
 
 function RecordedAccountEvidence({ evidence, demo }: { evidence: RecordedEvidence[]; demo: Demo }) {
-  return <Panel title="Recorded mainnet evidence" aside={<Badge>Read-only</Badge>}>
+  const { t, path } = useLocale();
+  return <Panel title={t("Recorded mainnet evidence")} aside={<Badge>{t("Read-only")}</Badge>}>
     <div className="account-evidence">
-      <p>Inspect the recorded transactions and replay their circuit decisions. These receipts are available while the live account loads.</p>
+      <p>{t("Inspect the recorded transactions and replay their circuit decisions. These receipts are available while the live account loads.")}</p>
       <div className="actions">
-        <a className="primary" href={`/app?tx=${demo.anomaly}`}>Replay trust reset <span aria-hidden="true">→</span></a>
-        <a className="secondary" href={`/app?tx=${demo.manual}`}>View payment receipt <span aria-hidden="true">→</span></a>
-        <a className="secondary" href="/inbox">Verify TapeSend alerts <span aria-hidden="true">→</span></a>
-        <a className="secondary" href="/app?demo=1">Open public walkthrough <span aria-hidden="true">→</span></a>
+        <a className="primary" href={path(`/app?tx=${demo.anomaly}`)}>{t("Replay trust reset")}{" "}<span aria-hidden="true">→</span></a>
+        <a className="secondary" href={path(`/app?tx=${demo.manual}`)}>{t("View payment receipt")}{" "}<span aria-hidden="true">→</span></a>
+        <a className="secondary" href={path("/inbox")}>{t("Verify TapeSend alerts")}{" "}<span aria-hidden="true">→</span></a>
+        <a className="secondary" href={path("/app?demo=1")}>{t("Open public walkthrough")}{" "}<span aria-hidden="true">→</span></a>
       </div>
       <details>
-        <summary>Browse all {evidence.length} recorded transactions</summary>
+        <summary>{t("Browse all {0} recorded transactions", evidence.length)}</summary>
         <ul>{evidence.map(({ title, hash, decisionCount }) => <li key={hash}>
-          <a href={`/app?tx=${hash}`}><strong>{title}</strong><span>{decisionCount} circuit evaluations <span aria-hidden="true">→</span></span></a>
+          <a href={path(`/app?tx=${hash}`)}><strong>{t(title)}</strong><span>{t("{0} circuit evaluations", decisionCount)} <span aria-hidden="true">→</span></span></a>
         </li>)}</ul>
       </details>
       <details>
-        <summary>More mainnet evidence</summary>
+        <summary>{t("More mainnet evidence")}</summary>
         <ul>
           {laterDemoRecords.map(({ title, hash }) => <li key={hash}>
-            <a href={`${explorer}/tx/${hash}`}><strong>{title}</strong><span>OKLink ↗</span></a>
+            <a href={`${explorer}/tx/${hash}`}><strong>{t(title)}</strong><span>OKLink ↗</span></a>
           </li>)}
-          <li><a href="https://2-2-478.tapekit.org/"><strong>DeWEB replay</strong><span>TapeKit ↗</span></a></li>
+          <li><a href="https://2-2-478.tapekit.org/"><strong>{t("DeWEB replay")}</strong><span>TapeKit ↗</span></a></li>
         </ul>
       </details>
     </div>
@@ -219,6 +224,7 @@ function RecordedAccountEvidence({ evidence, demo }: { evidence: RecordedEvidenc
 export default function Console({ demo, initialMode, recordedEvidence }: {
   demo: Demo; initialMode: "demo" | "workspace"; recordedEvidence?: RecordedEvidence[];
 }) {
+  const { t, path, locale } = useLocale();
   const [view, setView] = useState<View>("Overview");
   const [setting, setSetting] = useState<Setting>("Account");
   const [wallet, setWallet] = useState<Address>();
@@ -467,7 +473,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
       setSearchHint(""); setSearchBlock(undefined);
     } else {
       setSearchBlock(found.previous);
-      setSearchHint(`No receipt in the searched blocks, down to ${String(found.floor)}.`);
+      setSearchHint(t("No receipt in the searched blocks, down to {0}.", found.floor));
     }
   }
 
@@ -529,31 +535,31 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
 
   function navigationButtons() {
     return views.map((name) => <button type="button" key={name} aria-current={view === name ? "page" : undefined}
-      onClick={() => navigate(name)}>{name === "Account" ? "Settings" : name}</button>);
+      onClick={() => navigate(name)}>{t(name === "Account" ? "Settings" : name)}</button>);
   }
 
   return <div className="shell">
     {walletMenu && <WalletDialog demoDashboardHref={`/app?account=${demo.account}`} onClose={() => setWalletMenu(false)} onConnect={(address, option) => loadWallet(getAddress(address), option)}
       connection={wallet ? { address: wallet, option: walletOption } : undefined}
       accountActions={<div className="wallet-dialog-actions">
-        <button type="button" className="secondary" onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
-        <button type="button" className="quiet" onClick={disconnectWallet}>Disconnect</button>
+        <button type="button" className="secondary" onClick={() => void run("Switching wallet account", switchWalletAccount)}>{t("Switch account")}</button>
+        <button type="button" className="quiet" onClick={disconnectWallet}>{t("Disconnect")}</button>
       </div>} />}
-    <dialog className="sidebar mobile-sidebar" ref={navigation} aria-label="App navigation"
+    <dialog className="sidebar mobile-sidebar" ref={navigation} aria-label={t("App navigation")}
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="sidebar-drawer">
-        <div className="split"><a href="/" className="brand"><span className="brand-mark" aria-hidden="true" />Xing</a>
-          <button type="button" className="icon-button" aria-label="Close navigation" onClick={() => navigation.current?.close()}><Icon name="close" /></button></div>
-        <nav className="console-nav" aria-label="Workspace navigation">{navigationButtons()}</nav>
-        <button type="button" className="secondary" onClick={() => { navigation.current?.close(); search.current?.showModal(); }}><Icon name="search" />Search Xing</button>
-        <button type="button" className="secondary" onClick={() => setThemePreference(light ? "dark" : "light")}><ThemeIcon light={light} />{light ? "Dark theme" : "Light theme"}</button>
+        <div className="split"><a href={path("/")} className="brand"><span className="brand-mark" aria-hidden="true" />Xing</a>
+          <button type="button" className="icon-button" aria-label={t("Close navigation")} onClick={() => navigation.current?.close()}><Icon name="close" /></button></div>
+        <nav className="console-nav" aria-label={t("Workspace navigation")}>{navigationButtons()}</nav>
+        <button type="button" className="secondary" onClick={() => { navigation.current?.close(); search.current?.showModal(); }}><Icon name="search" />{t("Search Xing")}</button>
+        <button type="button" className="secondary" onClick={() => setThemePreference(light ? "dark" : "light")}><ThemeIcon light={light} />{light ? t("Dark theme") : t("Light theme")}</button>
       </div>
     </dialog>
     <dialog className="search-dialog" ref={search} aria-labelledby="search-title"
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="search-body">
-        <div className="split"><h2 id="search-title">Search Xing</h2>
-          <button type="button" className="icon-button" aria-label="Close search" onClick={() => search.current?.close()}><Icon name="close" /></button></div>
+        <div className="split"><h2 id="search-title">{t("Search Xing")}</h2>
+          <button type="button" className="icon-button" aria-label={t("Close search")} onClick={() => search.current?.close()}><Icon name="close" /></button></div>
         <form className="inline-form" onSubmit={(event) => submit(event, "Searching on X Layer", async (form) => {
           const query = String(form.get("query")).trim();
           if (isHash(query)) {
@@ -566,45 +572,46 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             navigate("Overview");
           }
         })}>
-          <Field name="query" label="Account address or transaction hash" placeholder="0x…" />
-          <button className="primary" disabled={!!busy}>Open</button>
+          <Field name="query" label={t("Account address or transaction hash")} placeholder="0x…" />
+          <button className="primary" disabled={!!busy}>{t("Open")}</button>
         </form>
-        {busy && <p className="notice" role="status">{busy}…</p>}
-        {error && <p className="notice danger" role="alert">{error}</p>}
+        {busy && <p className="notice" role="status">{t(busy)}…</p>}
+        {error && <p className="notice danger" role="alert">{t(error)}</p>}
       </div>
     </dialog>
 
     <main className="frame">
       <header className="topbar" data-scrolled={scrolled}>
-        <button type="button" className="icon-button menu-toggle" aria-label="Open navigation" onClick={() => navigation.current?.showModal()}><Icon name="menu" /></button>
-        <a href="/" className="brand"><span className="brand-mark" aria-hidden="true" />Xing</a>
-        <nav className="console-nav console-nav-desktop" aria-label="Workspace navigation">{navigationButtons()}</nav>
-        <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
-          <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
+        <button type="button" className="icon-button menu-toggle" aria-label={t("Open navigation")} onClick={() => navigation.current?.showModal()}><Icon name="menu" /></button>
+        <a href={path("/")} className="brand"><span className="brand-mark" aria-hidden="true" />Xing</a>
+        <nav className="console-nav console-nav-desktop" aria-label={t("Workspace navigation")}>{navigationButtons()}</nav>
+        <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">{t("mainnet")}</span></Badge>
+          <button type="button" className="icon-button top-search" aria-label={t("Search Xing")} onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
           <ThemeToggle className="icon-button console-theme" />
-          {demoMode ? <a className="wallet" href="/app"><Icon name="wallet" />My workspace</a>
+          <LanguageSwitch pathname="/app" />
+          {demoMode ? <a className="wallet" href={path("/app")}><Icon name="wallet" />{t("My workspace")}</a>
             : <button type="button" ref={walletButton} className="wallet" disabled={!!busy} aria-haspopup="dialog"
                 aria-expanded={walletMenu} onClick={() => setWalletMenu(true)}>
-                {wallet ? <WalletIcon option={walletOption} /> : <Icon name="wallet" />}{wallet ? short(wallet) : "Connect wallet"}
+                {wallet ? <WalletIcon option={walletOption} /> : <Icon name="wallet" />}{wallet ? short(wallet) : t("Connect wallet")}
               </button>}</div>
       </header>
       {view === "Overview" && <section className="account-masthead" aria-labelledby="account-title">
         <div className="identity-wrap">
           <div className="identity">
-            <div className="identity-title"><h1 id="account-title">Xing payments</h1><span>USDT0</span></div>
+            <div className="identity-title"><h1 id="account-title">{t("Xing payments")}</h1><span>USDT0</span></div>
             <div className="identity-actions">
-              {demoMode ? <a className="primary" href={`?tx=${demo.anomaly}`}><Icon name="Decision log" />Replay trust reset</a>
+              {demoMode ? <a className="primary" href={`?tx=${demo.anomaly}`}><Icon name="Decision log" />{t("Replay trust reset")}</a>
                 : <button className="primary" onClick={() => setView("Account")}>
-                  <Icon name="Account" />{account ? "Manage account" : "Create account"}
+                  <Icon name="Account" />{account ? t("Manage account") : t("Create account")}
                 </button>}
-              <Link type="address" value={deployment.factory}>View factory</Link>
+              <Link type="address" value={deployment.factory}>{t("View factory")}</Link>
             </div>
-            <p>Review agent payment requests and verify the exact recipient and amount on X Layer.</p>
+            <p>{t("Review agent payment requests and verify the exact recipient and amount on X Layer.")}</p>
             <div className="identity-status">
               <Badge tone={snapshot?.frozen ? "bad" : account ? "good" : "neutral"}>
-                <i />{demoMode ? "Read-only mainnet demo" : snapshot?.frozen ? "Frozen" : account ? "Account active" : "Account setup"}
+                <i />{demoMode ? t("Read-only mainnet demo") : snapshot?.frozen ? t("Frozen") : account ? t("Account active") : t("Account setup")}
               </Badge>
-              <span><Icon name="shield" />{demoMode ? "Small demo balances · No wallet required" : "Owner-controlled funds"}</span>
+              <span><Icon name="shield" />{demoMode ? t("Small demo balances · No wallet required") : t("Owner-controlled funds")}</span>
             </div>
           </div>
         </div>
@@ -612,201 +619,201 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
       <div className={`workspace${view === "Account" ? " set-page" : ""}`}>
         {view !== "Overview" && view !== "Account" && <div className="chead">
           <div className="chead-id"><div>
-            <div className="name"><h1>{view === "Requests" ? "Payment requests" : "Decision log"}</h1></div>
-            <p className="workspace-note">{view === "Requests" ? "Review the agent’s requests and see which payments went through." : "Inspect the rules that ran and replay their results on X Layer."}</p>
+            <div className="name"><h1>{view === "Requests" ? t("Payment requests") : t("Decision log")}</h1></div>
+            <p className="workspace-note">{view === "Requests" ? t("Review the agent’s requests and see which payments went through.") : t("Inspect the rules that ran and replay their results on X Layer.")}</p>
           </div></div>
           {view === "Requests" && snapshot && account && <button className="secondary" disabled={!!busy}
-            onClick={() => void run("Refreshing requests", () => openAccount(account, demoMode))}>Refresh requests</button>}
+            onClick={() => void run("Refreshing requests", () => openAccount(account, demoMode))}>{t("Refresh requests")}</button>}
         </div>}
         {view === "Account" ? <>
           <header className="set-head">
-            <h1 className="h-page">Settings</h1>
-            <p className="workspace-note">Your wallet, Xing account, and payment permissions.</p>
+            <h1 className="h-page">{t("Settings")}</h1>
+            <p className="workspace-note">{t("Your wallet, Xing account, and payment permissions.")}</p>
           </header>
-          <nav className="worktabs set-tabs" aria-label="Settings">
+          <nav className="worktabs set-tabs" aria-label={t("Settings")}>
             {settings.map((tab) => <span className="set-tab" key={tab}>
               {tab === "Payee book" && <span className="set-sep" aria-hidden="true" />}
               <button aria-current={setting === tab ? "page" : undefined} onClick={() => setSetting(tab)}>
-                <Icon name={tab === "Funds" ? "wallet" : tab === "Agent" ? "Requests" : tab === "Account" ? "Account" : "shield"} />{tab}
+                <Icon name={tab === "Funds" ? "wallet" : tab === "Agent" ? "Requests" : tab === "Account" ? "Account" : "shield"} />{t(tab)}
               </button>
             </span>)}
           </nav>
         </> : null}
 
         {showRecordedEvidence && !snapshot && <RecordedAccountEvidence evidence={recordedEvidence} demo={demo} />}
-        {!demoMode && !account && walletHasNoAccount && <Panel title="No Xing account for this wallet">
+        {!demoMode && !account && walletHasNoAccount && <Panel title={t("No Xing account for this wallet")}>
           <div className="account-evidence">
-            <p>Your wallet is connected. You can explore the existing demo account and its payment history, or set up an account for this wallet.</p>
+            <p>{t("Your wallet is connected. You can explore the existing demo account and its payment history, or set up an account for this wallet.")}</p>
             <div className="actions">
-              <a className="primary" href={`/app?account=${demo.account}`}>Open demo dashboard <span aria-hidden="true">→</span></a>
-              <a className="secondary" href="/app?demo=1">Start public walkthrough</a>
-              {view !== "Account" && <button className="secondary" onClick={() => { setSetting("Account"); navigate("Account"); }}>Set up my account</button>}
+              <a className="primary" href={path(`/app?account=${demo.account}`)}>{t("Open demo dashboard")}{" "}<span aria-hidden="true">→</span></a>
+              <a className="secondary" href={path("/app?demo=1")}>{t("Start public walkthrough")}</a>
+              {view !== "Account" && <button className="secondary" onClick={() => { setSetting("Account"); navigate("Account"); }}>{t("Set up my account")}</button>}
             </div>
           </div>
         </Panel>}
-        {busy && !(showRecordedEvidence && !snapshot) && <p className="notice" role="status">{busy}…</p>}
-        {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{error}</p>}
-        {transaction && <p className="notice split" role="status"><strong>Transaction confirmed on X Layer</strong> <Link type="tx" value={transaction}>View transaction</Link></p>}
+        {busy && !(showRecordedEvidence && !snapshot) && <p className="notice" role="status">{t(busy)}…</p>}
+        {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{t(error)}</p>}
+        {transaction && <p className="notice split" role="status"><strong>{t("Transaction confirmed on X Layer")}</strong> <Link type="tx" value={transaction}>{t("View transaction")}</Link></p>}
 
         {view === "Overview" && (snapshot && account ? <>
           <Overview balance={snapshot.balance} count={snapshot.count} daily={snapshot.limits[1]} spentToday={snapshot.spentToday}
             perPayment={snapshot.limits[0]} automatic={snapshot.limits[2]} requests={rows} isLatestPage={cursor === snapshot.count}
             isOwner={isOwner} frozen={snapshot.frozen} circuitCount={deployment.circuits.length}
             accountLink={<Link type="address" value={account} />} agentLink={<Link type="address" value={snapshot.agent} />}
-            registryLink={<Link type="address" value={deployment.registry}>Circuit registry</Link>}
+            registryLink={<Link type="address" value={deployment.registry}>{t("Circuit registry")}</Link>}
             onRequests={() => { setFilter("All"); navigate("Requests"); }} onRequest={openRequest} />
           {showRecordedEvidence && <RecordedAccountEvidence evidence={recordedEvidence} demo={demo} />}
-        </> : showRecordedEvidence ? <Panel title="Live account data">
+        </> : showRecordedEvidence ? <Panel title={t("Live account data")}>
           <div className="account-evidence">
-            <p role={error ? "alert" : "status"}>{liveAccountStatus}</p>
-            {error && <button className="secondary" disabled={!!busy} onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button>}
+            <p role={error ? "alert" : "status"}>{t(liveAccountStatus)}</p>
+            {error && <button className="secondary" disabled={!!busy} onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>{t("Retry live account")}</button>}
           </div>
-        </Panel> : <Panel title={demoMode ? "Mainnet account" : "Set up your Xing account"}>
+        </Panel> : <Panel title={demoMode ? t("Mainnet account") : t("Set up your Xing account")}>
           <div className="empty"><span className="empty-icon"><Icon name="Account" /></span>
-            <strong>{demoMode ? "Live account data" : "Open a Xing account"}</strong>
-            <p>{demoMode ? busy ? "Reading the account from X Layer." : "Live account data is unavailable. Recorded evidence is still available."
-              : "Connect the owner wallet or open an existing account by its public address."}</p>
-            {demoMode && !busy && <div className="actions"><a className="secondary" href="/app?demo=1">Open recorded evidence</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button></div>}
+            <strong>{demoMode ? t("Live account data") : t("Open a Xing account")}</strong>
+            <p>{demoMode ? busy ? t("Reading the account from X Layer.") : t("Live account data is unavailable. Recorded evidence is still available.")
+              : t("Connect the owner wallet or open an existing account by its public address.")}</p>
+            {demoMode && !busy && <div className="actions"><a className="secondary" href={path("/app?demo=1")}>{t("Open recorded evidence")}</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>{t("Retry live account")}</button></div>}
             {!demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
-              <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button>
+              <Field name="account" label={t("Xing account address")} placeholder="0x…" /><button className="secondary" disabled={!!busy}>{t("Open")}</button>
             </form>}
-            {!demoMode && !walletHasNoAccount && <a className="secondary" href={`/app?account=${demo.account}`}>Open demo dashboard <span aria-hidden="true">→</span></a>}
+            {!demoMode && !walletHasNoAccount && <a className="secondary" href={path(`/app?account=${demo.account}`)}>{t("Open demo dashboard")}{" "}<span aria-hidden="true">→</span></a>}
           </div>
         </Panel>)}
 
         {view === "Requests" && <>
           <div className="request-ledger">
-            <Panel title="Payment requests" aside={snapshot ? <div className="seg" aria-label="Filter requests">
-              <button aria-pressed={filter === "All"} onClick={() => setFilter("All")}>All</button>
-              <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>Pending review</button>
+            <Panel title={t("Payment requests")} aside={snapshot ? <div className="seg" aria-label={t("Filter requests")}>
+              <button aria-pressed={filter === "All"} onClick={() => setFilter("All")}>{t("All")}</button>
+              <button aria-pressed={filter === "Pending"} onClick={() => setFilter("Pending")}>{t("Pending review")}</button>
             </div> : null}>
               {snapshot && snapshot.count > 0n ? <>
                 <div className="table-wrap"><table className="table">
-                  <thead><tr><th scope="col">Request</th><th scope="col">Recipient</th><th scope="col">Status</th><th className="r" scope="col">Amount</th></tr></thead>
+                  <thead><tr><th scope="col">{t("Request")}</th><th scope="col">{t("Recipient")}</th><th scope="col">{t("Status")}</th><th className="r" scope="col">{t("Amount")}</th></tr></thead>
                   <tbody>{visible.map((row) => <tr key={String(row.id)} data-selected={selected?.id === row.id}>
                     <td><button className="tlink" aria-pressed={selected?.id === row.id} onClick={() => openRequest(row)}>#{String(row.id)} <span aria-hidden="true">›</span></button></td>
                     <td className="mono" title={row.payee}>{short(row.payee)}</td>
-                    <td><Badge tone={statusTone(row.status)}>{statuses[row.status]}</Badge></td>
+                    <td><Badge tone={statusTone(row.status)}>{t(statuses[row.status])}</Badge></td>
                     <td className="r mono">{money(row.amount)} <span className="muted">USDT0</span></td>
                   </tr>)}</tbody>
                 </table></div>
-                {!visible.length && <p className="empty">No pending requests on this page.</p>}
+                {!visible.length && <p className="empty">{t("No pending requests on this page.")}</p>}
                 {snapshot.count > 8n && <div className="card-foot">
-                  <button className="quiet" disabled={!!busy || cursor === snapshot.count} onClick={() => void run("Loading newer requests", () => switchPage(cursor + 8n))}>Newer</button>
-                  <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>Older</button>
+                  <button className="quiet" disabled={!!busy || cursor === snapshot.count} onClick={() => void run("Loading newer requests", () => switchPage(cursor + 8n))}>{t("Newer")}</button>
+                  <button className="quiet" disabled={!!busy || cursor <= 8n} onClick={() => void run("Loading older requests", () => switchPage(cursor - 8n))}>{t("Older")}</button>
                 </div>}
-              </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? "No requests yet" : demoMode ? "Live requests" : "Open a Xing account"}</strong>
-                <p>{snapshot ? "Requests from the authorized agent will appear here." : showRecordedEvidence ? liveAccountStatus : demoMode ? busy ? "Loading the demo account on X Layer." : "Live account data is unavailable. Recorded evidence is still available." : "Connect the owner wallet or enter a public account address to view its queue."}</p>
-                {!snapshot && demoMode && !busy && <div className="actions"><a className="secondary" href="/app?demo=1">Open recorded evidence</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>Retry live account</button></div>}
+              </> : <div className="empty"><span className="empty-icon"><Icon name="Requests" /></span><strong>{snapshot ? t("No requests yet") : demoMode ? t("Live requests") : t("Open a Xing account")}</strong>
+                <p>{snapshot ? t("Requests from the authorized agent will appear here.") : showRecordedEvidence ? t(liveAccountStatus) : demoMode ? busy ? t("Loading the demo account on X Layer.") : t("Live account data is unavailable. Recorded evidence is still available.") : t("Connect the owner wallet or enter a public account address to view its queue.")}</p>
+                {!snapshot && demoMode && !busy && <div className="actions"><a className="secondary" href={path("/app?demo=1")}>{t("Open recorded evidence")}</a><button className="secondary" onClick={() => void run("Loading mainnet demo", () => openAccount(getAddress(demo.account), true))}>{t("Retry live account")}</button></div>}
                 {!snapshot && !demoMode && <form className="inline-form" onSubmit={(event) => submit(event, "Reading account", (form) => openAccount(addressOf(String(form.get("account")))))}>
-                  <Field name="account" label="Xing account address" placeholder="0x…" /><button className="secondary" disabled={!!busy}>Open</button></form>}
+                  <Field name="account" label={t("Xing account address")} placeholder="0x…" /><button className="secondary" disabled={!!busy}>{t("Open")}</button></form>}
               </div>}
             </Panel>
-            {selected && <Panel title={`Request #${String(selected.id)}`} aside={<Badge tone={statusTone(selected.status)}>{statuses[selected.status]}</Badge>}>
+            {selected && <Panel title={t("Request #{0}", selected.id)} aside={<Badge tone={statusTone(selected.status)}>{t(statuses[selected.status])}</Badge>}>
               {selected ? <div className="detail" id="request-details" tabIndex={-1}><p className="payment-amount">{money(selected.amount)} <small>USDT0</small></p>
-                <dl className="kv"><dt>Recipient</dt><dd className="mono" title={selected.payee}>{short(selected.payee)}</dd><dt>Expires</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString()}</dd></dl>
+                <dl className="kv"><dt>{t("Recipient")}</dt><dd className="mono" title={selected.payee}>{short(selected.payee)}</dd><dt>{t("Expires")}</dt><dd>{new Date(Number(selected.expiry) * 1000).toLocaleString(locale)}</dd></dl>
                 {selected.status === 2 && <div className="notice">
-                  {usualAmount === undefined ? "Typical amount unavailable or still loading." : usualAmount === 0n
-                    ? "No typical amount is configured for this payee."
-                    : `Current typical amount: ${money(usualAmount)} USDT0. This request: ${money(selected.amount)} USDT0.`}
-                  <p className="muted">The screening receipt shows which rules ran at submission, including any duplicate flag.</p>
+                  {usualAmount === undefined ? t("Typical amount unavailable or still loading.") : usualAmount === 0n
+                    ? t("No typical amount is configured for this payee.")
+                    : t("Current typical amount: {0} USDT0. This request: {1} USDT0.", money(usualAmount), money(selected.amount))}
+                  <p className="muted">{t("The screening receipt shows which rules ran at submission, including any duplicate flag.")}</p>
                 </div>}
                 {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
-                  <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>Approve and settle</button>
-                  <button className="secondary" disabled={!!busy} onClick={() => setConfirm("reject")}>Reject</button>
+                  <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>{t("Approve and settle")}</button>
+                  <button className="secondary" disabled={!!busy} onClick={() => setConfirm("reject")}>{t("Reject")}</button>
                 </div>}
-                {confirm && <div className="confirm" role="group" aria-label="Confirm payment decision"><p>{confirm === "settle" ? `Send ${money(selected.amount)} USDT0 to this recipient?` : "Reject this request on X Layer?"}</p>
+                {confirm && <div className="confirm" role="group" aria-label={t("Confirm payment decision")}><p>{confirm === "settle" ? t("Send {0} USDT0 to this recipient?", money(selected.amount)) : t("Reject this request on X Layer?")}</p>
                   {confirm === "settle" && <p className="mono">{selected.payee}</p>}
                   <div className="actions"><button className="primary" disabled={!!busy} onClick={() => account && void run("Confirm in wallet", async () => {
                     const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: confirm, args: [selected.id] }));
                     await openAccount(account);
                     if (confirm === "settle") { setProof(await readProof(hash)); setView("Decision log"); }
-                  })}>Confirm</button><button className="quiet" onClick={() => setConfirm(undefined)}>Cancel</button></div></div>}
-                {!requestProof && <p className="muted">Open the original screening receipt to see the rules and plain-language reason for this request.</p>}
+                  })}>{t("Confirm")}</button><button className="quiet" onClick={() => setConfirm(undefined)}>{t("Cancel")}</button></div></div>}
+                {!requestProof && <p className="muted">{t("Open the original screening receipt to see the rules and plain-language reason for this request.")}</p>}
                 <div className="actions"><button className="secondary" disabled={!!busy}
-                  onClick={() => void run("Finding request receipt", () => findDecision(selected, searchBlock))}>{searchBlock !== undefined ? "Search earlier blocks" : "View screening reason and evidence"}</button></div>
+                  onClick={() => void run("Finding request receipt", () => findDecision(selected, searchBlock))}>{searchBlock !== undefined ? t("Search earlier blocks") : t("View screening reason and evidence")}</button></div>
                 {searchHint && <p className="muted">{searchHint}</p>}
                 {requestProof && <ProofView key={requestProof.hash} proof={requestProof} onlyId={selected.id} />}
-              </div> : <div className="empty"><span className="empty-icon"><Icon name="shield" /></span><strong>Select a request</strong>
-                <p>The exact recipient, amount, and circuit decisions will appear here.</p></div>}
+              </div> : <div className="empty"><span className="empty-icon"><Icon name="shield" /></span><strong>{t("Select a request")}</strong>
+                <p>{t("The exact recipient, amount, and circuit decisions will appear here.")}</p></div>}
             </Panel>}
           </div>
         </>}
 
         {view === "Decision log" && <div className="columns">
-          <Panel title="Transaction decisions"><form className="form" onSubmit={(event) => submit(event, "Reading decision log", async (form) => {
+          <Panel title={t("Transaction decisions")}><form className="form" onSubmit={(event) => submit(event, "Reading decision log", async (form) => {
             const hash = String(form.get("hash")).trim();
             if (!isHash(hash)) throw new Error("Enter a complete transaction hash.");
             setProof(undefined); setProof(await readProof(hash));
             window.history.replaceState(null, "", `?tx=${hash}`);
-          })}><Field name="hash" label="Transaction hash" placeholder="0x…" /><button className="primary" disabled={!!busy}>Inspect transaction</button></form>
-            {proof ? <ProofView key={proof.hash} proof={proof} /> : <div className="empty">Paste a request or settlement transaction to view its proof.</div>}
+          })}><Field name="hash" label={t("Transaction hash")} placeholder="0x…" /><button className="primary" disabled={!!busy}>{t("Inspect transaction")}</button></form>
+            {proof ? <ProofView key={proof.hash} proof={proof} /> : <div className="empty">{t("Paste a request or settlement transaction to view its proof.")}</div>}
           </Panel>
-          <Panel title="Published circuits" aside={<Badge tone="good">Mainnet</Badge>}><div className="registry">
-            {deployment.circuits.map((circuit, index) => <div key={circuit.id}><span>{names[index]}</span><Link type="tx" value={circuit.transactionHash}>#{circuit.id}</Link></div>)}
+          <Panel title={t("Published circuits")} aside={<Badge tone="good">{t("Mainnet")}</Badge>}><div className="registry">
+            {deployment.circuits.map((circuit, index) => <div key={circuit.id}><span>{t(names[index])}</span><Link type="tx" value={circuit.transactionHash}>#{circuit.id}</Link></div>)}
           </div></Panel>
         </div>}
 
         {view === "Account" && <div className="set-body" key={setting}>
           {setting === "Account" && <>
-            <SettingsSection id="settings-wallet" title="Wallet" description="The wallet you use to authorize transactions in Xing.">
+            <SettingsSection id="settings-wallet" title={t("Wallet")} description={t("The wallet you use to authorize transactions in Xing.")}>
               {wallet && !demoMode ? <div className="set-card set-wallet">
                 <div className="set-wallet-id"><WalletIcon option={walletOption} />
                   <div><Link type="address" value={wallet}><span className="mono">{wallet}</span></Link>
-                    <span className="workspace-note">Connected with {walletOption?.name ?? "a browser wallet"}</span></div>
+                    <span className="workspace-note">{t("Connected with {0}", walletOption?.name ?? t("a browser wallet"))}</span></div>
                 </div>
-                <div className="set-wallet-bal"><span className="field-label">X Layer balance</span>
+                <div className="set-wallet-bal"><span className="field-label">{t("X Layer balance")}</span>
                   <span>{walletBalance === undefined ? "—" : `${formatEther(walletBalance)} OKB`}</span></div>
                 <div className="row wrap-ok set-wallet-actions">
-                  <a className="secondary" href={`${explorer}/address/${wallet}`} target="_blank" rel="noreferrer">View on OKLink <Icon name="arrow" /></a>
-                  <button className="secondary" disabled={!!busy} onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
-                  <button className="quiet" disabled={!!busy} onClick={disconnectWallet}>Disconnect</button>
+                  <a className="secondary" href={`${explorer}/address/${wallet}`} target="_blank" rel="noreferrer">{t("View on OKLink")}{" "}<Icon name="arrow" /></a>
+                  <button className="secondary" disabled={!!busy} onClick={() => void run("Switching wallet account", switchWalletAccount)}>{t("Switch account")}</button>
+                  <button className="quiet" disabled={!!busy} onClick={disconnectWallet}>{t("Disconnect")}</button>
                 </div>
               </div> : <div className="set-card set-empty">
                 <span className="icon-tile"><Icon name="wallet" /></span>
-                <div><p className="h-card">{demoMode ? "Read-only demo" : "No wallet connected"}</p>
-                  <p className="workspace-note">{demoMode ? "You can inspect the demo account without signing in." : "Connect a browser wallet to create or manage a Xing account."}</p></div>
-                {demoMode ? <a className="secondary" href="/app">My workspace</a>
-                  : <button className="primary" disabled={!!busy} onClick={() => setWalletMenu(true)}><Icon name="wallet" />Connect</button>}
+                <div><p className="h-card">{demoMode ? t("Read-only demo") : t("No wallet connected")}</p>
+                  <p className="workspace-note">{demoMode ? t("You can inspect the demo account without signing in.") : t("Connect a browser wallet to create or manage a Xing account.")}</p></div>
+                {demoMode ? <a className="secondary" href={path("/app")}>{t("My workspace")}</a>
+                  : <button className="primary" disabled={!!busy} onClick={() => setWalletMenu(true)}><Icon name="wallet" />{t("Connect")}</button>}
               </div>}
             </SettingsSection>
 
-            <SettingsSection id="settings-account" title="Xing account" description="The contract that holds USDT0 and screens payment requests.">
+            <SettingsSection id="settings-account" title={t("Xing account")} description={t("The contract that holds USDT0 and screens payment requests.")}>
               {account && snapshot ? <div className="set-card set-rows">
-                <SettingsRow title="Account" description="Registered on X Layer mainnet."><Link type="address" value={account} /></SettingsRow>
-                <SettingsRow title="Owner" description="Authorizes settlement, withdrawals, and policy changes."><Link type="address" value={snapshot.owner} /></SettingsRow>
-                <SettingsRow title="Request-only agent"><Link type="address" value={snapshot.agent} /></SettingsRow>
-                <SettingsRow title="Payment status" description={snapshot.frozen ? "Settlement is paused." : "The account can screen requests and settle eligible payments."}>
-                  <div className="actions"><Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? "Frozen" : "Active"}</Badge>
+                <SettingsRow title={t("Account")} description={t("Registered on X Layer mainnet.")}><Link type="address" value={account} /></SettingsRow>
+                <SettingsRow title={t("Owner")} description={t("Authorizes settlement, withdrawals, and policy changes.")}><Link type="address" value={snapshot.owner} /></SettingsRow>
+                <SettingsRow title={t("Request-only agent")}><Link type="address" value={snapshot.agent} /></SettingsRow>
+                <SettingsRow title={t("Payment status")} description={snapshot.frozen ? t("Settlement is paused.") : t("The account can screen requests and settle eligible payments.")}>
+                  <div className="actions"><Badge tone={snapshot.frozen ? "bad" : "good"}>{snapshot.frozen ? t("Frozen") : t("Active")}</Badge>
                     {isOwner && <button className="secondary" disabled={!!busy} onClick={() => void run("Confirm account status in wallet", async () => {
                       await send(account, encodeFunctionData({ abi: accountAbi, functionName: snapshot.frozen ? "unfreeze" : "freeze" }));
                       await openAccount(account);
-                    })}>{snapshot.frozen ? "Unfreeze account" : "Freeze account"}</button>}</div>
+                    })}>{snapshot.frozen ? t("Unfreeze account") : t("Freeze account")}</button>}</div>
                 </SettingsRow>
-              </div> : demoMode ? <div className="set-card workspace-note">Open the mainnet demo to load its account details.</div>
+              </div> : demoMode ? <div className="set-card workspace-note">{t("Open the mainnet demo to load its account details.")}</div>
                 : <form className="set-card" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
-                  <Field name="agent" label="Request-only agent address" placeholder="0x…" />
-                  <div className="field-grid"><Field name="deposit" label="Initial deposit (USDT0)" defaultValue="0" numeric />
-                    <Field name="single" label="Per-payment limit (USDT0)" defaultValue="1" numeric />
-                    <Field name="daily" label="Daily limit (USDT0)" defaultValue="5" numeric />
-                    <Field name="autoPay" label="Automatic limit (USDT0)" defaultValue="0" numeric /></div>
-                  <p className="workspace-note">The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.</p>
-                  <button className="primary" disabled={!wallet || !!busy}>Create Xing account</button>
+                  <Field name="agent" label={t("Request-only agent address")} placeholder="0x…" />
+                  <div className="field-grid"><Field name="deposit" label={t("Initial deposit (USDT0)")} defaultValue="0" numeric />
+                    <Field name="single" label={t("Per-payment limit (USDT0)")} defaultValue="1" numeric />
+                    <Field name="daily" label={t("Daily limit (USDT0)")} defaultValue="5" numeric />
+                    <Field name="autoPay" label={t("Automatic limit (USDT0)")} defaultValue="0" numeric /></div>
+                  <p className="workspace-note">{t("The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.")}</p>
+                  <button className="primary" disabled={!wallet || !!busy}>{t("Create Xing account")}</button>
                 </form>}
             </SettingsSection>
 
-            <SettingsSection id="settings-preferences" title="Preferences" description="Kept in this browser only.">
-              <div className="set-card set-rows"><SettingsRow title="Theme" description="Light, dark, or follow your system.">
-                <div className="seg" aria-label="Theme">{themes.map((option) => <button key={option} aria-pressed={theme === option}
-                  onClick={() => setThemePreference(option)}>{option[0].toUpperCase() + option.slice(1)}</button>)}</div>
+            <SettingsSection id="settings-preferences" title={t("Preferences")} description={t("Kept in this browser only.")}>
+              <div className="set-card set-rows"><SettingsRow title={t("Theme")} description={t("Light, dark, or follow your system.")}>
+                <div className="seg" aria-label={t("Theme")}>{themes.map((option) => <button key={option} aria-pressed={theme === option}
+                  onClick={() => setThemePreference(option)}>{t(option[0].toUpperCase() + option.slice(1))}</button>)}</div>
               </SettingsRow></div>
             </SettingsSection>
           </>}
 
-          {setting === "Funds" && <SettingsSection id="settings-funds" title="Funds" description="View your Xing balance and move USDT0 between the account and its owner wallet.">
+          {setting === "Funds" && <SettingsSection id="settings-funds" title={t("Funds")} description={t("View your Xing balance and move USDT0 between the account and its owner wallet.")}>
             <div className="set-card set-rows">
-              <SettingsRow title="Account balance" description="USDT0 held by the Xing contract."><span className="mono">{snapshot ? money(snapshot.balance) : "—"} USDT0</span></SettingsRow>
-              <SettingsRow title="Daily limit"><span className="mono">{snapshot ? money(snapshot.limits[1]) : "—"} USDT0</span></SettingsRow>
+              <SettingsRow title={t("Account balance")} description={t("USDT0 held by the Xing contract.")}><span className="mono">{snapshot ? money(snapshot.balance) : "—"} USDT0</span></SettingsRow>
+              <SettingsRow title={t("Daily limit")}><span className="mono">{snapshot ? money(snapshot.limits[1]) : "—"} USDT0</span></SettingsRow>
             </div>
             {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm USDT0 transfer in wallet", async (form) => {
               const value = amount(String(form.get("amount")));
@@ -817,30 +824,30 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
                 ? encodeFunctionData({ abi: accountAbi, functionName: "withdraw", args: [value] })
                 : encodeFunctionData({ abi: tokenAbi, functionName: "transfer", args: [account, value] }));
               await openAccount(account);
-            })}><h3 className="h-card">Move funds</h3><div className="field-grid"><label className="field"><span>Action</span>
-                <select name="direction"><option value="deposit">Deposit to Xing</option><option value="withdraw">Withdraw to owner</option></select></label>
-              <Field name="amount" label="Amount (USDT0)" numeric /></div><p className="workspace-note">Review the token amount and destination in your wallet. The confirmed transaction will appear above.</p>
-              <button className="primary" disabled={!!busy}>Continue in wallet</button></form>
-              : <p className="workspace-note">{demoMode ? "This demo is read-only." : "Connect the account owner to move funds."}</p>}
+            })}><h3 className="h-card">{t("Move funds")}</h3><div className="field-grid"><label className="field"><span>{t("Action")}</span>
+                <select name="direction"><option value="deposit">{t("Deposit to Xing")}</option><option value="withdraw">{t("Withdraw to owner")}</option></select></label>
+              <Field name="amount" label={t("Amount (USDT0)")} numeric /></div><p className="workspace-note">{t("Review the token amount and destination in your wallet. The confirmed transaction will appear above.")}</p>
+              <button className="primary" disabled={!!busy}>{t("Continue in wallet")}</button></form>
+              : <p className="workspace-note">{demoMode ? t("This demo is read-only.") : t("Connect the account owner to move funds.")}</p>}
           </SettingsSection>}
 
-          {setting === "Payee book" && <SettingsSection id="settings-payees" title="Payee book" description="Set recipient status and the amounts used to screen future requests.">
+          {setting === "Payee book" && <SettingsSection id="settings-payees" title={t("Payee book")} description={t("Set recipient status and the amounts used to screen future requests.")}>
             {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm payee update in wallet", async (form) => {
               const payee = addressOf(String(form.get("payee")));
               const status = Number(form.get("status"));
               const risk = status === 2 ? [amount(String(form.get("typical"))), amount(String(form.get("cap")))] as const : undefined;
               await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setPayee", args: [payee, status] }));
               if (risk) await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setRisk", args: [payee, ...risk] }));
-            })}><Field name="payee" label="Recipient address" placeholder="0x…" />
-              <label className="field"><span>Payee status</span><select name="status"><option value="2">Saved</option><option value="1">Cooling off</option><option value="3">Blocked</option><option value="0">Remove</option></select></label>
-              <div className="field-grid"><Field name="typical" label="Typical amount (USDT0)" defaultValue="0" numeric />
-                <Field name="cap" label="Trust cap (USDT0)" defaultValue="0" numeric /></div>
-              <small className="muted">Saving a payee asks for a second confirmation to set its risk limits.</small>
-              <button className="primary" disabled={!!busy}>Update payee</button></form>
-              : <div className="set-card workspace-note">Only the account owner can update the payee book.</div>}
+            })}><Field name="payee" label={t("Recipient address")} placeholder="0x…" />
+              <label className="field"><span>{t("Payee status")}</span><select name="status"><option value="2">{t("Saved")}</option><option value="1">{t("Cooling off")}</option><option value="3">{t("Blocked")}</option><option value="0">{t("Remove")}</option></select></label>
+              <div className="field-grid"><Field name="typical" label={t("Typical amount (USDT0)")} defaultValue="0" numeric />
+                <Field name="cap" label={t("Trust cap (USDT0)")} defaultValue="0" numeric /></div>
+              <small className="muted">{t("Saving a payee asks for a second confirmation to set its risk limits.")}</small>
+              <button className="primary" disabled={!!busy}>{t("Update payee")}</button></form>
+              : <div className="set-card workspace-note">{t("Only the account owner can update the payee book.")}</div>}
           </SettingsSection>}
 
-          {setting === "Mandates" && <SettingsSection id="settings-mandates" title="Mandates" description="Authorize automatic payments to a saved recipient within a capped budget.">
+          {setting === "Mandates" && <SettingsSection id="settings-mandates" title={t("Mandates")} description={t("Authorize automatic payments to a saved recipient within a capped budget.")}>
             {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm mandate in wallet", async (form) => {
               const payee = addressOf(String(form.get("payee")));
               if (form.get("action") === "revoke") {
@@ -853,17 +860,17 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               const expiry = (await reader.getBlock({ blockTag: "latest" })).timestamp + 86400n;
               await send(account, encodeFunctionData({ abi: accountAbi, functionName: "setMandate",
                 args: [payee, cap, budget, expiry] }));
-            })}><Field name="payee" label="Saved recipient address" placeholder="0x…" />
-              <label className="field"><span>Action</span><select name="action"><option value="set">Set a 24-hour mandate</option><option value="revoke">Revoke mandate</option></select></label>
-              <div className="field-grid"><Field name="cap" label="Per-payment cap (USDT0)" defaultValue="0" numeric />
-                <Field name="budget" label="Total budget (USDT0)" defaultValue="0" numeric /></div>
-              <button className="primary" disabled={!!busy}>Confirm in wallet</button></form>
-              : <div className="set-card workspace-note">Only the account owner can create or revoke mandates.</div>}
+            })}><Field name="payee" label={t("Saved recipient address")} placeholder="0x…" />
+              <label className="field"><span>{t("Action")}</span><select name="action"><option value="set">{t("Set a 24-hour mandate")}</option><option value="revoke">{t("Revoke mandate")}</option></select></label>
+              <div className="field-grid"><Field name="cap" label={t("Per-payment cap (USDT0)")} defaultValue="0" numeric />
+                <Field name="budget" label={t("Total budget (USDT0)")} defaultValue="0" numeric /></div>
+              <button className="primary" disabled={!!busy}>{t("Confirm in wallet")}</button></form>
+              : <div className="set-card workspace-note">{t("Only the account owner can create or revoke mandates.")}</div>}
           </SettingsSection>}
 
-          {setting === "Agent" && <SettingsSection id="settings-agent" title="Agent" description="The designated agent can submit requests for screening.">
-            <div className="set-card set-rows"><SettingsRow title="Request-only address">
-              {snapshot ? <Link type="address" value={snapshot.agent} /> : <span className="muted">No account selected</span>}
+          {setting === "Agent" && <SettingsSection id="settings-agent" title={t("Agent")} description={t("The designated agent can submit requests for screening.")}>
+            <div className="set-card set-rows"><SettingsRow title={t("Request-only address")}>
+              {snapshot ? <Link type="address" value={snapshot.agent} /> : <span className="muted">{t("No account selected")}</span>}
             </SettingsRow></div>
             {account && isAgent && <form className="set-card" onSubmit={(event) => submit(event, "Confirm agent request in wallet", async (form) => {
               const recipient = addressOf(String(form.get("recipient")));
@@ -871,12 +878,12 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: "request",
                 args: [recipient, amount(String(form.get("amount"))), reference ? keccak256(stringToHex(reference)) : zeroHash, zeroHash] }));
               await openAccount(account); setProof(await readProof(hash)); setView("Decision log");
-            })}><h3 className="h-card">Submit a request</h3><Field name="recipient" label="Recipient address" placeholder="0x…" />
-              <Field name="amount" label="Amount (USDT0)" numeric /><Field name="reference" label="Invoice reference (hashed on submission)" />
-              <button className="primary" disabled={!!busy}>Submit for screening</button></form>}
+            })}><h3 className="h-card">{t("Submit a request")}</h3><Field name="recipient" label={t("Recipient address")} placeholder="0x…" />
+              <Field name="amount" label={t("Amount (USDT0)")} numeric /><Field name="reference" label={t("Invoice reference (hashed on submission)")} />
+              <button className="primary" disabled={!!busy}>{t("Submit for screening")}</button></form>}
           </SettingsSection>}
         </div>}
-        <footer className="footer"><span>Xing on X Layer</span><Link type="address" value={deployment.registry}>Circuit registry</Link></footer>
+        <footer className="footer"><span>{t("Xing on X Layer")}</span><Link type="address" value={deployment.registry}>{t("Circuit registry")}</Link></footer>
       </div>
     </main>
   </div>;

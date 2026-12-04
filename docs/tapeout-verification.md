@@ -10,7 +10,7 @@
 
 - OKX lists the submission deadline as 7 December 2026 at 23:59 UTC. [Event page](https://web3.okx.com/xlayer/build-x-series)
 - TAP-02 documents eval(uint256,bytes), step(uint256,bytes,bytes) returning (newState, outputs), and tapeout(bytes,uint32,uint32). Input and output widths in the draft allow up to 65,536 bits, including two-bit outputs. Pack LSB first. The draft's reported ABI and behavior verification is on BNB Smart Chain. Its publication fee is implementation-specific. [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md)
-- Fusebox's public README identifies OrderGuard on X Layer at 0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355. OKX lists USDT0 at 0x779Ded0c9e1022225f8E0630b35a9b54bE713736. These are the candidates for direct RPC checks. [Fusebox README](https://github.com/0xdopewilly/fusebox) · [OKX contracts](https://web3.okx.com/pt/onchainos/dev-docs/xlayer/developer/build-on-xlayer/contracts)
+- Initial read-only compatibility checks targeted the existing OrderGuard processor on X Layer and the USDT0 token contract. [OrderGuard address](https://www.oklink.com/x-layer/address/0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355) · [OKX contracts](https://web3.okx.com/pt/onchainos/dev-docs/xlayer/developer/build-on-xlayer/contracts)
 - Read-only Cast calls to rpc.xlayer.tech and xlayerrpc.okx.com both failed at DNS resolution from the workspace. The chain ID, bytecode, token metadata, and target processor behavior remain unverified.
 
 ## Before phase 2

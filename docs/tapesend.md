@@ -84,4 +84,4 @@ For the separate-recipient payment, Railway delivered the settled alert for requ
 
 ### Xing’s digest-verifying reader
 
-The public reader covers the display gap in the official client. For each recorded delivery, it decodes `Sent`, checks the endpoint and index, computes `keccak256(ref || keccak256(payload))`, and checks digest, sender and block against `inboxAt`. The reader reports a match only after a live read succeeds. [Verification implementation](../web/app/inbox/page.tsx) · [Public inbox](https://xing-psi-blond.vercel.app/inbox)
+The public reader covers the display gap in the official client. For each recorded delivery, it decodes `Sent`, checks the endpoint and index, computes `keccak256(ref || keccak256(payload))`, and checks digest, sender and block against `inboxAt`. The reader reports a match only after a live read succeeds. [Verification implementation](../web/app/inbox/screen.tsx) · [Public inbox](https://xing-psi-blond.vercel.app/inbox)

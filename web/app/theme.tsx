@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "./locale";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 export const themes = ["light", "dark", "system"] as const;
@@ -72,7 +73,8 @@ export function ThemeIcon({ light }: { light: boolean }) {
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { light, setThemePreference } = useTheme();
-  const label = light ? "Switch to dark theme" : "Switch to light theme";
+  const { t } = useLocale();
+  const label = t(light ? "Switch to dark theme" : "Switch to light theme");
   return <button type="button" className={className} aria-label={label} title={label} onClick={() => setThemePreference(light ? "dark" : "light")}>
     <ThemeIcon light={light} />
   </button>;

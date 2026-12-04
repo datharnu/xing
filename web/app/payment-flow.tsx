@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LocalLink as Link, useLocale } from "./locale";
 import { useState } from "react";
 
 export default function PaymentFlow({ requestAmount, ruleCount, settledAmount }: {
@@ -8,6 +8,7 @@ export default function PaymentFlow({ requestAmount, ruleCount, settledAmount }:
   ruleCount: number;
   settledAmount: string;
 }) {
+  const { t } = useLocale();
   const stages = [
     { title: "Request", headline: "Give the agent permission to ask.", description: "The agent submits a recipient and an amount. The USDT0 is held in the owner’s Xing account.", label: "Requested", value: requestAmount, href: "/app?demo=1#trust", link: "Open the recorded request" },
     { title: "Screen", headline: "Check the request against the rules.", description: "TapeOut checks the payee, limits, and recent activity. The owner’s hard caps always apply.", label: "Rules evaluated", value: String(ruleCount), href: "/app?demo=1#trust", link: "Inspect the rules" },
@@ -19,19 +20,19 @@ export default function PaymentFlow({ requestAmount, ruleCount, settledAmount }:
   const stage = stages[step];
 
   return <>
-    <div className="flow-steps" role="group" aria-label="Payment steps">
+    <div className="flow-steps" role="group" aria-label={t("Payment steps")}>
       {stages.map(({ title }, index) => <button key={title} type="button" aria-pressed={step === index}
         aria-controls="payment-flow-evidence" onClick={() => setStep(index)}>
-        <span className="mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{title}
+        <span className="mono" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{t(title)}
       </button>)}
     </div>
     <div className="flow-stage" id="payment-flow-evidence">
       <div>
-        <h3>{stage.headline}</h3>
-        <p>{stage.description}</p>
-        <Link href={stage.href}>{stage.link} <span aria-hidden="true">↗</span></Link>
+        <h3>{t(stage.headline)}</h3>
+        <p>{t(stage.description)}</p>
+        <Link href={stage.href}>{t(stage.link)} <span aria-hidden="true">↗</span></Link>
       </div>
-      <dl><div><dt>{stage.label}</dt><dd className="mono">{stage.value}</dd></div></dl>
+      <dl><div><dt>{t(stage.label)}</dt><dd className="mono">{t(stage.value)}</dd></div></dl>
     </div>
   </>;
 }

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ThemeProvider } from "./theme";
-import "lenis/dist/lenis.css";
-import "./styles.css";
+import SiteLayout from "../site-layout";
 
 export const metadata: Metadata = {
   title: "Xing · Payment console",
@@ -10,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><ThemeProvider>{children}</ThemeProvider></body></html>;
+  return <SiteLayout locale="en">{children}</SiteLayout>;
 }
