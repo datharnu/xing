@@ -33,11 +33,11 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Xing gives agents a request key](#xing-gives-agents-a-request-key)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
 - [From payment request to receipt](#from-payment-request-to-receipt)
+- [What each key can do](#what-each-key-can-do)
+- [Why the account works this way](#why-the-account-works-this-way)
 - [Four controls that shape a payment](#four-controls-that-shape-a-payment)
 - [Verify a result on X Layer](#verify-a-result-on-x-layer)
 - [Built on TapeOut](#built-on-tapeout)
-- [What each key can do](#what-each-key-can-do)
-- [What was built when](#what-was-built-when)
 - [What you can try today](#what-you-can-try-today)
 - [What Xing leaves out by design](#what-xing-leaves-out-by-design)
 - [Current limits](#current-limits)
@@ -118,6 +118,38 @@ The account records circuit inputs and prior latch state in `Decision` events an
 - **Herald** is the contract that checks the alert against Xing’s recorded request state before posting it through TapeSend.
 - **Base unit** is the smallest indivisible amount of a token. USDT0 uses six decimal places, so one base unit is 0.000001 USDT0.
 
+## What each key can do
+
+| Actor | What it can do | What the evidence establishes |
+| --- | --- | --- |
+| Agent key | Submit a recipient and amount to the account. | The account accepts requests from its configured agent. A request can trigger automatic payment only through the account's eligibility checks. [Request code](src/XingAccount.sol#L191-L237) |
+| Owner key | Set spending rules, approve or reject pending requests, and withdraw account funds. | The contract checks owner authority on these calls. [Account code](src/XingAccount.sol) · [Permission invariant](docs/VERIFY.md) |
+| Xing account | Hold USDT0, evaluate rules through TapeOut, and execute qualifying settlements. | The registry pins the published circuit hashes, and the account checks settlement against the recorded payment. [Registry and account code](src/) · [Circuit publication](deployments/xlayer.json) |
+| Crier key | Submit an alert through the restricted herald. | The herald restricts the caller and checks the payload against the recorded request before posting to TapeSend. [Herald code](src/XingCrierHerald.sol) · [Delivery evidence](docs/tapesend.md) |
+
+The [SDK and MCP tools](docs/agent-integration.md) submit requests and read receipts. The [web console](web/) supports owner actions and public inspection. [DeWEB](deweb/) packages the wallet-free replay for TapeKit.
+
+<details>
+<summary><strong>Mainnet addresses and decision records</strong></summary>
+
+X Layer mainnet, chain **196**.
+
+- [Circuit registry](https://www.oklink.com/x-layer/address/0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c) · `0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c`
+- [Xing factory](https://www.oklink.com/x-layer/address/0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88) · `0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88`
+- [Demo account](https://www.oklink.com/x-layer/address/0xc4caddfec442d6de398e54edebd43c22cef02a5b) · `0xc4caddfec442d6de398e54edebd43c22cef02a5b`
+
+The original [mainnet demo journal](deployments/xlayer-demo.json) contains six requests and three separate manual settlements. One settlement ran automatically inside its request transaction. Of the 255 replayed evaluations, 208 were Match Verifier evaluations across four settlements. The `Decision` event carries the inputs and prior latch state. `LatchState` carries the validated next state. [Verification notes](docs/tapeout-verification.md)
+
+</details>
+
+<a id="what-was-built-when"></a>
+
+## Why the account works this way
+
+1. **Keep payment authority in the account.** The agent submits requests. The account holds USDT0 and the owner controls spending permissions, manual approval, and withdrawals. This split was implemented on 3 December 2026. [Request and settlement commit](https://github.com/datharnu/xing/commit/a268a0f)
+2. **Pin the checks and record state changes.** Xing started with circuit specs and a rehearsal on 3 December 2026, then added stateful screening and replay the same day. Recording the inputs and latch values lets a reader repeat the checks at the original block. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248) · [Stateful screening and replay commit](https://github.com/datharnu/xing/commit/896de6d)
+3. **Deliver alerts separately from payments.** The payment outcome is recorded by the account. A separate relay sends status alerts from those records. The hosted relay was added on 3 December 2026, and the alert and DeWEB replay verification was recorded on 4 December. [Relay commit](https://github.com/datharnu/xing/commit/7d044c1) · [Verification commit](https://github.com/datharnu/xing/commit/5dc842a)
+
 <a id="what-makes-xing-different"></a>
 
 ## Four controls that shape a payment
@@ -147,7 +179,7 @@ The published DeWEB page covers requests #1–#6 and the three separate settleme
 
 | Feature | What Xing uses it for |
 | --- | --- |
-| Circuits | Encodes spending limits, repeat invoices, payee risk, trust, freezes, and transfer matching. |
+| Circuits | Encode spending limits, repeat invoices, payee risk, trust, freezes, and transfer matching. |
 | Processor | Runs the published circuits on X Layer during screening and settlement. |
 | TapeSend | Delivers pending, blocked, and settled alerts to the owner’s inbox. |
 | DeWEB | Publishes the recorded replay page on X Layer. |
@@ -176,39 +208,6 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 | 7 | Velocity Guard | How many requests arrived in the current window |
 | 8 | Trust Ladder | How clean payments, anomalies, and rejections change payee trust |
 | 9 | Panic Latch | Whether consecutive blocks should freeze the account |
-
-## What each key can do
-
-| Actor | What it can do | What the evidence establishes |
-| --- | --- | --- |
-| Agent key | Submit a recipient and amount to the account. | The account accepts requests from its configured agent. A request can trigger automatic payment only through the account's eligibility checks. [Request code](src/XingAccount.sol#L191-L237) |
-| Owner key | Set spending rules, approve or reject pending requests, and withdraw account funds. | The contract checks owner authority on these calls. [Account code](src/XingAccount.sol) · [Permission invariant](docs/VERIFY.md) |
-| Xing account | Hold USDT0, evaluate rules through TapeOut, and execute qualifying settlements. | The registry pins the published circuit hashes, and the account checks settlement against the recorded payment. [Registry and account code](src/) · [Circuit publication](deployments/xlayer.json) |
-| Crier key | Submit an alert through the restricted herald. | The herald restricts the caller and checks the payload against the recorded request before posting to TapeSend. [Herald code](src/XingCrierHerald.sol) · [Delivery evidence](docs/tapesend.md) |
-
-The [SDK and MCP tools](docs/agent-integration.md) submit requests and read receipts. The [web console](web/) supports owner actions and public inspection. [DeWEB](deweb/) packages the wallet-free replay for TapeKit.
-
-<details>
-<summary><strong>Mainnet addresses and decision records</strong></summary>
-
-X Layer mainnet, chain **196**.
-
-- [Circuit registry](https://www.oklink.com/x-layer/address/0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c) · `0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c`
-- [Xing factory](https://www.oklink.com/x-layer/address/0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88) · `0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88`
-- [Demo account](https://www.oklink.com/x-layer/address/0xc4caddfec442d6de398e54edebd43c22cef02a5b) · `0xc4caddfec442d6de398e54edebd43c22cef02a5b`
-
-The original [mainnet demo journal](deployments/xlayer-demo.json) contains six requests and three separate manual settlements. One settlement ran automatically inside its request transaction. Of the 255 replayed evaluations, 208 were Match Verifier evaluations across four settlements. The `Decision` event carries the inputs and prior latch state. `LatchState` carries the validated next state. [Verification notes](docs/tapeout-verification.md)
-
-</details>
-
-## What was built when
-
-| Date | Git milestone |
-| --- | --- |
-| 3 Dec 2026 | [First commit: circuit specs and rehearsal](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248) |
-| 3 Dec 2026 | [Request and settlement contracts](https://github.com/datharnu/xing/commit/a268a0f) and [stateful screening and replay](https://github.com/datharnu/xing/commit/896de6d) |
-| 3 Dec 2026 | [Mainnet deployment](https://github.com/datharnu/xing/commit/acad21e), [payment scenarios](https://github.com/datharnu/xing/commit/14c2b38), and [agent tools](https://github.com/datharnu/xing/commit/16f4051) |
-| 3–4 Dec 2026 | [Hosted TapeSend relay](https://github.com/datharnu/xing/commit/7d044c1) and [alert and DeWEB replay verification](https://github.com/datharnu/xing/commit/5dc842a) |
 
 ## What you can try today
 
@@ -270,7 +269,7 @@ Use Git and Node.js 22 for the console. Install Python 3 and Foundry for the che
 
    Foundry needs a cached Solidity compiler for offline runs. On a fresh setup, run `forge test` with network access to fetch the compiler. See the [assurance notes](docs/ASSURANCE.md) for expected coverage and the [fork rehearsal](docs/separate-recipient.md) for testing against the deployed processor on a local Anvil fork.
 
-4. **Try the agent tools.** Build the SDK and MCP server from the clone, then use the read-only receipt example in the [agent quickstart](docs/agent-integration.md#60-second-quickstart).
+4. **Try the agent tools.** Build the SDK and MCP server from the clone, then configure the MCP client for the demo account and call `xing_status` for request `1`. [Local packages](docs/agent-integration.md#60-second-quickstart) · [Read-only MCP setup](docs/agent-integration.md#mcp)
 
 ## Find the code and evidence
 
