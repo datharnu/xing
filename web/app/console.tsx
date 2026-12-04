@@ -1,6 +1,7 @@
 "use client";
 
 import Overview from "./overview";
+import WalletDialog, { WalletIcon } from "./wallet-dialog";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
@@ -8,7 +9,7 @@ import {
   getAddress, money, names, payments, reader, readProof, replay, short, statuses, token,
   tokenAbi, write, zeroAddress, type Payment, type Proof,
 } from "../lib/chain";
-import { discoverWallets, DISCONNECTED, noWalletError, requestWalletAddress, WALLET_KEY, type WalletOption } from "../lib/wallet";
+import { discoverWallets, DISCONNECTED, WALLET_KEY, type WalletOption } from "../lib/wallet";
 
 type View = "Overview" | "Requests" | "Decision log" | "Account";
 type Snapshot = Awaited<ReturnType<typeof accountSnapshot>>;
@@ -162,9 +163,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
   const [setting, setSetting] = useState<Setting>("Account");
   const [wallet, setWallet] = useState<Address>();
   const [walletOption, setWalletOption] = useState<WalletOption>();
-  const [walletChoices, setWalletChoices] = useState<WalletOption[]>([]);
   const [walletMenu, setWalletMenu] = useState(false);
-  const walletMenuRoot = useRef<HTMLDivElement>(null);
   const walletButton = useRef<HTMLButtonElement>(null);
   const connection = useRef<{ address: Address; option: WalletOption } | null>(null);
   const walletRevision = useRef(0);
@@ -321,7 +320,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     ++walletRevision.current;
     connection.current = null;
     window.sessionStorage.setItem(WALLET_KEY, DISCONNECTED);
-    setWallet(undefined); setWalletOption(undefined); setWalletChoices([]); setWalletMenu(false);
+    setWallet(undefined); setWalletOption(undefined); setWalletMenu(false);
     clearWorkspace();
     setDemoMode(false);
     window.history.replaceState(null, "", "?workspace=1");
@@ -345,19 +344,6 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     if (active && option) await loadWallet(getAddress(active), option);
   }
 
-  async function connect(choice?: WalletOption) {
-    const choices = choice ? [choice] : await discoverWallets();
-    if (!choices.length) throw noWalletError();
-    if (choices.length > 1) {
-      setWalletChoices(choices);
-      setWalletMenu(true);
-      return;
-    }
-    const option = choices[0];
-    const address = await requestWalletAddress(option);
-    await loadWallet(getAddress(address), option);
-  }
-
   async function loadWallet(active: Address, option: WalletOption) {
     const previous = connection.current;
     const changed = previous && (previous.address !== active || previous.option.id !== option.id);
@@ -365,7 +351,11 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
     const stillActive = () => revision === walletRevision.current;
     connection.current = { address: active, option };
     window.sessionStorage.setItem(WALLET_KEY, option.id);
-    setWallet(active); setWalletOption(option); setWalletChoices([]); setWalletMenu(false);
+    setWallet(active); setWalletOption(option);
+    if (changed && !demoMode && account && (active === snapshot?.owner || active === snapshot?.agent)) {
+      await openAccount(account, false, stillActive);
+      return;
+    }
     if (changed || demoMode) {
       clearWorkspace();
       setDemoMode(false);
@@ -413,25 +403,6 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
       provider.removeListener?.("disconnect", disconnectWallet);
     };
   }, [walletOption]);
-
-  useEffect(() => {
-    if (!walletMenu) return;
-    const outside = (event: PointerEvent) => {
-      if (event.target instanceof Node && !walletMenuRoot.current?.contains(event.target)) setWalletMenu(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setWalletMenu(false);
-        walletButton.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [walletMenu]);
 
   async function switchPage(next: bigint) {
     if (!account || !snapshot) return;
@@ -530,6 +501,12 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
   }
 
   return <div className="shell" data-collapsed={collapsed}>
+    {walletMenu && <WalletDialog onClose={() => setWalletMenu(false)} onConnect={(address, option) => loadWallet(getAddress(address), option)}
+      connection={wallet ? { address: wallet, option: walletOption } : undefined}
+      accountActions={<div className="wallet-dialog-actions">
+        <button type="button" className="secondary" onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
+        <button type="button" className="quiet" onClick={disconnectWallet}>Disconnect</button>
+      </div>} />}
     <aside className="sidebar desktop-sidebar" aria-label="App navigation">{sidebarContent(false)}</aside>
     <dialog className="sidebar mobile-sidebar" ref={navigation} aria-label="App navigation"
       onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
@@ -567,32 +544,14 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
         <div className="top-actions"><Badge tone="good"><i />X Layer <span className="wide">mainnet</span></Badge>
           <button type="button" className="icon-button top-search" aria-label="Search Xing" onClick={() => { setError(""); search.current?.showModal(); }}><Icon name="search" /></button>
           {demoMode ? <a className="wallet" href="/app"><Icon name="wallet" />My workspace</a>
-            : <div className="wallet-control" ref={walletMenuRoot}>
-              <button type="button" ref={walletButton} className="wallet" disabled={!!busy} aria-expanded={walletMenu}
-                aria-controls="wallet-actions" onClick={() => wallet ? setWalletMenu(!walletMenu) : void run("Connecting wallet", () => connect())}>
-                <Icon name="wallet" />{wallet ? short(wallet) : "Connect wallet"}
-              </button>
-              {walletMenu && <div className="wallet-actions" id="wallet-actions" aria-label="Wallet actions">
-                {wallet && <><div className="wallet-current"><strong>{walletOption?.name}</strong><span className="mono">{short(wallet)}</span></div>
-                  <button type="button" disabled={!!busy} onClick={() => void run("Switching wallet account", switchWalletAccount)}>Switch account</button>
-                  <button type="button" disabled={!!busy} onClick={() => void run("Finding wallets", async () => {
-                    const choices = await discoverWallets();
-                    if (choices.length < 2) throw new Error("Only one browser wallet is available. Switch accounts in that wallet or enable another extension.");
-                    setWalletChoices(choices.filter((option) => option.id !== walletOption?.id));
-                  })}>Use another wallet</button>
-                  <button type="button" className="wallet-disconnect" disabled={!!busy} onClick={disconnectWallet}>Disconnect wallet</button></>}
-                {walletChoices.map((option) => <button type="button" key={option.id} disabled={!!busy}
-                  onClick={() => void run("Connecting wallet", () => connect(option))}>{option.name}</button>)}
-              </div>}
-            </div>}</div>
+            : <button type="button" ref={walletButton} className="wallet" disabled={!!busy} aria-haspopup="dialog"
+                aria-expanded={walletMenu} onClick={() => setWalletMenu(true)}>
+                {wallet ? <WalletIcon option={walletOption} /> : <Icon name="wallet" />}{wallet ? short(wallet) : "Connect wallet"}
+              </button>}</div>
       </header>
       {view === "Overview" && <section className="account-masthead" aria-labelledby="account-title">
-        <div className="account-cover">
-          <span className="cover-cut" aria-hidden="true" />
-          <div className="cover-meta"><Badge><Icon name="shield" />{deployment.circuits.length} on-chain circuits</Badge><Badge>X Layer</Badge></div>
-        </div>
         <div className="identity-wrap">
-          <div className="identity-avatar" aria-hidden="true"><span className="identity-mark" /><span className="identity-lock"><Icon name="shield" /></span></div>
+          <div className="identity-avatar" aria-hidden="true"><span className="identity-mark" /></div>
           <div className="identity">
             <div className="identity-title"><h1 id="account-title">Xing payments</h1><span>USDT0</span></div>
             <div className="identity-actions">
@@ -615,8 +574,8 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
       <div className={`workspace${view === "Account" ? " set-page" : ""}`}>
         {view !== "Overview" && view !== "Account" && <div className="chead">
           <div className="chead-id"><span className="identity-mark" aria-hidden="true" /><div>
-            <div className="name"><h1>Xing payments</h1><span className="covenant-label">USDT0</span></div>
-            <p className="covenant-note">{demoMode ? "Read-only mainnet demo" : account ? short(account) : "Account setup"}</p>
+            <div className="name"><h1>{view === "Requests" ? "Payment requests" : "Decision log"}</h1></div>
+            <p className="covenant-note">{view === "Requests" ? "Review the agent’s requests and see which payments went through." : "Inspect the rules that ran and replay their results on X Layer."}</p>
           </div></div>
           {view === "Requests" && snapshot && account && <button className="secondary" disabled={!!busy}
             onClick={() => void run("Refreshing requests", () => openAccount(account, demoMode))}>Refresh requests</button>}
@@ -744,7 +703,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
           {setting === "Account" && <>
             <SettingsSection id="settings-wallet" title="Wallet" description="The wallet you use to authorize transactions in Xing.">
               {wallet && !demoMode ? <div className="set-card set-wallet">
-                <div className="set-wallet-id"><span className="identity-mark" aria-hidden="true" />
+                <div className="set-wallet-id"><WalletIcon option={walletOption} />
                   <div><Link type="address" value={wallet}><span className="mono">{wallet}</span></Link>
                     <span className="covenant-note">Connected with {walletOption?.name ?? "a browser wallet"}</span></div>
                 </div>
@@ -760,7 +719,7 @@ export default function Console({ demo, initialMode }: { demo: Demo; initialMode
                 <div><p className="h-card">{demoMode ? "Read-only demo" : "No wallet connected"}</p>
                   <p className="covenant-note">{demoMode ? "You can inspect the demo account without signing in." : "Connect a browser wallet to create or manage a Xing account."}</p></div>
                 {demoMode ? <a className="secondary" href="/app">My workspace</a>
-                  : <button className="primary" disabled={!!busy} onClick={() => void run("Connecting wallet", connect)}><Icon name="wallet" />Connect</button>}
+                  : <button className="primary" disabled={!!busy} onClick={() => setWalletMenu(true)}><Icon name="wallet" />Connect</button>}
               </div>}
             </SettingsSection>
 

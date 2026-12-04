@@ -7,14 +7,14 @@ export type InjectedWallet = EIP1193Provider & {
   removeListener?: (event: string, listener: Listener) => void;
 };
 
-export type WalletOption = { id: string; name: string; provider: InjectedWallet };
+export type WalletOption = { id: string; name: string; provider: InjectedWallet; icon?: string };
 
 export const WALLET_KEY = "xing-wallet-provider";
 export const DISCONNECTED = "disconnected";
 
 export async function discoverWallets(): Promise<WalletOption[]> {
   const browser = window as Window & {
-    ethereum?: InjectedWallet;
+    ethereum?: InjectedWallet & { isMetaMask?: boolean };
     okxwallet?: InjectedWallet;
   };
   const options: WalletOption[] = [];
@@ -25,10 +25,15 @@ export async function discoverWallets(): Promise<WalletOption[]> {
   };
   const announce = (event: Event) => {
     const detail = (event as CustomEvent<{
-      info?: { rdns?: string; name?: string }; provider?: InjectedWallet;
+      info?: { rdns?: string; name?: string; icon?: string }; provider?: InjectedWallet;
     }>).detail;
     if (detail?.provider && detail.info?.rdns && detail.info.name) {
-      add({ id: detail.info.rdns, name: detail.info.name, provider: detail.provider });
+      const icon = detail.info.icon;
+      add({
+        id: detail.info.rdns, name: detail.info.name, provider: detail.provider,
+        icon: typeof icon === "string" && icon.length <= 128_000
+          && /^data:image\/(?:png|jpeg|webp|svg\+xml)(?:;[^,]*)?,/i.test(icon) ? icon : undefined,
+      });
     }
   };
   browser.addEventListener("eip6963:announceProvider", announce);
@@ -39,12 +44,8 @@ export async function discoverWallets(): Promise<WalletOption[]> {
     browser.removeEventListener("eip6963:announceProvider", announce);
   }
   if (browser.okxwallet) add({ id: "browser.okx", name: "OKX Wallet", provider: browser.okxwallet });
-  if (browser.ethereum) add({ id: "browser.ethereum", name: "Browser wallet", provider: browser.ethereum });
+  if (browser.ethereum) add({ id: "browser.ethereum", name: browser.ethereum.isMetaMask ? "MetaMask" : "Browser wallet", provider: browser.ethereum });
   return options;
-}
-
-export function noWalletError() {
-  return new Error("Open Xing in your wallet’s browser or enable a browser wallet extension.");
 }
 
 export async function requestWalletAddress(option: WalletOption): Promise<string> {

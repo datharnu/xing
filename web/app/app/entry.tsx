@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import SiteHeader from "../site-header";
+import WalletDialog from "../wallet-dialog";
+import { WALLET_KEY } from "../../lib/wallet";
 
 export default function Entry() {
+  const router = useRouter();
+  const [showWallets, setShowWallets] = useState(false);
   return <div className="site">
     <SiteHeader entry />
     <main className="site-entry">
@@ -14,13 +22,17 @@ export default function Entry() {
           <p>Browse real mainnet requests, settlement receipts, and TapeOut replays. No wallet required.</p>
           <span className="site-button site-primary">Open live demo <span aria-hidden="true">→</span></span>
         </Link>
-        <Link className="entry-card" href="/app?workspace=1" aria-labelledby="entry-workspace">
+        <button type="button" className="entry-card" aria-labelledby="entry-workspace" aria-haspopup="dialog" onClick={() => setShowWallets(true)}>
           <span className="entry-indicator">Your wallet</span>
-          <h2 id="entry-workspace">My workspace</h2>
-          <p>Open your workspace, then connect your wallet to review requests and sign payments.</p>
-          <span className="site-button site-secondary">Open workspace <span aria-hidden="true">→</span></span>
-        </Link>
+          <span className="entry-card-title" id="entry-workspace">My workspace</span>
+          <span className="entry-card-description">Connect your wallet to review requests and sign payments.</span>
+          <span className="site-button site-secondary">Connect wallet <span aria-hidden="true">→</span></span>
+        </button>
       </div>
     </main>
+    {showWallets && <WalletDialog onClose={() => setShowWallets(false)} onConnect={(_address, option) => {
+      window.sessionStorage.setItem(WALLET_KEY, option.id);
+      router.push("/app?workspace=1");
+    }} />}
   </div>;
 }

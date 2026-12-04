@@ -136,24 +136,6 @@ small { font-size: 12px; }
 .quiet { background: transparent; border-color: transparent; color: var(--muted); }
 .workspace { max-width: 1260px; margin: 0 auto; padding: 24px 32px 26px; display: grid; gap: 20px; }
 .account-masthead { position: relative; }
-.account-cover {
-  position: relative; isolation: isolate; height: 216px; overflow: hidden;
-  background: radial-gradient(58% 141% at 87% -15%, #75dce7 0%, transparent 66%),
-    radial-gradient(44% 130% at 13% 126%, #28b769 0%, transparent 67%),
-    radial-gradient(40% 100% at 61% 42%, #83cc4eaf 0%, transparent 71%),
-    linear-gradient(116deg, #163c27, #1e565a);
-}
-.account-cover::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: repeating-radial-gradient(circle at 83% 134%, transparent 0 27px, #ffffff19 27px 28px);
-  mask-image: linear-gradient(90deg, transparent 19%, #000 64%);
-}
-.cover-cut { position: absolute; left: 0; bottom: -1px; height: 74px; width: 340px; background: var(--canvas);
-  clip-path: path("M0 74 V34 Q0 0 34 0 H211 C252 0 271 18 288 40 C304 61 319 74 340 74 Z");
-}
-.cover-meta { position: absolute; bottom: 15px; right: 19px; display: flex; gap: 6px; }
-.cover-meta .badge { min-height: 24px; border-radius: 99px; background: #08090b88; border-color: #ffffff2b; color: var(--ink); }
-.cover-meta svg { width: 13px; height: 13px; }
 .identity-wrap { position: relative; max-width: 1260px; margin: 0 auto; padding: 0 32px; }
 .identity-avatar { position: relative; display: grid; place-items: center; width: 104px; height: 104px; margin-top: -78px;
   border-radius: 50%; background: var(--canvas); padding: 6px; }
@@ -163,8 +145,6 @@ small { font-size: 12px; }
 .identity-mark::before, .identity-mark::after { content: ""; position: absolute; top: 22%; left: 45%; width: 10%; height: 56%;
   border-radius: 5px; background: #0e2824; transform: rotate(45deg); }
 .identity-mark::after { transform: rotate(-45deg); }
-.identity-lock { position: absolute; bottom: 4px; right: 0; display: grid; place-items: center; width: 34px; height: 34px;
-  border: 3px solid var(--canvas); border-radius: 10px; color: #16181c; background: #f3f4f6; }
 .identity { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 20px; padding: 15px 0 0;
   animation: enter 260ms var(--ease) both; }
 .identity-title, .identity-actions, .identity-status, .identity-status > span:last-child { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -241,9 +221,6 @@ dd, .notice { overflow-wrap: anywhere; }
 @media (max-width: 810px) {
   .workspace, .identity-wrap { padding-left: 16px; padding-right: 16px; }
   .columns { grid-template-columns: 1fr; }
-  .account-cover { height: 150px; }
-  .cover-cut { width: 220px; height: 52px; clip-path: path("M0 52 V20 Q0 0 20 0 H123 C152 0 166 13 186 33 C200 47 210 52 220 52 Z"); }
-  .cover-meta { display: none; }
   .identity-avatar { width: 84px; height: 84px; margin-top: -60px; }
   .identity-title h1 { font-size: 32px; }
   .identity-title > span { font-size: 17px; }
@@ -256,7 +233,6 @@ dd, .notice { overflow-wrap: anywhere; }
   .wallet { padding: 5px 8px; font-size: 12px; }
   .wallet svg { display: none; }
   .workspace { padding-top: 20px; gap: 15px; }
-  .identity-lock { width: 29px; height: 29px; bottom: 1px; }
   .identity { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 10px; }
   .identity-actions { grid-row: 4; }
   .identity p { font-size: 13px; }
@@ -352,11 +328,11 @@ dd, .notice { overflow-wrap: anywhere; }
 .entry-grid { position: relative; width: min(720px, 100%); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
 .entry-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 23px; border-radius: 18px;
   border: 1px solid var(--site-line); background: var(--site-bg); }
-.entry-card h2 { font: 500 26px/1.12 "Inter Display", var(--sans); letter-spacing: -.035em; }
-.entry-card p { color: var(--site-muted); margin-bottom: 7px; }
+.entry-card h2, .entry-card-title { font: 500 26px/1.12 "Inter Display", var(--sans); letter-spacing: -.035em; }
+.entry-card p, .entry-card-description { color: var(--site-muted); margin-bottom: 7px; }
 .entry-card .site-button { margin-top: auto; }
 .entry-card:hover, .entry-card:focus-visible { border-color: var(--site-blue); }
-.entry-card:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.entry-card:hover :is(h2, .entry-card-title) { text-decoration: underline; text-underline-offset: 4px; }
 .entry-indicator { color: var(--site-muted); font-size: 12px; background: var(--site-surface); padding: 3px 7px; border-radius: 6px; }
 @media (max-width: 810px) {
   .site-nav-inner { padding-inline: 16px; }
@@ -380,16 +356,6 @@ dd, .notice { overflow-wrap: anywhere; }
   .site-entry { padding: 48px 16px 36px; gap: 22px; }
 }
 
-.wallet-control { position: relative; }
-.wallet-actions { position: absolute; top: calc(100% + 7px); right: 0; width: min(240px, calc(100vw - 24px));
-  padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink);
-  box-shadow: 0 14px 30px #08090b40; }
-.wallet-current { display: grid; gap: 1px; padding: 6px 9px 8px; border-bottom: 1px solid var(--line); }
-.wallet-current .mono { font-size: 12px; color: var(--muted); }
-.wallet-actions button { display: block; width: 100%; min-height: 44px; border: 0; border-radius: 8px;
-  background: transparent; padding: 7px 9px; text-align: left; }
-.wallet-actions button:hover:not(:disabled), .wallet-actions button:focus-visible { background: var(--surface); }
-.wallet-actions .wallet-disconnect { color: var(--bad); }
 
 /* Covenant product primitives for the account overview and payment ledger. */
 .card-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
@@ -595,3 +561,93 @@ dd, .notice { overflow-wrap: anywhere; }
   .judge-card .site-actions { gap: 8px; }
   .judge-more li a { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* Workspace surfaces and controls */
+.shell { --workspace-border: var(--line-strong); --workspace-card: var(--panel); font-variant-numeric: tabular-nums; }
+.shell .desktop-sidebar { padding-top: 20px; }
+.shell .sidebar-nav [aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: inset 2px 0 var(--accent); }
+.shell .sidebar-footer { border-top-color: var(--workspace-border); }
+.shell .frame { border-color: var(--workspace-border); }
+.shell .topbar { min-height: 64px; border-bottom-color: var(--line); }
+.shell .workspace { gap: 22px; }
+.shell .panel, .shell .set-card, .shell .card { border-color: var(--workspace-border); background-color: var(--workspace-card); }
+.shell .h-card, .shell .set-intro .h-sec { font-weight: 600; }
+.shell .set-head .h-page, .shell .chead-id .name h1 { font-size: clamp(25px, 3.5vw, 34px); }
+.shell .chead-id .identity-mark { width: 40px; height: 40px; }
+.shell .set-tabs [aria-current="page"]::after { background: var(--accent); }
+.shell .worktabs button:focus-visible { outline-offset: -2px; }
+.shell .secondary:hover:not(:disabled), .shell .quiet:hover:not(:disabled) { color: var(--ink); background: var(--raised); border-color: var(--workspace-border); }
+.shell .primary { background: #3457d5; }
+.shell .primary:hover:not(:disabled) { background: #2845b4; }
+.shell .external { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.shell .external:hover { text-decoration-color: currentColor; }
+.shell .proof .actions { flex-wrap: wrap; }
+.shell .account-masthead { max-width: 1260px; margin: 24px auto 0; padding: 0 32px; }
+.shell .identity-wrap { display: flex; align-items: flex-start; gap: 14px; padding: 20px; border: 1px solid var(--workspace-border); border-radius: var(--radius); background: var(--workspace-card); }
+.shell .identity-avatar { width: 54px; height: 54px; margin: 0; padding: 0; border: 0; flex: none; }
+.shell .identity { min-width: 0; flex: 1; padding: 0; }
+.shell .identity-title h1 { font-size: clamp(24px, 3vw, 34px); }
+.shell .identity-title > span { font-size: 14px; }
+.shell .identity-actions { justify-content: flex-end; }
+.shell .identity p { color: var(--muted); }
+.shell .identity-status { padding-top: 4px; }
+.shell .topbar .wallet-provider-icon { width: 28px; height: 28px; }
+.shell .topbar .wallet-provider-icon :is(img, svg) { width: 18px; height: 18px; }
+.shell .set-wallet-id > .wallet-provider-icon { width: 48px; height: 48px; }
+@media (max-width: 650px) {
+  .shell .account-masthead { margin-top: 14px; padding-inline: 12px; }
+  .shell .identity-wrap { padding: 13px; gap: 10px; }
+  .shell .identity-avatar { width: 36px; height: 36px; }
+  .shell .identity-actions { justify-content: flex-start; }
+  .shell .workspace { gap: 16px; }
+  .shell .set-card { overflow-wrap: anywhere; }
+}
+
+/* Wallet selection stays above the current workspace or entry page. */
+button.entry-card { text-align: left; width: 100%; font: inherit; }
+.wallet-dialog {
+  --picker-bg: var(--panel);
+  --picker-surface: var(--surface);
+  --picker-border: var(--line-strong);
+  --picker-ink: var(--ink);
+  --picker-muted: var(--muted);
+  --picker-accent: var(--accent);
+  width: min(448px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  border: 1px solid var(--picker-border);
+  border-radius: 20px;
+  background: var(--picker-bg);
+  color: var(--picker-ink);
+}
+.site .wallet-dialog {
+  --picker-bg: var(--site-bg);
+  --picker-surface: var(--site-surface);
+  --picker-border: var(--site-line);
+  --picker-ink: var(--site-ink);
+  --picker-muted: var(--site-muted);
+  --picker-accent: var(--site-blue);
+}
+.wallet-dialog::backdrop { background: #090c17a6; backdrop-filter: blur(5px); }
+.wallet-dialog[open] { animation: wallet-dialog-in 160ms var(--ease) both; }
+@keyframes wallet-dialog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.wallet-dialog-body { padding: clamp(16px, 5vw, 24px); display: grid; gap: 16px; }
+.wallet-dialog-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.wallet-dialog-head h2 { font: 500 24px/1.15 var(--font-display-stack); }
+.wallet-dialog-head p, .wallet-provider small, .wallet-dialog-state p { color: var(--picker-muted); margin-top: 5px; }
+.wallet-dialog-close { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border-radius: 10px; background: var(--picker-bg); border: 1px solid var(--picker-border); }
+.wallet-dialog-close:hover { background: var(--picker-surface); }
+.wallet-provider-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.wallet-provider { min-height: 58px; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 12px; text-align: left; background: var(--picker-bg); border: 1px solid var(--picker-border); border-radius: 12px; }
+.wallet-provider strong, .wallet-provider small { display: block; overflow-wrap: anywhere; }
+.wallet-provider > span:last-child { color: var(--picker-muted); }
+.wallet-provider.current { background: var(--picker-surface); }
+button.wallet-provider:hover:not(:disabled) { background: var(--picker-surface); border-color: var(--picker-accent); }
+.wallet-provider-icon { width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 10px; background: var(--picker-surface, var(--surface)); color: var(--picker-ink, var(--ink)); border: 1px solid var(--picker-border, var(--line)); flex: none; }
+.wallet-provider-icon img { display: block; object-fit: contain; border-radius: 5px; }
+.wallet-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wallet-dialog-state, .wallet-dialog-error { border: 1px solid var(--picker-border); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.wallet-dialog-error { color: var(--bad); }
+.site .wallet-dialog-error { color: #b52c3d; }
+.wallet-dialog-retry { display: inline-flex; align-items: center; min-height: 44px; border: 0; background: transparent; padding: 0; color: var(--picker-accent); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .wallet-dialog[open] { animation: none; } }
