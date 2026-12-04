@@ -14,12 +14,19 @@ Xing is built for individuals and small teams whose agents handle bills, subscri
 
 Xing uses the TapeOut factory, TAP-02 netlists, and the processor’s `eval` and `step` calls. Requests emit circuit inputs, outputs, and latch pre-state for replay. The Match Verifier runs during settlement. The mainnet processor address, all nine circuit IDs, and supporting transactions are in the [deployment section](../README.md#mainnet-deployment).
 
-Mainnet evidence covers manual approval, a live mandate with auto-pay and over-cap fallback, and earned trust dropping after an anomalous request. The recorded run replayed 255 circuit evaluations, including the Match Verifier’s byte checks. The contracts use small demo balances. There is no third-party audit.
+Mainnet evidence covers manual approval, a live mandate with auto-pay and over-cap fallback, and earned trust dropping after an anomalous request. The recorded run replayed 255 circuit evaluations, including the Match Verifier’s byte checks. Request #10 paid 0.01 USDT0 to a separate recipient, and all 60 evaluations matched during replay. The contracts use small demo balances. There is no third-party audit.
+
+[Separate-recipient settlement evidence](separate-recipient.md)
+
+TapeSend delivery is verified on chain. The official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests.
+
+[Settled #1 alert transaction](https://www.oklink.com/x-layer/tx/0x06f45343862cab927c0cb44fa6a128efc4e1c429c45104c46373eab28d561ac9) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
+
+The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Phone screenshot](evidence/phone-replay.jpg)
 
 ## Before sending the form
 
-- Verify the public access link on a real phone and in a private browser window. Open the demo and replay the trust reset without a wallet.
+- Verify the public access link in a private browser window. Open the demo and replay the trust reset without a wallet.
 - Add the video URL. Record from the [demo script](demo-script.md) and keep the finished video under three minutes.
-- Add the separate-recipient receipt once the on-chain transfer has been checked.
 - Copy the verified processor and circuit IDs from the README. Briefly disclose any planned integrations.
 - Submit through the [official Google Form](https://forms.gle/EoDNbxQ65dev1wFd9) by **7 December 2026 at 23:59 UTC**.
