@@ -41,6 +41,9 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
       <header className="judge-intro">
         <h1>Follow an agent payment</h1>
         <p>Xing lets an AI agent request a payment while the owner sets when it can go through. Follow three recorded X Layer examples to see the rules in action. No wallet needed.</p>
+        <div className="site-actions">
+          <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
+        </div>
       </header>
       <nav aria-label="Demo walkthrough">
         <ol className="judge-steps">
@@ -99,7 +102,6 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
         <div className="site-actions">
           <a className="site-button site-secondary" href="https://2-2-478.tapekit.org/">Open TapeKit replay <span aria-hidden="true">↗</span></a>
           <a className="site-button site-secondary" href={`${explorer}/address/${demoAccount}`}>View account on OKLink <span aria-hidden="true">↗</span></a>
-          <Link className="site-button site-secondary" href={`/app?account=${demoAccount}`}>Open live account <span aria-hidden="true">→</span></Link>
         </div>
       </details>
     </>}

@@ -9,7 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://xing-psi-blond.vercel.app/app?demo=1"><strong>Open the live demo ↗</strong></a>
+  <a href="https://xing-psi-blond.vercel.app/app?demo=1"><strong>Start the public demo ↗</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b">View the read-only dashboard ↗</a>
   &nbsp; · &nbsp;
   <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
   &nbsp; · &nbsp;

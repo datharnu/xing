@@ -2,7 +2,9 @@
 
 ## Access links
 
-[Live demo without a wallet](https://xing-psi-blond.vercel.app/app?demo=1) · [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) · [GitHub repository](https://github.com/datharnu/xing)
+- [Start the public demo](https://xing-psi-blond.vercel.app/app?demo=1) to replay the Trust Ladder reset, trace a payment, and verify TapeSend alerts without connecting a wallet.
+- [View the read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) to inspect the demo account balance, payment requests, and spending rules.
+- [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) · [GitHub repository](https://github.com/datharnu/xing)
 
 DeWEB name: `tape://2.2.478.tape/`
 
