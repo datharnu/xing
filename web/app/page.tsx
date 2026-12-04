@@ -39,10 +39,10 @@ export default async function Home({ searchParams }: {
         <div className="site-intro">
           <a href="#proof" className="site-announcement"><span>Live</span>X Layer mainnet · Small demo balances <b aria-hidden="true">›</b></a>
           <h1>Agents shouldn’t get a wallet.<br className="desktop-break" /> They should earn a credit line.</h1>
-          <p>Agent asks, account decides, settlement is verified, everything replays.</p>
+          <p>Xing lets agents request payments while the owner keeps custody and anyone can replay the recorded checks.</p>
           <div className="site-actions">
             <Link className="site-button site-primary" href="/app?demo=1">Try the live demo <span aria-hidden="true">→</span></Link>
-            <Link className="site-button site-secondary" href={`/app?account=${journal.steps.verifiedDemo.account}`}>View read-only dashboard <span aria-hidden="true">→</span></Link>
+            <Link href={`/app?account=${journal.steps.verifiedDemo.account}`}>View read-only dashboard</Link>
           </div>
           <div className="site-actions"><Link href="/attack">See blocked attacks</Link><Link href="/certificates">Circuit certificates</Link><Link href="/inbox">TapeSend receipt</Link></div>
         </div>
@@ -116,12 +116,22 @@ export default async function Home({ searchParams }: {
           <a className="site-button site-secondary" href={repo}>Browse the repo <span aria-hidden="true">↗</span></a>
         </div>
       </section>
+      <section className="site-section" id="glossary" aria-labelledby="glossary-heading">
+        <header><h2 id="glossary-heading">Glossary</h2></header>
+        <dl className="landing-builder-install">
+          <dt>Earned trust</dt><dd>On-chain history that can qualify a saved payee for auto-pay within owner limits.</dd>
+          <dt>Mandate</dt><dd>Permission from the owner to pay a recipient within a cap, budget and expiry.</dd>
+          <dt>Review queue</dt><dd>Requests waiting for the owner to approve or reject.</dd>
+          <dt>Receipt</dt><dd>The on-chain record of what actually settled.</dd>
+          <dt>Replay</dt><dd>Repeat circuit evaluations at the original block using the recorded inputs and states.</dd>
+        </dl>
+      </section>
     </main>
     <footer className="site-footer landing-footer">
       <div><Link href="/" className="site-brand"><span className="brand-mark" aria-hidden="true" />Xing</Link><p>Request-only agent payments on X Layer.</p></div>
       <nav aria-label="Product links"><strong>Product</strong><Link href="/app?demo=1">Public demo</Link><Link href="/app">Open app</Link><Link href="/inbox">TapeSend inbox</Link></nav>
       <nav aria-label="Evidence links"><strong>Evidence</strong><a href="https://2-2-478.tapekit.org/">DeWEB replay</a><Link href="/attack">See blocked attacks</Link><Link href="/certificates">Circuit certificates</Link></nav>
-      <nav aria-label="Builder links"><strong>Builders</strong><a href={repo}>GitHub repo</a><a href={`${repo}/blob/main/docs/agent-integration.md`}>Agent integration</a>
+      <nav aria-label="Builder links"><strong>Builders</strong><a href={repo}>GitHub repo</a><a href={`${repo}/blob/main/docs/agent-integration.md`}>Docs and quickstart</a><a href={`${repo}/issues`}>Contact via GitHub Issues</a>
         <a href={`https://www.oklink.com/x-layer/address/${launch.steps.verifiedDeployment.processor}`}>TapeOut processor</a></nav>
     </footer>
   </div>;
