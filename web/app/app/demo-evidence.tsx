@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { demoAccount, demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
 import { laterDemoRecords } from "../../lib/demo-records";
-import { explorer, money, paymentOutcomes } from "../../lib/chain";
+import { recordedAutonomy, recordedTrustTimelines, reviewedAnomalies } from "../../lib/demo-autonomy";
+import { explorer, money, paymentOutcomes, short } from "../../lib/chain";
 import { ProofView } from "../console";
 import SiteHeader from "../site-header";
 
@@ -85,6 +86,19 @@ export default function DemoEvidence({ hash }: { hash?: string }) {
             <Link className="site-button site-secondary" href={proofUrl(demoScenarios[5].proof.hash)}>Second routine settlement <span aria-hidden="true">→</span></Link>
           </div>
         </details>
+      </section>
+
+      <section className="judge-card" id="trust-history">
+        <h2>Earned trust and autonomy</h2>
+        <p>Demo scale. Based on the original recorded DeWEB scenarios.</p>
+        <p><strong>{recordedAutonomy.filter(({ automatic }) => automatic).length} of {recordedAutonomy.length}</strong> recorded settlements paid automatically.</p>
+        <p><strong>{reviewedAnomalies.length}</strong> anomalous request entered the review queue in that sample. The <a href="#hard-limit">later hard-cap block</a> is shown separately.</p>
+        {[...recordedTrustTimelines()].map(([payee, transitions]) => <div key={payee}>
+          <p className="mono" title={payee}>Payee {short(payee)}</p>
+          <ol>{transitions.map(({ before, after, hash, block }) => <li key={hash}>
+            <Link href={proofUrl(hash)}>Tier {before} → {after} at block {String(block)}</Link>
+          </li>)}</ol>
+        </div>)}
       </section>
 
       <section className="judge-card" id="payment" aria-labelledby="judge-payment-title">
