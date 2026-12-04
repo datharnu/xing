@@ -47,3 +47,5 @@ node deweb/verify-published.mjs
 `python3 -B deweb/build.py --candidate --output /tmp/xing-unpublished-candidate.html` adds the X Layer receipts for requests #8, #9 and #10 and the settlement of #10. The receipt hashes and block numbers are pinned in [candidate-transactions.json](candidate-transactions.json). The candidate is **7,903 bytes**, SHA-256 `c4985e183d4ef6eb2f401e761c5912154e58077b25d07aca3d2fc8bb28fac5cc`. These are local build measurements, separate from the published replay.
 
 The on-chain registry readback was repeated for the existing edition. Its **7,350 bytes** still match SHA-256 `0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a`. Publishing and reading back the extended candidate are outside this change because they would replace published evidence.
+
+The candidate’s four added transactions were replayed read-only against X Layer. Requests #8, #9 and #10 matched eight evaluations each, and the settlement of #10 matched 52. Those are 76 additional matches. They are not included in the published 255 count.
