@@ -38,10 +38,10 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Built on TapeOut](#built-on-tapeout)
 - [What each key can do](#what-each-key-can-do)
 - [What was built when](#what-was-built-when)
-- [Threat model and limitations](#threat-model-and-limitations)
 - [Run locally](#run-locally)
-- [What works today](#what-works-today)
-- [What Xing deliberately does not do](#what-xing-deliberately-does-not-do)
+- [What you can try today](#what-you-can-try-today)
+- [What Xing leaves out by design](#what-xing-leaves-out-by-design)
+- [Current limits](#current-limits)
 
 </details>
 
@@ -209,13 +209,6 @@ The original [mainnet demo journal](deployments/xlayer-demo.json) contains six r
 | 3 Dec 2026 | [Mainnet deployment](https://github.com/datharnu/xing/commit/acad21e), [payment scenarios](https://github.com/datharnu/xing/commit/14c2b38), and [agent tools](https://github.com/datharnu/xing/commit/16f4051) |
 | 3–4 Dec 2026 | [Hosted TapeSend relay](https://github.com/datharnu/xing/commit/7d044c1) and [alert and DeWEB replay verification](https://github.com/datharnu/xing/commit/5dc842a) |
 
-## Threat model and limitations
-
-- A compromised agent can submit requests, spend its own gas, and trigger payments already allowed by the contract. Spending rules, expiry, freezes and stored-recipient settlement constrain that authority. Keep the owner key separate.
-- A compromised crier can affect alert delivery and spend its gas. The restricted herald checks the destination, request status and message before posting. TapeSend messages are public. [Relay limits](docs/tapesend.md)
-- A missing or faulty RPC can stop live reads or replay. Judges can still open the recorded proofs and their explorer links. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1)
-- No third-party audit. Mainnet evidence uses small demo balances. The official TapeSend client has the display gap described above. The manual settlement receipts verify the transfers. **TODO:** capture and verify browser-wallet approval.
-
 ## Run locally
 
 Use Node.js 22 for the web console and Foundry for the contract tests.
@@ -245,20 +238,31 @@ XING_SETTLEMENT_REHEARSAL=1 python3 -B circuits/rehearse.py
 
 For a read-only deployment funding check, run `python3 -B circuits/deploy.py --owner 0xYOUR_PUBLIC_ADDRESS` with the public owner address. [Agent setup](docs/agent-integration.md) · [Separate-recipient rehearsal](docs/separate-recipient.md)
 
-## What works today
+## What you can try today
 
-- **Payments and replay are live on mainnet with small demo balances.** Request #10 paid **0.01 USDT0** to a recipient distinct from the owner and agent. The balance changes matched the transfer, and the recorded evaluations matched on replay across the request and settlement. [Separate-recipient proof](docs/separate-recipient.md). The owner signed a **0.01 USDT0** deposit through the web UI. [Deposit receipt](https://www.oklink.com/x-layer/tx/0x38f44e9ddda168e715cf2525a1aae4e6a171f4f5f16d5aeead1a2999f21bfe7a)
-- **Pending, blocked, and settled alerts landed.** All eight verified alerts matched the owner's stored inbox digests. Railway delivered the pending and blocked examples with the laptop relay stopped. The fallback viewer shows one example of each status and verifies its Hub digest. After a gas top-up, Railway delivered the pending alert for request #9 and the settled alert for request #10. [Pending alert](https://www.oklink.com/x-layer/tx/0x8efe30bce567b8d2f679608863372cfaeb411ce170f1cc9cc41c922e034fb98b) · [Settled alert](https://www.oklink.com/x-layer/tx/0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85) · [Fallback inbox](https://xing-psi-blond.vercel.app/inbox) · [Receipts and limits](docs/tapesend.md)
-- **You can inspect the demo without connecting a wallet.** On a physical phone, the hosted console replayed the trust reset and matched all eight circuit evaluations. [Phone screenshot](docs/evidence/phone-replay.jpg) All nine published scenarios passed in the TapeKit gateway. [Live demo](https://xing-psi-blond.vercel.app/app?demo=1) · [DeWEB evidence](deweb/README.md)
-- **The contracts have no third-party audit.** Local tests, fork rehearsals, and recorded mainnet receipts provide the current evidence. [Verification notes](docs/tapeout-verification.md)
+- **Follow a payment.** The public console shows the request, the reason it paid, waited, or was blocked, and the receipt if it settled. Request #10 paid a recipient distinct from the owner and agent. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Separate-recipient proof](docs/separate-recipient.md)
+- **Replay without a wallet.** Open the published DeWEB scenarios through TapeKit or replay a recorded request in the console. The trust reset also replayed on a physical phone. [DeWEB replay](https://2-2-478.tapekit.org/) · [Phone evidence](docs/evidence/phone-replay.jpg)
+- **Verify an alert.** Xing's inbox shows pending, blocked, and settled examples and checks their digests against the on-chain TapeSend inbox. [Open the inbox](https://xing-psi-blond.vercel.app/inbox) · [Delivery evidence](docs/tapesend.md)
 
-## What Xing deliberately does not do
+<a id="what-xing-deliberately-does-not-do"></a>
 
-- **Open circuit marketplace.** A fixed set of nine pinned circuits makes behavior easier to test, prove and reason about.
-- **Rule compiler.** Owners configure parameters on deployed checks. Generating new circuits is outside the scope of this product.
-- **Unrestricted agent execution.** The agent requests payments. Direct transfer permissions would remove the boundary Xing is built to enforce.
-- **Live fees or multi-owner teams.** These need a separate design, owner consent, and evidence. [Proposed business model](docs/BUSINESS.md)
-- **Official TapeSend client display.** The compatibility change is outside Xing’s control. The public Xing inbox verifies stored digests. [TapeSend evidence](docs/tapesend.md)
+## What Xing leaves out by design
+
+- **Open rule marketplace.** Xing uses a fixed suite of nine pinned circuits so their behavior can be tested and proven as a set. [Circuit publication and proof scope](docs/ASSURANCE.md)
+- **Rule compiler.** Owners configure the spending rules on deployed checks. Generating new circuits is outside this submission because the goal is to make the same checks verifiable across requests. [Circuit specification](docs/circuit-spec.md)
+- **Agent transfer permissions.** The request-only key keeps transfer authority with the account rules and the owner. [Permission checks](src/XingAccount.sol#L187-L241)
+- **Live fees and multi-owner approval.** Both are outside this submission because they need separate designs and verification. [Proposed business model](docs/BUSINESS.md)
+
+<a id="threat-model-and-limitations"></a>
+
+## Current limits
+
+- **Assurance.** Xing has no third-party audit. The published circuit netlists were tested and exhaustively proven against the checked-in reference functions over their finite input and latch-prestate domains. [Proof scope and threat model](docs/ASSURANCE.md)
+- **Demo scale.** Mainnet evidence uses small balances and demo or test wallets. **TODO:** add verified outside tester evidence. [Recorded deployments](deployments/xlayer-demo.json) · [Outside tester evidence slots](docs/BUSINESS.md)
+- **TapeSend client.** TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [TapeSend evidence](docs/tapesend.md)
+- **Pricing and video.** Prices are proposed and untested. The demo collects no Xing fees. The demo video has yet to be recorded. [Proposed economics](docs/BUSINESS.md) · [Video TODO](docs/submission.md)
+- **Browser signing.** The recorded browser-wallet deposit is verified. **TODO:** record and verify a browser-wallet settlement. [Signer-path evidence](docs/tapeout-verification.md#live-wallet-signing-through-the-web-ui)
+- **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the account rules. The agent cannot move funds itself, and loss is bounded by the owner's limits, mandates and hard caps. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Relay limits](docs/tapesend.md)
 
 [Compare static spend limits, session keys, pre-sign checkers and Fusebox](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
 
