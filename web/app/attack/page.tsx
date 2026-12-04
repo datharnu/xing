@@ -58,7 +58,7 @@ export default function AttackPage() {
       if (!response.ok) throw new Error(value.error);
       setCustom(value.outcome === "Unknown"
         ? `Outcome unknown at block ${value.block}. The RPC returned a candidate request ID, but could not simulate the following payment-state read.`
-        : `${value.outcome} at block ${value.block}. This is a simulated account result. The RPC response does not identify the deciding circuit.`);
+        : `${value.outcome} at block ${value.block}. ${value.rule && value.reason ? `${value.rule} · ${value.reason}` : "The RPC response does not identify the deciding circuit."} Simulated account result.`);
     } catch (failure) {
       setCustom(failure instanceof Error ? failure.message : "Simulation unavailable.");
     } finally {

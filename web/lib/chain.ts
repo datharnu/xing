@@ -1,7 +1,7 @@
 import {
   createPublicClient, createWalletClient, custom, decodeEventLog, defineChain,
   formatUnits, getAddress, http, parseAbi, parseAbiItem, parseUnits, zeroAddress,
-  type Address, type EIP1193Provider, type Hex, type TransactionReceipt,
+  type Address, type EIP1193Provider, type Hex, type Log, type TransactionReceipt,
 } from "viem";
 import manifest from "../../deployments/xlayer.json";
 
@@ -149,7 +149,7 @@ export async function findRequest(address: Address, id: bigint, toBlock: bigint)
 
 export class ProofNotFoundError extends Error {}
 
-export async function readProof(hash: Hex, client = reader): Promise<Proof> {
+export async function readProof(hash: Hex, client: Pick<typeof reader, "getTransactionReceipt" | "readContract"> = reader): Promise<Proof> {
   const receipt = await client.getTransactionReceipt({ hash });
   const proof = decodeProof(receipt, "rpc");
   const owner = await client.readContract({ address: proof.account, abi: accountAbi, functionName: "owner" });
@@ -168,13 +168,17 @@ export async function readProof(hash: Hex, client = reader): Promise<Proof> {
 
 export function decodeProof(receipt: TransactionReceipt, source: Proof["source"]): Proof {
   if (receipt.status !== "success") throw new Error("This transaction reverted.");
+  return { hash: receipt.transactionHash, block: receipt.blockNumber, source, ...decodePaymentEvents(receipt.logs) };
+}
+
+export function decodePaymentEvents(logs: readonly Log[]) {
   const decisions: Decision[] = [];
   const receipts: Proof["receipts"] = [];
   const requests: Proof["requests"] = [];
   const settlements: Proof["settlements"] = [];
   const terminal: Proof["terminal"] = [];
   let account: Address | undefined;
-  for (const raw of receipt.logs) {
+  for (const [index, raw] of logs.entries()) {
     let log;
     try { log = decodeEventLog({ abi: accountAbi, ...raw }); }
     catch { continue; }
@@ -185,7 +189,7 @@ export function decodeProof(receipt: TransactionReceipt, source: Proof["source"]
     }
     if (raw.address !== account) continue;
     if (log.eventName === "Requested") requests.push(log.args);
-    if (log.eventName === "Decision") decisions.push({ ...log.args, logIndex: raw.logIndex });
+    if (log.eventName === "Decision") decisions.push({ ...log.args, logIndex: raw.logIndex ?? index });
     if (log.eventName === "LatchState") {
       const { id, slot, nextState } = log.args;
       const prior = decisions.findLast((item) => item.id === id && item.slot === slot);
@@ -196,10 +200,10 @@ export function decodeProof(receipt: TransactionReceipt, source: Proof["source"]
     if (log.eventName === "Rejected" || log.eventName === "Expired") terminal.push({ id: log.args.id, status: log.eventName });
   }
   if (!account) throw new ProofNotFoundError("This transaction has no Xing payment evidence.");
-  return { hash: receipt.transactionHash, account, block: receipt.blockNumber, decisions, receipts, requests, settlements, terminal, source };
+  return { account, decisions, receipts, requests, settlements, terminal };
 }
 
-export function paymentOutcomes(proof: Proof) {
+export function paymentOutcomes(proof: Pick<Proof, "decisions" | "receipts" | "requests" | "settlements" | "terminal" | "terminalPayments">) {
   const settled = new Map(proof.receipts.map((receipt) => [receipt.id, receipt]));
   const intents = new Map([...proof.requests, ...proof.receipts, ...(proof.terminalPayments ?? [])].map((item) => [item.id, item]));
   return Array.from(intents.values(), (item) => {

@@ -1,6 +1,6 @@
 import { getAddress, isAddress, parseAbi, zeroAddress, zeroHash } from "viem";
 import journal from "../../../../deployments/xlayer-demo.json";
-import { accountAbi, amount } from "../../../lib/chain";
+import { accountAbi, amount, decodePaymentEvents, paymentOutcomes } from "../../../lib/chain";
 import { mainnetReader } from "../../../lib/mainnet-reader";
 
 const account = getAddress(journal.steps.verifiedDemo.account);
@@ -46,7 +46,10 @@ export async function POST(request: Request) {
         const [actualPayee, actualAmount, , status] = payment.result;
         const outcome = ([undefined, "Blocked", "Waiting for approval", "Paid"] as const)[status];
         if (actualPayee === payee && actualAmount === requested && outcome) {
-          return Response.json({ outcome, block: block.number.toString(), source: "eth_simulateV1" });
+          const logs = submitted.logs?.filter((log) => getAddress(log.address) === account);
+          const summary = logs?.length ? paymentOutcomes(decodePaymentEvents(logs))
+            .find((item) => item.id === id && item.status === outcome) : undefined;
+          return Response.json({ outcome, block: block.number.toString(), source: "eth_simulateV1", rule: summary?.rule, reason: summary?.reason });
         }
       }
     } catch {
