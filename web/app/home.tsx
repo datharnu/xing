@@ -11,6 +11,7 @@ import LandingMotion from "./landing-motion";
 import PaymentRecord from "./payment-record";
 import Research from "./research";
 import { demoScenarios } from "../lib/demo-evidence";
+import { phoneAlertReceipts } from "../lib/demo-records";
 import launch from "../../deployments/xlayer.json";
 import journal from "../../deployments/xlayer-demo.json";
 
@@ -96,6 +97,7 @@ export default async function Home({ searchParams, locale }: {
         <div className="landing-ledger-foot">
           <span>{t("Small demo balances · {0} matched evaluations", journal.steps.verifiedDemo.replayedDecisions)}</span>
           <a href="https://2-2-478.tapekit.org/">{t("Replay on DeWEB")}{" "}<span aria-hidden="true">↗</span></a>
+          <Link href="/attack#benchmark">{t("View the benchmark")}{" "}<span aria-hidden="true">→</span></Link>
         </div>
       </section>
 
@@ -125,10 +127,10 @@ export default async function Home({ searchParams, locale }: {
 
       <section data-landing-reveal className="site-section landing-commercial" id="how-it-earns" aria-labelledby="commercial-heading">
         <header><h2 id="commercial-heading">{t("How Xing would earn revenue")}</h2><p>{t("Operations teams would pay for spending controls and a review trail as their agent payment volume grows. The demo collects no Xing fees and pricing is untested.")}</p>
-          <a className="site-button site-secondary" href={`${repo}/blob/main/docs/commercial.md`}>{t("Read the commercial assumptions")}{" "}<span aria-hidden="true">↗</span></a></header>
+          <a className="site-button site-secondary" href={`${repo}/blob/main/docs/BUSINESS.md`}>{t("Read the commercial assumptions")}{" "}<span aria-hidden="true">↗</span></a></header>
         <div className="landing-editorial-rows">
-          <article><h3>{t("Usage fee")}</h3><p>{t("A fee per recorded screening would grow with request volume.")}</p></article>
-          <article><h3>{t("Team subscription")}</h3><p>{t("A monthly plan for shared reviews, policy management, and exports.")}</p></article>
+          <article><h3>{t("Usage fee")}</h3><p>{t("Proposed: 0.005 USDT0 per screening. A prepaid debit and refund passed on an X Layer fork.")}</p></article>
+          <article><h3>{t("Team subscription")}</h3><p>{t("Proposed: free for individuals and $29 per month for teams that need shared reviews and exports.")}</p></article>
           <article><h3>{t("Distribution")}</h3><p>{t("Agent builders can try Xing’s SDK or MCP server before embedding spending controls in their own products.")}</p></article>
         </div>
       </section>
@@ -151,7 +153,7 @@ export default async function Home({ searchParams, locale }: {
         <header><h2 id="ecosystem-heading">{t("What TapeOut makes possible")}</h2><p>{t("The same rules that screen payments can be inspected and rerun after the decision.")}</p></header>
         <div className="landing-editorial-rows">
           <article><h3><Link href="/certificates">{t("TapeOut circuits ↗")}</Link></h3><p>{t("The processor runs nine published circuits for screening and settlement. The Trust Ladder carries payee history into the next payment decision.")}</p></article>
-          <article><h3><Link href="/inbox#telegram">{t("TapeSend and phone alerts")} ↗</Link></h3><p>{t("Xing forwards verified TapeSend alerts to the demo’s private Telegram chat. The demo owner can send a live test from the web inbox.")}</p></article>
+          <article><h3><Link href={`/inbox?tx=${phoneAlertReceipts.settled}`}>{t("TapeSend and phone alerts")} ↗</Link></h3><p>{t("Request #11 triggered automatic Telegram alerts when it entered review and when the owner settled it. Each message links to its verified TapeSend alert.")}</p></article>
           <article><h3><a href="https://2-2-478.tapekit.org/">{t("DeWEB and TapeKit ↗")}</a></h3><p>{t("DeWEB hosts the replay. TapeKit lets judges open it and rerun the recorded checks without a wallet.")}</p></article>
         </div>
       </section>

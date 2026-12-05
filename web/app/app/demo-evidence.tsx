@@ -122,7 +122,10 @@ export default async function DemoEvidence({ hash, livePayment, locale }: {
             <Link className="site-button site-secondary" href={proofUrl(demoScenarios[5].proof.hash)}>{t("Second routine settlement")}{" "}<span aria-hidden="true">→</span></Link>
           </div>
         </details>
-        <div className="site-actions"><a className="site-button site-secondary" href="#payment">{t("Next: trace a completed payment")}{" "}<span aria-hidden="true">↓</span></a></div>
+        <div className="site-actions">
+          <a className="site-button site-secondary" href="#payment">{t("Next: trace a completed payment")}{" "}<span aria-hidden="true">↓</span></a>
+          <Link className="site-button site-secondary" href="/attack#invoice-review">{t("View the AI invoice review")} <span aria-hidden="true">→</span></Link>
+        </div>
       </section>
 
       <section className="judge-card" id="payment" aria-labelledby="judge-payment-title">

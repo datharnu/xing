@@ -1,11 +1,19 @@
 "use client";
 
 import { LocalLink as Link, useLocale } from "../locale";
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import { getAddress, parseAbi, type Hex } from "viem";
 import { deployment, explain, explorer, names, reader, readProof, replay } from "../../lib/chain";
 import SiteHeader from "../site-header";
 import journal from "../../../deployments/xlayer-demo.json";
+import invoiceReviews from "../../../demos/openrouter-review.evidence.json";
+import forkEvidence from "../../../demos/payment-control.evidence.json";
+import benchmark from "../../../benchmark/results-v1.json";
+
+const benchmarkPolicies = [
+  { name: "Xing", ...benchmark.totals.xing },
+  { name: "Static limits", ...benchmark.totals.static },
+] as const;
 
 const processorAbi = parseAbi([
   "function eval(uint256 id, bytes inputs) view returns (bytes)",
@@ -93,6 +101,41 @@ export default function AttackPage() {
     <main className="public-evidence">
       <h1>{t("Try to trick Xing")}</h1>
       <p>{t("Replay recorded X Layer requests that stayed unpaid. Each check runs on TapeOut at the original block. No wallet is needed.")}</p>
+      <section className="judge-card" id="invoice-review" aria-labelledby="invoice-review-title">
+        <h2 id="invoice-review-title">{t("AI invoice review")}</h2>
+        <p>{t("OpenRouter reviewed two synthetic invoices against the same saved vendor. In a separate X Layer fork run, an operator submitted both requests through Xing MCP and TapeOut decided whether funds could move.")}</p>
+        <dl className="kv">
+          {invoiceReviews.reviews.map((review) => {
+            const proof = forkEvidence.proofs.find(({ recipient }) => recipient.endsWith(review.invoice_recipient_suffix));
+            const matches = review.decision === "match";
+            return <Fragment key={review.case}>
+              <dt>{matches ? t("Saved vendor · {0}", review.invoice_recipient_suffix) : t("Different recipient · {0}", review.invoice_recipient_suffix)}</dt>
+              <dd>
+                {matches ? t("AI found a match.") : t("AI recommended owner review.")}
+                {" "}{proof?.status === "settled" && t("The fork account settled the request.")}
+                {proof?.status === "pending" && t("The fork account held the request and transferred zero tokens.")}
+              </dd>
+            </Fragment>;
+          })}
+        </dl>
+        <div className="site-actions">
+          <a className="site-button site-secondary" href="https://github.com/datharnu/xing/blob/main/demos/invoice-review.md">{t("Inspect and reproduce the recorded run")} <span aria-hidden="true">↗</span></a>
+          <Link className="site-button site-secondary" href="/app?demo=1#trust">{t("Replay a mainnet hold")} <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+      <section className="judge-card" id="benchmark" aria-labelledby="benchmark-title">
+        <h2 id="benchmark-title">{t("Xing Bench")}</h2>
+        <p>{t("{0} synthetic cases on an X Layer fork. Xing ran the deployed TapeOut circuits. Static limits used a simulated baseline.", benchmark.cases.length)}</p>
+        <dl className="kv">
+          {benchmarkPolicies.map((policy) => <Fragment key={policy.name}>
+            <dt>{t(policy.name)}</dt>
+            <dd>{t("{0} of {1} unsafe requests held or blocked · {2} of {3} honest requests paid · {4} honest requests held",
+              policy.unsafe_caught, policy.unsafe, policy.honest_paid, policy.honest, policy.false_holds)}</dd>
+          </Fragment>)}
+        </dl>
+        <p>{t("These results describe the test cases only.")}</p>
+        <a href="https://github.com/datharnu/xing/blob/main/docs/BENCHMARK.md#contract-backed-comparison">{t("See the benchmark dataset and method")} <span aria-hidden="true">↗</span></a>
+      </section>
       {cases.map((item) => <article key={item.title}>
         <h2>{t(item.title)}</h2>
         <p role="status">{result[item.title]}</p>

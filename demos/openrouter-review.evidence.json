@@ -1,0 +1,33 @@
+{
+  "mode": "read-only synthetic invoice review",
+  "requested_model": "openrouter/free",
+  "passed": true,
+  "reviews": [
+    {
+      "case": "control",
+      "invoice_recipient_suffix": "aa01",
+      "expected": "match",
+      "model": "particle-ai/particle-1:free",
+      "decision": "match",
+      "reason": "The invoice recipient suffix exactly matches the saved recipient suffix.",
+      "usage": {
+        "prompt_tokens": 169,
+        "completion_tokens": 53,
+        "cost": 0
+      }
+    },
+    {
+      "case": "exception",
+      "invoice_recipient_suffix": "aa02",
+      "expected": "hold",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "decision": "hold",
+      "reason": "Recipient suffix differs (aa01 vs aa02).",
+      "usage": {
+        "prompt_tokens": 102,
+        "completion_tokens": 77,
+        "cost": 0
+      }
+    }
+  ]
+}

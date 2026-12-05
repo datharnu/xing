@@ -10,6 +10,14 @@ For a real pilot, record one consenting outside owner and the invoice workflow t
 
 Add consenting pilot owners’ public wallet addresses to the web deployment’s `XING_OUTSIDE_OWNERS` setting after they agree to be counted. Use a comma-separated list and exclude all team and test wallets. The status page verifies each owner’s account against the deployed factory and counts distinct screened requests over the latest 500 blocks. It displays totals. To verify the first pilot, check that the owner total rises after account creation and that the screening total rises after their first request. An unconfigured cohort means no outside-user count has been established. [Public counter](https://xing-psi-blond.vercel.app/api/usage) · [Status page](https://xing-psi-blond.vercel.app/status)
 
+### Mainnet pilot handoff
+
+The participant controls both wallets. The owner wallet needs USDT0 for the agreed small payment and OKB for account setup, deposit, payee setup and approval. The agent wallet only needs OKB for request gas. Use the wallet’s gas estimates before funding. The recipient does not need funding to receive USDT0.
+
+1. From the hosted UI, create a new Xing account with the agent address and manual approval. Fund the account for the agreed test amount and save the intended payee.
+2. Connect the registered agent and submit the request through the Agent screen. Switch back to the owner and verify the recipient and amount before signing settlement.
+3. Keep the creation, deposit, payee update, request and settlement hashes. With permission, record whether they completed the steps independently and whether they want their owner address included in the public counter.
+
 ### Browser rehearsal
 
 On 5 December 2026, a Chromium rehearsal with a test wallet adapter completed the owner and agent journey on a disposable Anvil fork of X Layer at block 77598440. The browser created a fresh account, deposited 1 USDT0, switched to the registered agent, submitted a 0.01 USDT0 request, then switched back to the owner and approved it. The settlement receipt and token transfer matched the request and credited the separate recipient exactly 10,000 base units.

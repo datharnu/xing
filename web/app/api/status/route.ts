@@ -2,7 +2,7 @@ import { getAddress, parseAbi, parseAbiItem } from "viem";
 import { deployment, xLayer } from "../../../lib/chain";
 import { notificationHealth } from "../../../lib/notification-health";
 import { mainnetReader } from "../../../lib/mainnet-reader";
-import { laterDemoRecords } from "../../../lib/demo-records";
+import { phoneAlertPayment, phoneAlertReceipts } from "../../../lib/demo-records";
 import journal from "../../../../deployments/xlayer-demo.json";
 
 const decision = parseAbiItem("event Decision(uint256 indexed id, uint8 indexed slot, address processor, uint256 circuitId, bytes inputs, bytes output, bytes preState, bool valid)");
@@ -10,8 +10,8 @@ const alert = parseAbiItem("event AlertDelivered(uint256 indexed id, uint8 index
 const herald = "0x240de4c112a23e206c41a2b805f12d9ae4b85599";
 const lookback = 50n;
 const registryAbi = parseAbi(["function get(uint8 slot) view returns ((address processor, uint256 id, bytes32 netlistHash, address designer))"]);
-const relayReceipt = "0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85";
-const recordedDecision = laterDemoRecords[3].hash;
+const relayReceipt = phoneAlertReceipts.settled;
+const recordedDecision = phoneAlertPayment.settlement.hash;
 
 export async function GET() {
   const client = mainnetReader();

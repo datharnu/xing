@@ -18,6 +18,12 @@ DeWEB name · `tape://2.2.478.tape/`
 - **Settlement rollback.** The Match Verifier rollback test passed on the original contract. In a disposable copy, removing the revert on a failed verifier decision made the same test fail with “next call did not revert as expected.” [Mutation evidence](ASSURANCE.md#what-was-proven)
 - **Recorded proof.** The published DeWEB edition matched 255 evaluations across nine scenarios. It includes requests #1–#6 and the separate settlements for #1–#3. The web console includes later examples such as #11, whose two TapeSend digests matched the on-chain inbox. [DeWEB scope](../deweb/README.md) · [Pending alert #11](https://xing-psi-blond.vercel.app/inbox?tx=0xef12aa3d2a4c81a247f6f27db21869a8cfca416f618ed62c7347ccde295bfe11) · [Settled alert #11](https://xing-psi-blond.vercel.app/inbox?tx=0x5a273ac38b4e49bcd5d2c2c791375183a9c7210f564b8ebb9508fb7909b8f8da)
 
+## Invoice exception demo and benchmark
+
+The recorded OpenRouter review flagged a synthetic invoice whose recipient differed from the saved vendor. Separately, the published Xing MCP tool submitted the control and exception to an X Layer fork. The control settled, and the exception stayed pending with zero recipient credit. All 68 recorded TapeOut decisions replayed. [Run the demo](../demos/invoice-review.md) · [Model responses](../demos/openrouter-review.evidence.json)
+
+In the separate 64-case benchmark, Xing held or blocked 40 of 40 unsafe-labeled requests and sent 16 of 24 honest requests to review. The static-limit baseline held or blocked 16 unsafe-labeled requests and paid all 24 honest requests immediately. [Method](BENCHMARK.md#contract-backed-comparison) · [Per-case outcomes](../benchmark/results-v1.json)
+
 ## Install and try the agent tools
 
 Run `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. A stdio MCP client can launch the wallet-free demo with `npx --yes xing-mcp@0.1.0`. The clean public install listed all four tools, read request #1 and verified its settlement receipt. The preflight reported an unlisted payee with an inconclusive simulated decision. A request without a signer was refused. [Quickstart](agent-integration.md#60-second-quickstart) · [Tested outcomes](PUBLISH.md#verified-public-install) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
@@ -41,9 +47,11 @@ We’re starting with operations and procurement teams already paying vendors in
 
 We propose a free individual tier, a $29 monthly team subscription for shared review and audit exports, and a team usage fee of 0.005 USDT0 per recorded screening. The proposed fee split is 70% for Xing and 30% for eligible circuit designers. At 1,000 monthly screenings, the illustrative bill is $34 assuming 1 USDT0 equals $1. These prices are untested. The deployed demo collects no Xing fees. [Unit economics and the Request Finance benchmark](BUSINESS.md#proposed-pricing) · [Dated pilot targets](BUSINESS.md#pilot-targets)
 
+The separate prepaid module recorded one debit, rejected a duplicate, and refunded unused test-token credit on a fork. The current implementation credits a fixed treasury. The proposed split and mainnet collection still need deployment evidence. [Fee rehearsal](screening-fee.md)
+
 ## Why users would pay and keep using it
 
-- **Reduce avoidable payment losses.** The value depends on invoice size and how often the controls catch exceptions. [Worked example](commercial.md#proposed-pricing-example)
+- **Reduce avoidable payment losses.** The value depends on invoice size and how often the controls catch exceptions. [Worked example](BUSINESS.md#proposed-pricing-example)
 - **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones.
 - **There is a record you can check.** Finance and audit teams can inspect the on-chain receipts and replay recorded circuit decisions at their original blocks.
 
@@ -59,7 +67,7 @@ We propose a free individual tier, a $29 monthly team subscription for shared re
 
 The recorded inputs, outputs and latch state let anyone repeat the checks at the original block, including the stateful Trust Ladder and Panic Latch. All **255 circuit evaluations across nine DeWEB scenarios** matched. The replay edition is **7,350 bytes in one chunk**. [Replay evidence](../deweb/README.md)
 
-Xing’s public inbox reads the X Layer TapeSend hub directly. All **eight verified alerts** matched their stored digests, and the sample for request #10 links the settlement to its delivered notification. The official client currently hides messages from this deployment’s hub implementation. [Verify the settled alert](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Digest and compatibility evidence](tapesend.md)
+Xing’s public inbox reads the X Layer TapeSend hub directly. Ten checked deliveries matched their stored digests, including #11’s pending and settled alerts. The official client hides messages from this Hub implementation. The diagnostic patch documents the exact mismatch. [Verified #11 alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Compatibility evidence](tapesend.md#official-client-compatibility-report)
 
 The demo owner confirmed receiving Telegram messages when a new payment, request #11, entered review and then settled. Both message links verify the corresponding TapeSend digests. A separate test triggered from the web inbox also reached the owner’s phone using recorded payment #10. [Request #11 and automatic alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Web test](https://xing-psi-blond.vercel.app/inbox#telegram) · [Worker status](https://xing-psi-blond.vercel.app/status)
 
@@ -68,6 +76,8 @@ The demo owner confirmed receiving Telegram messages when a new payment, request
 The compiler generates TAP-02 netlists for four Anomaly Guard profiles from two options. It checks all eight inputs per profile against the intended behavior and verifies that each outcome is at least as strict as the deployed guard. Each report includes the netlist hash and truth table. The public catalog simulates these precompiled profiles and offers their reports for download. [Compiler source](../circuits/compile_policy.py) · [Public catalog](https://xing-psi-blond.vercel.app/policies)
 
 On an X Layer fork, the owner chose between two factory profiles. With the baseline guard, a mandate-covered routine invoice settled in the request transaction. With the compiled review guard and the same mandate terms, the invoice waited for owner approval and the subsequent transfer matched the recorded amount. All 120 circuit decisions from the comparison replayed. Mainnet accounts use the fixed suite of nine pinned circuits. Mainnet activation, third-party listings, and purchases are outside the current release. [Fork rehearsal](pilot-readiness.md#replay-a-compiled-policy)
+
+The external TapeGuard circuit was checked on X Layer. Its single output bit does not meet Xing’s two-bit verdict format. The same assessment records why neither FabX nor TapeCode currently simplifies Xing’s payment or replay workflow. [Ecosystem and external circuit assessment](ecosystem-fit.md)
 
 ## Mainnet processor and circuit IDs
 
@@ -97,7 +107,7 @@ The browser signed a verified 0.01 USDT0 mainnet deposit. A separate browser reh
 
 ## Supporting material
 
-[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Simulated benchmark](BENCHMARK.md) · [Alternatives](commercial.md#competition) · [Package release and verification](PUBLISH.md) · [Deliberate exclusions](../README.md#what-xing-deliberately-does-not-do)
+[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Customer conversation template](customer-conversation-template.md) · [Benchmark](BENCHMARK.md) · [Alternatives](BUSINESS.md#competition) · [Package release and verification](PUBLISH.md) · [Current limits](../LIMITS.md) · [Judge checklist](../JUDGES.md)
 
 ## Before sending the form
 

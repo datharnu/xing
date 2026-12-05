@@ -3,9 +3,8 @@
 <h1 align="center">Xing</h1>
 
 <p align="center">
-  <strong>Give your agent a way to ask for money.</strong><br>
-  The agent holds no payment funds and has no key that can transfer them.<br>
-  Xing pays exactly the recipient and amount it recorded.
+  <strong>Let agents handle routine bills while owners review unusual payment requests.</strong><br>
+  The agent can request payments. Xing’s account holds the funds and enforces the owner’s rules.
 </p>
 
 <p align="center">
@@ -29,6 +28,8 @@
 
 ---
 
+**Xing Bench** · In 64 synthetic invoice cases, Xing held or blocked **40 of 40** unsafe-labeled requests. A static-limit baseline stopped **16 of 40**. Xing sent **16 of 24** honest requests to review, while the baseline paid all 24 automatically. These are recorded outcomes on an X Layer fork using test tokens. [Method and reproduction command](docs/BENCHMARK.md#contract-backed-comparison) · [Per-case results](benchmark/results-v1.json)
+
 Two small payments went through. Then the agent asked to pay the same recipient **0.16 USDT0**, more than its usual amount. Xing dropped the recipient's trust tier from **2 to 0** and left the request waiting for the owner. The payment stayed in the account. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 
 Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
@@ -40,6 +41,8 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 **TapeOut usage** · Stateful circuits screen and verify payments, TapeSend delivers alerts, and DeWEB plus TapeKit publish wallet-free replay.<br>
 **Phone alerts** · The demo owner confirmed receiving automatic Telegram alerts when request #11 entered review and settled. Each message links to the corresponding TapeSend proof. [Request #11 and automatic alerts](docs/separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Web test](https://xing-psi-blond.vercel.app/inbox#telegram)
 **Install for agents** · `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. Launch the wallet-free MCP server in a stdio client with `npx --yes xing-mcp@0.1.0`. [MCP quickstart](docs/agent-integration.md#60-second-quickstart) · [Tested tools](docs/PUBLISH.md#verified-public-install) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
+
+**AI invoice review** · A live OpenRouter run matched a synthetic invoice to its saved vendor and flagged a second invoice with a different recipient. In a separate MCP run on an X Layer fork, the first request settled and the mismatch stayed pending with zero token transfer. [Review and reproduction steps](demos/invoice-review.md) · [OpenRouter evidence](demos/openrouter-review.evidence.json) · [Fork evidence](demos/payment-control.evidence.json)
 
 **Mobile and languages** · The website is available in English and Simplified Chinese. On a physical phone, the console replayed all eight evaluations for the held invoice. [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Phone evidence](docs/evidence/phone-replay.jpg)
 
@@ -110,13 +113,13 @@ The proposed prices are **free for individuals**, **$29/month for teams**, and *
 
 ### Why users pay and keep using it
 
-- **Reduce avoidable payment losses.** The value of preventing misdirected or inflated payments depends on invoice size and how often owners catch exceptions. [Worked example](docs/commercial.md#proposed-pricing-example)
+- **Reduce avoidable payment losses.** The value of preventing misdirected or inflated payments depends on invoice size and how often owners catch exceptions. [Worked example](docs/BUSINESS.md#proposed-pricing-example)
 - **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones.
 - **There is a record you can check.** Finance and audit teams can inspect the on-chain receipts and replay recorded circuit decisions at their original blocks.
 
 ### Alternatives, demand, and distribution
 
-[Competition comparison](docs/commercial.md#competition) · [Early demand](docs/commercial.md#demand-evidence) · [Distribution plan](docs/commercial.md#go-to-market)
+[Competition comparison](docs/BUSINESS.md#competition) · [Early demand](docs/BUSINESS.md#demand-evidence) · [Distribution plan](docs/BUSINESS.md#go-to-market)
 
 ## From payment request to receipt
 
@@ -235,6 +238,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 - **Replay without a wallet.** The on-chain DeWEB build is 7,350 bytes in one chunk. Its nine scenarios cover 255 circuit evaluations, including latch state. The console also replays later receipts. [DeWEB replay](https://2-2-478.tapekit.org/) · [Phone evidence](docs/evidence/phone-replay.jpg)
 - **Try the policy catalog.** Xing’s bounded compiler generates four TAP-02 circuit profiles for the Anomaly Guard. It checks all eight inputs per profile against the intended behavior and the deployed guard, then records the netlist hash and results. The public catalog lets you simulate the compiled profiles and download their certificates. [Public catalog](https://xing-psi-blond.vercel.app/policies) · [Compiler and fork rehearsal](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Verify an alert.** Xing's inbox shows pending, blocked, and settled examples and checks their digests against the on-chain TapeSend inbox. [Open the inbox](https://xing-psi-blond.vercel.app/inbox) · [Delivery evidence](docs/tapesend.md)
+- **Run the defensive invoice demo.** The read-only OpenRouter review flags a synthetic payee mismatch. The separate published MCP run verifies that Xing held the request with zero recipient credit and replays all 68 decisions across the control and exception. [Run commands](demos/invoice-review.md) · [MCP and TapeOut evidence](demos/payment-control.evidence.json)
 
 <a id="what-xing-deliberately-does-not-do"></a>
 
@@ -242,7 +246,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 - **Third-party listings, purchases, and live policy activation.** The catalog is read-only and shows Xing’s own compiler outputs. Mainnet accounts use nine pinned circuits. Activating a candidate would require a compatible registry and explicit owner selection. [Catalog and deployment scope](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Agent transfer permissions.** The request-only key keeps transfer authority with the account rules and the owner. [Permission checks](src/XingAccount.sol#L187-L241)
-- **Live fees and multi-owner approval.** Both are outside this submission because they need separate designs and verification. [Proposed business model](docs/BUSINESS.md)
+- **Live fees and multi-owner approval.** The opt-in prepaid fee module passed one debit, a duplicate rejection, and a refund on a fork. Mainnet fee collection, designer payouts, and multi-owner approval remain future work. [Fee module and fork proof](docs/screening-fee.md) · [Proposed prices](docs/BUSINESS.md)
 
 <a id="threat-model-and-limitations"></a>
 
@@ -250,11 +254,11 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 - **Assurance.** Xing has no third-party audit. The published circuit netlists were tested and exhaustively proven against the checked-in reference functions over their finite input and latch-prestate domains. [Proof scope and threat model](docs/ASSURANCE.md)
 - **Demo scale.** Mainnet evidence uses small balances and demo or test wallets. One company expressed interest in a trial. Outside product usage and willingness to pay are unverified. [Early demand](docs/BUSINESS.md#early-demand) · [Public status](https://xing-psi-blond.vercel.app/status)
-- **TapeSend client compatibility.** Verify alerts in Xing’s inbox. The official client currently hides messages from the deployed X Layer hub implementation. [TapeSend evidence](docs/tapesend.md)
+- **TapeSend and ecosystem scope.** Xing’s inbox verifies the Hub’s digests. A tested diagnostic patch for the official client’s Hub pin mismatch is available in this repo. Restoring message display requires upstream implementation review. The evaluated external circuit has one output bit, while Xing’s slots require two. [TapeSend workaround and patch](docs/tapesend.md#official-client-compatibility-report) · [FabX, TapeCode, and external circuit assessment](docs/ecosystem-fit.md)
 - **Browser signing.** The browser flow passed creation, funding, wallet switching, approval, and transfer verification on a disposable X Layer fork with a test wallet adapter. On mainnet, the owner confirmed approving request #11 in the browser wallet. Its receipt shows 0.01 USDT0 reaching the intended recipient. [Browser rehearsal](docs/pilot-readiness.md#browser-rehearsal) · [Request #11 evidence](docs/separate-recipient.md#request-11-and-automatic-telegram-alerts)
-- **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the account rules. The agent cannot move funds itself, and loss is bounded by the owner's limits, mandates and hard caps. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Relay limits](docs/tapesend.md)
+- **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the owner’s limits, mandates, and hard caps. The updated account supports freeze-gated key rotation. The current mainnet demo predates it. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Agent recovery](docs/pilot-readiness.md#replace-a-request-only-key) · [Relay limits](docs/tapesend.md)
 
-[Compare static spend limits, session keys, pre-sign checkers and Request Finance](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
+[Compare static spend limits, session keys, pre-sign checkers and Request Finance](docs/BUSINESS.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Full limits](LIMITS.md) · [Judge checklist](JUDGES.md)
 
 <a id="run-locally"></a>
 
