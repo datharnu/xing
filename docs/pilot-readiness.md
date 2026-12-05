@@ -49,7 +49,7 @@ python3 -B relay/telegram_alerts.py --origin http://127.0.0.1:3189 \
   --from-block 77563246 --state /tmp/xing-alert-demo.sqlite3
 ```
 
-The dry run on 5 December 2026 verified request #7 and formatted a pending-review notification with its exact proof URL. A separate browser check opened request #10’s alert, matched the digest against the X Layer inbox, and linked to the settlement proof. The worker reported a successful dry-run poll on its health endpoint. The separately sent Telegram test for settled payment #10 was accepted by Telegram, and the recipient confirmed it reached their phone. The message linked to the [recorded TapeSend alert](https://xing-psi-blond.vercel.app/inbox#settled-alert). This verifies a one-off phone delivery. The continuous Telegram worker remains a deployment step.
+The dry run on 5 December 2026 verified request #7 and formatted a pending-review notification with its exact proof URL. The recipient confirmed that the separately sent Telegram test for settled payment #10 reached their phone. The message linked directly to the [recorded TapeSend alert](https://xing-psi-blond.vercel.app/inbox#settled-alert). The production Railway worker is polling in delivery mode for the configured private chat. Verification of a fresh phone alert sent by the hosted worker is pending.
 
 Create a bot through [BotFather](https://t.me/BotFather) and start a private conversation with it from the phone you want to test. Configure `XING_TELEGRAM_BOT_TOKEN` and `XING_TELEGRAM_CHAT_ID` through the worker host’s secret settings. Telegram’s [getUpdates method](https://core.telegram.org/bots/api#getupdates) returns the private chat ID in the bot's incoming message. Keep bot secrets outside the repo and chat transcript.
 
