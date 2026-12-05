@@ -119,9 +119,11 @@ def rehearse():
     circuits = {**build(), **build_stateful()}
     review_policy = os.environ.get("XING_REVIEW_POLICY_REHEARSAL") == "1"
     if review_policy:
+        baseline = circuits["anomaly-guard"]
         candidate = build_circuit(review_routine=True, block_unknown=False)
         verify(candidate.encode(), review_routine=True, block_unknown=False)
         circuits["anomaly-guard"] = candidate
+        circuits["baseline-anomaly-guard"] = baseline
     create_signature = "createCPU(string,string,string,uint256,uint256)"
     create_args = ("Xing", "XING", "Request-only agent payment screening", 10000, 0)
     creation_fee = number(FACTORY, "deployFee()(uint256)")
@@ -175,7 +177,14 @@ def rehearse():
               f"keccak256 {digest}", flush=True)
         entries.append(f"({processor},{circuit_id},{digest},{sender})")
     if os.environ.get("XING_SETTLEMENT_REHEARSAL") == "1":
-        rehearse_settlement(sender, entries, review_policy)
+        if review_policy:
+            baseline_entries = entries[:9]
+            baseline_entries[5] = entries[9]
+            baseline_count = rehearse_settlement(sender, baseline_entries, "baseline")
+            candidate_count = rehearse_settlement(sender, entries[:9], "review")
+            print(f"Owner selected both factory profiles. Replayed {baseline_count + candidate_count} decisions across both outcomes.", flush=True)
+        else:
+            rehearse_settlement(sender, entries)
 
 
 def foundry_forge():
@@ -248,7 +257,7 @@ def _event_bytes(log, index):
     return "0x" + data[position + 32:position + 32 + length].hex()
 
 
-def rehearse_settlement(owner, entries, review_policy=False):
+def rehearse_settlement(owner, entries, profile=None):
     agent = "0x" + secrets.token_hex(20)
     recipient = "0x" + secrets.token_hex(20)
     cast("rpc", "anvil_impersonateAccount", agent)
@@ -280,7 +289,12 @@ def rehearse_settlement(owner, entries, review_policy=False):
         send(owner, token, "mint(address,uint256)", account, amount, value=0)
     if int(call(token, "balanceOf(address)(uint256)", account).split()[0]) != amount:
         raise RuntimeError("The Xing account did not receive exactly the demo deposit")
-    if review_policy:
+    if profile:
+        selected = call(registry, "get(uint8)((address,uint256,bytes32,address))", 5)
+        expected_hash = entries[5].split(",")[2]
+        if expected_hash.lower() not in selected.lower():
+            raise RuntimeError("The selected factory did not pin the intended policy")
+        print(f"Owner created {account} through the {profile} factory {factory}, policy {expected_hash}.", flush=True)
         send(owner, account, "setPayee(address,uint8)", recipient, 2, value=0)
         send(owner, account, "setRisk(address,uint256,uint256)", recipient, amount, amount, value=0)
         latest = json.loads(cast("rpc", "eth_getBlockByNumber", "latest", "false"))
@@ -291,40 +305,54 @@ def rehearse_settlement(owner, entries, review_policy=False):
                      recipient, amount, blank, blank, value=0)
     topics = event(requested, account, "Requested(uint256,address,uint256,bytes32,bytes32)")
     request_id = int(topics[1], 16)
-    if review_policy:
+    if profile:
         topic = subprocess.check_output(
             ["cast", "keccak", "Decision(uint256,uint8,address,uint256,bytes,bytes,bytes,bool)"],
             text=True,
         ).strip()
         decisions = [log for log in requested["logs"] if len(log["topics"]) > 2
                      and log["topics"][0] == topic and int(log["topics"][2], 16) == 5]
-        if len(decisions) != 1 or _event_bytes(decisions[0], 2) != "0x01" or _event_bytes(decisions[0], 3) != "0x02":
-            raise RuntimeError("The candidate did not send the routine mandate request to review")
-        if int(call(token, "balanceOf(address)(uint256)", recipient).split()[0]) != 0:
-            raise RuntimeError("Candidate allowed a transfer before owner approval")
-        print("Compiled policy held a routine payment covered by a mandate.", flush=True)
-    try:
-        cast("call", account, "settle(uint256)", request_id, "--from", agent)
-    except RuntimeError as error:
-        unauthorized = subprocess.check_output(["cast", "sig", "Unauthorized()"], text=True).strip()
-        if unauthorized not in str(error):
-            raise
-    else:
-        raise RuntimeError("The agent was able to settle the request")
-    settled = send(owner, account, "settle(uint256)", request_id, value=0)
+        expected = "0x00" if profile == "baseline" else "0x02"
+        if len(decisions) != 1 or _event_bytes(decisions[0], 2) != "0x01" or _event_bytes(decisions[0], 3) != expected:
+            raise RuntimeError(f"{profile}: unexpected routine-mandate decision")
+        balance = int(call(token, "balanceOf(address)(uint256)", recipient).split()[0])
+        if balance != (amount if profile == "baseline" else 0):
+            raise RuntimeError(f"{profile}: unexpected recipient balance immediately after screening")
+        print(f"{profile} request {requested['transactionHash']}: Anomaly Guard {expected}, recipient credited {balance} units.", flush=True)
+    settled = requested
+    if profile != "baseline":
+        try:
+            cast("call", account, "settle(uint256)", request_id, "--from", agent)
+        except RuntimeError as error:
+            unauthorized = subprocess.check_output(["cast", "sig", "Unauthorized()"], text=True).strip()
+            if unauthorized not in str(error):
+                raise
+        else:
+            raise RuntimeError("The agent was able to settle the request")
+        settled = send(owner, account, "settle(uint256)", request_id, value=0)
+    if profile:
+        settled_topic = event(settled, account, "Settled(uint256,bool)")
+        settled_log = next(log for log in settled["logs"] if log["topics"] == settled_topic
+                           and log["address"].lower() == account.lower())
+        if int(settled_log["data"], 16) != (profile == "baseline"):
+            raise RuntimeError(f"{profile}: unexpected settlement authorization path")
     topics = event(settled, account, "Receipt(uint256,address,uint256)")
     if int(topics[1], 16) != request_id or topics[2][-40:].lower() != recipient[2:]:
         raise RuntimeError("Receipt does not identify the stored request and recipient")
     if int(call(token, "balanceOf(address)(uint256)", recipient).split()[0]) != amount:
         raise RuntimeError("Recipient did not receive the stored amount")
-    replayed = replay_receipt(requested, account) + replay_receipt(settled, account)
+    replayed = replay_receipt(requested, account)
+    if settled is not requested:
+        replayed += replay_receipt(settled, account)
     if replayed != 60:
         raise RuntimeError(f"Expected 60 request and settlement decisions, replayed {replayed}")
     print(f"Replayed {replayed} decisions at the recorded fork blocks", flush=True)
     asset = "USDT0" if holder else "a test token"
     print(f"Fork settlement passed with {asset}: request {request_id}, "
           f"request gas {int(str(requested['gasUsed']), 0)}, "
+          f"settlement {settled['transactionHash']}, "
           f"settlement gas {int(str(settled['gasUsed']), 0)}", flush=True)
+    return replayed
 
 
 def main():

@@ -85,3 +85,11 @@ For the separate-recipient payment, Railway delivered the settled alert for requ
 ### Xing’s digest-verifying reader
 
 The public reader covers the display gap in the official client. For each recorded delivery, it decodes `Sent`, checks the endpoint and index, computes `keccak256(ref || keccak256(payload))`, and checks digest, sender and block against `inboxAt`. The reader reports a match only after a live read succeeds. [Verification implementation](../web/app/inbox/screen.tsx) · [Public inbox](https://xing-psi-blond.vercel.app/inbox)
+
+### Official client compatibility report
+
+At X Layer block 77708734, the Hub proxy’s ERC-1967 implementation slot pointed to `0xf6b86f44bd039bacc8d3670971d556202d579261`. Its 12,890-byte runtime hashed to `0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e`. TapeKit commit `ebf861b` pins `0xdcc57797089ebd9f26e686379a4323f353a3f9c6` for X Layer. At the same block, that address had 12,700 runtime bytes with hash `0xf97f9432aefd6f305f610fbe6c789a8f4facfc251fcaf39e06d8c1f2c2881b61`. An implementation review is needed before the official client can accept the deployed bytes. [TapeKit pin](https://github.com/TapeOutProtocol/TapeKit/blob/ebf861b/send/module/src/chain.js) · [Live alert at that block](https://www.oklink.com/x-layer/tx/0x5a273ac38b4e49bcd5d2c2c791375183a9c7210f564b8ebb9508fb7909b8f8da)
+
+The [diagnostic patch](evidence/tapekit-hub-compatibility.patch) adds the observed implementation and the client’s pinned addresses to the existing warning. It keeps the implementation check, message filtering and send protection in place. The upstream maintainers still need to review the implementation before correcting the pin. The patch passed its regression test, TapeSend’s production build, the TapeKit kernel tests and the TapeSend module tests.
+
+To reproduce in a TapeKit checkout at `ebf861b`, use `git apply --unidiff-zero /absolute/path/to/tapekit-hub-compatibility.patch` and run `npm --prefix apps/tapesend test`.

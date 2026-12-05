@@ -3,6 +3,7 @@
 ## Access links
 
 - [Start the public demo](https://xing-psi-blond.vercel.app/app?demo=1) to replay the Trust Ladder reset, trace a payment, and verify TapeSend alerts without connecting a wallet.
+- [Compare automatic settlement and owner review](https://xing-psi-blond.vercel.app/app?demo=1#payment). In #5, a live mandate allowed screening and settlement of 0.04 USDT0 in one transaction. In #11, the account held 0.01 USDT0 until the owner approved in a browser wallet. [Replay #5](https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d) · [Request #11 receipt and phone alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts)
 - [View the read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) to inspect the demo account balance, payment requests, and spending rules.
 - [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [简体中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Physical phone replay](evidence/phone-replay.jpg)
 - [Public status](https://xing-psi-blond.vercel.app/status) shows processor and registry checks, recorded TapeSend delivery, and outside usage when a cohort is configured.
@@ -10,6 +11,12 @@
 - [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) · [GitHub repository](https://github.com/datharnu/xing)
 
 DeWEB name · `tape://2.2.478.tape/`
+
+## Assurance at a glance
+
+- **Request-only agent.** The authorization invariant passed 256 runs and 128,000 calls. The agent could submit requests under the account rules. Owner-only settlement, withdrawal, and configuration remained unavailable to that key. [Test and threat model](ASSURANCE.md)
+- **Settlement rollback.** The Match Verifier rollback test passed on the original contract. In a disposable copy, removing the revert on a failed verifier decision made the same test fail with “next call did not revert as expected.” [Mutation evidence](ASSURANCE.md#what-was-proven)
+- **Recorded proof.** The published DeWEB edition matched 255 evaluations across nine scenarios. It includes requests #1–#6 and the separate settlements for #1–#3. The web console includes later examples such as #11, whose two TapeSend digests matched the on-chain inbox. [DeWEB scope](../deweb/README.md) · [Pending alert #11](https://xing-psi-blond.vercel.app/inbox?tx=0xef12aa3d2a4c81a247f6f27db21869a8cfca416f618ed62c7347ccde295bfe11) · [Settled alert #11](https://xing-psi-blond.vercel.app/inbox?tx=0x5a273ac38b4e49bcd5d2c2c791375183a9c7210f564b8ebb9508fb7909b8f8da)
 
 ## Install and try the agent tools
 
@@ -60,7 +67,7 @@ The demo owner confirmed receiving Telegram messages when a new payment, request
 
 The compiler generates TAP-02 netlists for four Anomaly Guard profiles from two options. It checks all eight inputs per profile against the intended behavior and verifies that each outcome is at least as strict as the deployed guard. Each report includes the netlist hash and truth table. The public catalog simulates these precompiled profiles and offers their reports for download. [Compiler source](../circuits/compile_policy.py) · [Public catalog](https://xing-psi-blond.vercel.app/policies)
 
-On an X Layer fork, a compiled review rule held a routine invoice covered by a valid mandate. The owner then settled it, and all 60 circuit decisions from the rehearsal replayed. Mainnet accounts use the fixed suite of nine pinned circuits. Mainnet activation, third-party listings, and purchases are outside the current release. [Fork rehearsal](pilot-readiness.md#replay-a-compiled-policy)
+On an X Layer fork, the owner chose between two factory profiles. With the baseline guard, a mandate-covered routine invoice settled in the request transaction. With the compiled review guard and the same mandate terms, the invoice waited for owner approval and the subsequent transfer matched the recorded amount. All 120 circuit decisions from the comparison replayed. Mainnet accounts use the fixed suite of nine pinned circuits. Mainnet activation, third-party listings, and purchases are outside the current release. [Fork rehearsal](pilot-readiness.md#replay-a-compiled-policy)
 
 ## Mainnet processor and circuit IDs
 

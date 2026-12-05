@@ -79,7 +79,7 @@ An agent handles recurring bills for a small team. Two payments to the same reci
 
 In Xing's recorded demo, the larger request dropped the recipient's trust tier from **2 to 0** and waited for the owner. No funds moved for that request. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 
-Follow request #10 to see a completed payment. The agent requested **0.01 USDT0** for a separate recipient, the owner authorized settlement, and TapeSend delivered a settled alert for the same request. [Request, transfer, and alert receipts](docs/separate-recipient.md) · [Judge demo script](docs/demo-script.md)
+Compare two mainnet payment paths. **Request #5** passed a live mandate and paid **0.04 USDT0** in the same transaction as screening. **Request #11** held **0.01 USDT0** until the owner approved in a browser wallet, and TapeSend recorded both alerts. [Same-transaction receipt](https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d) · [Owner approval and alerts](docs/separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Permission invariant and rollback test](docs/ASSURANCE.md)
 
 ### Why this problem is real
 
@@ -193,7 +193,7 @@ The original [mainnet demo journal](deployments/xlayer-demo.json) contains six r
 | Published evaluations match the console | [DeWEB replay](https://2-2-478.tapekit.org/) · `node deweb/verify-published.mjs` | All **255 evaluations across nine published scenarios** matched, including recorded latch values. The DeWEB readback matched the **7,350-byte** build in **one chunk**. [Readback evidence](deweb/README.md) |
 | TapeSend deliveries can be verified | [Xing inbox](https://xing-psi-blond.vercel.app/inbox) · [Digest evidence](docs/tapesend.md#inbox-digest-readback) | **Eight alerts** matched the digests stored in the inbox. |
 
-The published DeWEB page covers requests #1–#6 and the three separate settlements for #1–#3. Request #5 settled inside its request transaction. Later recorded requests #7–#10 replay in the [web console](https://xing-psi-blond.vercel.app/app?demo=1). [Scenario scope](deweb/README.md) · [Mainnet request hashes](docs/submission.md) · [Verification commands](docs/VERIFY.md)
+The published DeWEB page covers requests #1–#6 and the three separate settlements for #1–#3. Request #5 settled inside its request transaction. Later recorded requests, including #11, replay in the [web console](https://xing-psi-blond.vercel.app/app?demo=1). [Scenario scope](deweb/README.md) · [Mainnet request hashes](docs/submission.md) · [Verification commands](docs/VERIFY.md)
 
 ## Built on TapeOut
 

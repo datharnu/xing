@@ -1,0 +1,78 @@
+diff --git a/apps/tapesend/src/data/hub-mismatch.mjs b/apps/tapesend/src/data/hub-mismatch.mjs
+new file mode 100644
+index 0000000..2ea51a6
+--- /dev/null
++++ b/apps/tapesend/src/data/hub-mismatch.mjs
+@@ -0,0 +1,12 @@
++/**
++ * @returns {{chainId: number, implementation: string, expected: readonly string[]}[]}
++ * @param {{chainId: number, checked: boolean, hubExpected: boolean, implementation?: string, expectedImplementations?: readonly string[]}[]} states
++ */
++export function hubMismatchDetails(states) {
++  const mismatches = new Map();
++  for (const { chainId, checked, hubExpected, implementation, expectedImplementations } of states) {
++    if (!checked || hubExpected || !implementation) continue;
++    mismatches.set(`${chainId}:${implementation}`, { chainId, implementation, expected: expectedImplementations ?? [] });
++  }
++  return [...mismatches.values()];
++}
+diff --git a/apps/tapesend/src/data/tapesend.ts b/apps/tapesend/src/data/tapesend.ts
+index be0393b..a7c9d0b 100644
+--- a/apps/tapesend/src/data/tapesend.ts
++++ b/apps/tapesend/src/data/tapesend.ts
+@@ -10 +10 @@ import {
+-  normalizeHeader, normalizeReceipt, parseEndpointId,
++  hubImplementationsFor, normalizeHeader, normalizeReceipt, parseEndpointId,
+@@ -381 +381 @@ export interface MessagePage {
+-export interface ChainSafety { chainId: number; checked: boolean; hubExpected: boolean; hubSealed: boolean; factorySealed: boolean; circuitsIntact: boolean }
++export interface ChainSafety { chainId: number; checked: boolean; hubExpected: boolean; hubSealed: boolean; factorySealed: boolean; circuitsIntact: boolean; implementation?: string; expectedImplementations?: readonly string[] }
+@@ -401,0 +402 @@ export async function chainSafety(chainId: number, block?: string): Promise<Chai
++      implementation: hub.value.implementation, expectedImplementations: hubImplementationsFor(chainId),
+diff --git a/apps/tapesend/src/i18n.ts b/apps/tapesend/src/i18n.ts
+index 7b26257..6eee90f 100644
+--- a/apps/tapesend/src/i18n.ts
++++ b/apps/tapesend/src/i18n.ts
+@@ -17,0 +18 @@ const zh = {
++  chainHubObserved: '{chain}：链上中枢实现 {actual}；客户端认可 {expected}。',
+@@ -300,0 +302 @@ const en: Dict = {
++  chainHubObserved: '{chain} Hub implementation on chain: {actual}. Client pins: {expected}.',
+diff --git a/apps/tapesend/src/messages/MessagesView.tsx b/apps/tapesend/src/messages/MessagesView.tsx
+index 09bbac3..d08b1e0 100644
+--- a/apps/tapesend/src/messages/MessagesView.tsx
++++ b/apps/tapesend/src/messages/MessagesView.tsx
+@@ -11,0 +12 @@ import {
++import { hubMismatchDetails } from '../data/hub-mismatch.mjs';
+@@ -41,0 +43 @@ export function MessagesView() {
++  const [hubDetails, setHubDetails] = useState<ReturnType<typeof hubMismatchDetails>>([]);
+@@ -131,0 +134 @@ export function MessagesView() {
++      setHubDetails(hubMismatchDetails(st));
+@@ -559 +562,7 @@ export function MessagesView() {
+-          {hubBad.length ? <div className="notice bad" role="alert" style={{ marginBottom: 8 }}>{t('chainHubChanged').replace(/\{chains\}/g, () => hubBad.map((id) => chainName(id)).join('、'))}</div> : null}
++          {hubBad.length ? <div className="notice bad" role="alert" style={{ marginBottom: 8 }}>
++            <div>{t('chainHubChanged').replace(/\{chains\}/g, () => hubBad.map((id) => chainName(id)).join('、'))}</div>
++            {hubDetails.map(({ chainId, implementation, expected }) => <div key={`${chainId}:${implementation}`} style={{ overflowWrap: 'anywhere' }}>
++              {t('chainHubObserved').replace('{chain}', chainName(chainId)).replace('{actual}', implementation)
++                .replace('{expected}', expected.join(', ') || '—')}
++            </div>)}
++          </div> : null}
+diff --git a/apps/tapesend/test/hub-mismatch.test.mjs b/apps/tapesend/test/hub-mismatch.test.mjs
+new file mode 100644
+index 0000000..70eb680
+--- /dev/null
++++ b/apps/tapesend/test/hub-mismatch.test.mjs
+@@ -0,0 +1,15 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import { hubMismatchDetails } from '../src/data/hub-mismatch.mjs';
++
++test('X Layer reports the observed and pinned Hub implementations once', () => {
++  const implementation = '0xf6b86f44bd039bacc8d3670971d556202d579261';
++  const pin = '0xdcc57797089ebd9f26e686379a4323f353a3f9c6';
++  const mismatch = { chainId: 196, checked: true, hubExpected: false, implementation, expectedImplementations: [pin] };
++  assert.deepEqual(hubMismatchDetails([
++    mismatch, mismatch,
++    { ...mismatch, chainId: 8453, checked: false },
++    { ...mismatch, chainId: 56, hubExpected: true },
++    { ...mismatch, chainId: 137, implementation: '' },
++  ]), [{ chainId: 196, implementation, expected: [pin] }]);
++});

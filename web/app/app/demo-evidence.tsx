@@ -2,7 +2,7 @@ import { LocalLink as Link } from "../locale";
 import type { Locale } from "../../lib/locale";
 import { translator } from "../../lib/translations";
 import { demoAccount, demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
-import { laterDemoRecords, separateRecipientPayment } from "../../lib/demo-records";
+import { laterDemoRecords, phoneAlertPayment, phoneAlertReceipts, separateRecipientPayment } from "../../lib/demo-records";
 import { recordedAutonomy, recordedTrustTimelines, reviewedAnomalies } from "../../lib/demo-autonomy";
 import { explorer, money, paymentOutcomes, readProof, short, type Proof } from "../../lib/chain";
 import { mainnetReader } from "../../lib/mainnet-reader";
@@ -18,11 +18,13 @@ const steps = [
 ];
 
 const proofUrl = (hash: string) => `/app?tx=${hash}`;
+const alertUrl = (hash: string) => `/inbox?tx=${hash}`;
+type PaymentProof = typeof separateRecipientPayment | typeof phoneAlertPayment;
 
 export default async function DemoEvidence({ hash, livePayment, locale }: {
   locale: Locale;
   hash?: string;
-  livePayment?: typeof separateRecipientPayment[keyof typeof separateRecipientPayment];
+  livePayment?: PaymentProof[keyof PaymentProof];
 }) {
   const t = translator(locale);
   const selected = hash ? recordedDemoProof(hash) : undefined;
@@ -35,6 +37,9 @@ export default async function DemoEvidence({ hash, livePayment, locale }: {
   const paid = paymentOutcomes(demoScenarios[7].proof)[0];
   const waits = paymentOutcomes(trust)[0];
   const routineAmounts = [demoScenarios[3], demoScenarios[5]].map(({ proof }) => money(proof.receipts[0].amount));
+  const liveRequest = livePayment && "requestId" in livePayment ? livePayment : undefined;
+  const paymentPair = livePayment === phoneAlertPayment.request || livePayment === phoneAlertPayment.settlement
+    ? phoneAlertPayment : separateRecipientPayment;
   let liveProof: Proof | undefined;
   if (livePayment) {
     try {
@@ -49,7 +54,7 @@ export default async function DemoEvidence({ hash, livePayment, locale }: {
       <Link className="site-button site-secondary judge-back" href="/app?demo=1#payment">{t("← Back to the walkthrough")}</Link>
       <header className="judge-intro">
         <h1>{t(livePayment.title)}</h1>
-        <p>{livePayment === separateRecipientPayment.request
+        <p>{liveRequest
           ? t("The agent requested payment to a separate recipient. This receipt shows what the agent asked Xing to pay.")
           : t("The owner authorized settlement. Compare the recipient and amount here with the USDT0 transfer on OKLink.")}</p>
       </header>
@@ -58,9 +63,9 @@ export default async function DemoEvidence({ hash, livePayment, locale }: {
           {t("The console could not load the X Layer receipt.")}{" "}<a href={`${explorer}/tx/${livePayment.hash}`}>{t("View the transaction on OKLink")}</a>.
         </p>}
         <div className="site-actions">
-          {livePayment === separateRecipientPayment.request
-            ? <Link className="site-button site-primary" href={proofUrl(separateRecipientPayment.settlement.hash)}>{t("Continue to settlement #10")}{" "}<span aria-hidden="true">→</span></Link>
-            : <Link className="site-button site-primary" href="/inbox#settled-alert">{t("Verify the settled alert")}{" "}<span aria-hidden="true">→</span></Link>}
+          {liveRequest
+            ? <Link className="site-button site-primary" href={proofUrl(paymentPair.settlement.hash)}>{t("Continue to settlement #{0}", liveRequest.requestId)}{" "}<span aria-hidden="true">→</span></Link>
+            : <Link className="site-button site-primary" href={paymentPair === phoneAlertPayment ? alertUrl(phoneAlertReceipts.settled) : "/inbox#settled-alert"}>{t("Verify the settled alert")}{" "}<span aria-hidden="true">→</span></Link>}
         </div>
       </section>
     </> : selected ? <>
@@ -123,13 +128,16 @@ export default async function DemoEvidence({ hash, livePayment, locale }: {
       <section className="judge-card" id="payment" aria-labelledby="judge-payment-title">
         <header className="judge-section-head">
           <span className="judge-step-number" aria-hidden="true">2</span>
-          <h2 id="judge-payment-title">{t("Trace a payment to its recipient")}</h2>
+          <h2 id="judge-payment-title">{t("Compare automatic payment and owner review")}</h2>
         </header>
-        <p>{t("Follow request #10 from the agent’s request to the owner’s settlement. Compare the recipient and amount in the request, the settlement receipt, and the USDT0 transfer on OKLink. Then verify the TapeSend alert for the same request.")}</p>
+        <p>{t("Request #5 paid 0.04 USDT0 under a live mandate. Screening, the Match Verifier checks and the transfer ran in one X Layer transaction.")}</p>
+        <Link className="site-button site-primary" href={proofUrl(demoScenarios[7].proof.hash)}>{t("Replay same-transaction payment #5")} <span aria-hidden="true">→</span></Link>
+        <p>{t("Request #11 held 0.01 USDT0 for owner review. The owner approved in a browser wallet. The verified receipt matches the transfer, and Telegram delivered both TapeSend alerts.")}</p>
         <div className="site-actions">
-          <Link className="site-button site-primary" href={proofUrl(separateRecipientPayment.request.hash)}>{t("Open request #10")}{" "}<span aria-hidden="true">→</span></Link>
-          <Link className="site-button site-secondary" href={proofUrl(separateRecipientPayment.settlement.hash)}>{t("Open settlement #10")}{" "}<span aria-hidden="true">→</span></Link>
-          <Link className="site-button site-secondary" href="/inbox#settled-alert">{t("Verify the settled alert")}{" "}<span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href={proofUrl(phoneAlertPayment.request.hash)}>{t("Open request #11")} <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href={proofUrl(phoneAlertPayment.settlement.hash)}>{t("Open settlement #11")} <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href={alertUrl(phoneAlertReceipts.pending)}>{t("Verify the pending alert")} <span aria-hidden="true">→</span></Link>
+          <Link className="site-button site-secondary" href={alertUrl(phoneAlertReceipts.settled)}>{t("Verify the settled alert")} <span aria-hidden="true">→</span></Link>
         </div>
         <p><Link href={proofUrl(demoScenarios[0].proof.hash)}>{t("Open the saved request and settlement for #1")}</Link></p>
       </section>

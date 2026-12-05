@@ -72,6 +72,12 @@ export default function PolicyCatalog() {
         </>}
       </section>
       <section className="judge-card">
+        <h2>{t("Owner-selected policy rehearsal")}</h2>
+        <p>{t("On a disposable X Layer fork, the owner created two accounts using different policy factories. The pinned guard paid a routine invoice automatically. The compiled review rule held the same kind of invoice under the same mandate terms until the owner approved.")}</p>
+        <p>{t("Both accounts settled the recorded amount and all 120 recorded circuit decisions matched on replay. This rehearsal used a test token.")}</p>
+        <a href="https://github.com/datharnu/xing/blob/main/docs/pilot-readiness.md#replay-a-compiled-policy">{t("Reproduce the fork rehearsal")} ↗</a>
+      </section>
+      <section className="judge-card">
         <h2>{t("How the compiler verifies each profile")}</h2>
         <p>{t("The offline compiler generates TAP-02 circuit bytes and checks all eight inputs against the intended policy and the deployed Anomaly Guard. Each certificate includes the circuit bytes, netlist hash, and truth table.")}</p>
         <p>{t("Live activation would require a published circuit, account-level tests, and explicit owner opt-in. The catalog contains Xing’s own profiles and is limited to simulation and evidence downloads.")}</p>

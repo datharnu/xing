@@ -11,6 +11,10 @@ export const phoneAlertPayment = {
   request: { requestId: "11", title: "Request #11 · Awaiting owner approval", hash: "0x8db0ae527fd614d4f42080ab44228523f41f9070a0a21440ceb51ac385b1e5dc" },
   settlement: { title: "Request #11 · Owner settlement with phone alerts", hash: "0xfd852fb3a00e88f062b4a5c431a87558101ed141105bb74417fe3036bb413930" },
 } as const;
+export const phoneAlertReceipts = {
+  pending: "0xef12aa3d2a4c81a247f6f27db21869a8cfca416f618ed62c7347ccde295bfe11",
+  settled: "0x5a273ac38b4e49bcd5d2c2c791375183a9c7210f564b8ebb9508fb7909b8f8da",
+} as const;
 
 export const laterDemoRecords = [
   { requestId: "8", title: "Request #8 · Hard limit blocked payment", hash: "0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a" },

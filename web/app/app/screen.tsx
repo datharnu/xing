@@ -4,7 +4,7 @@ import Console from "../console";
 import Entry from "./entry";
 import DemoEvidence from "./demo-evidence";
 import { demoScenarios, recordedDemoProof } from "../../lib/demo-evidence";
-import { laterDemoRecords, separateRecipientPayment } from "../../lib/demo-records";
+import { laterDemoRecords, phoneAlertPayment, separateRecipientPayment } from "../../lib/demo-records";
 import journal from "../../../deployments/xlayer-demo.json";
 
 const requested = parseAbiItem(
@@ -45,7 +45,8 @@ export default async function AppScreen({ searchParams, locale }: {
   if (params.workspace !== "1") {
     if (typeof params.tx === "string") {
       const hash = params.tx.toLowerCase();
-      const payment = Object.values(separateRecipientPayment).find((record) => record.hash === hash);
+      const payment = [...Object.values(separateRecipientPayment), ...Object.values(phoneAlertPayment)]
+        .find((record) => record.hash === hash);
       if (payment) return <DemoEvidence locale={locale} livePayment={payment} />;
       if (recordedDemoProof(hash)) return <DemoEvidence locale={locale} hash={hash} />;
     }

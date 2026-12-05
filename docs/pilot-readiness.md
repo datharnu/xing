@@ -42,7 +42,12 @@ XING_REVIEW_POLICY_REHEARSAL=1 XING_SETTLEMENT_REHEARSAL=1 \
 XLAYER_FORK_BLOCK=77598440 python3 -B circuits/rehearse.py
 ```
 
-On the fork of block 77598440, the compiled review rule matched all eight TapeOut processor outputs. A routine invoice covered by a valid mandate was held with no transfer. The owner settled it, and all 60 recorded circuit decisions replayed at their fork blocks. The rehearsal used a test token. The policy is a local candidate.
+On the fork of block 77598440, the owner selected the policy by creating each account through its own factory. The two registries pinned the same eight other entries and differed in the Anomaly Guard slot. Both guards matched all eight expected TapeOut processor outputs. Both accounts screened a routine invoice with the same amount, balance, baseline and mandate terms.
+
+- The baseline guard returned `0x00` and the request paid the recipient 5,000,000 test-token base units in the screening transaction.
+- The compiled review guard returned `0x02` and the recipient received zero units during screening. The owner settled all 5,000,000 base units in a separate transaction. The agent's attempt at manual settlement was refused.
+
+All 120 decisions matched when replayed at the recorded fork blocks, 60 for each policy. The published candidate bytes in this run matched netlist hash `0x2b9b0814ab8ac02b859eb7b3e9a99cba85b773825a27aea67f9245e565173ecb`. The accounts and transactions belong to the disposable fork. [Rehearsal source](../circuits/rehearse.py)
 
 ## Telegram phone alerts
 
