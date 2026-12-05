@@ -6,17 +6,23 @@ Use a fresh owner wallet and a separate request-only agent wallet. Start with ma
 
 For a real pilot, record one consenting outside owner and the invoice workflow they tried. Count distinct outside owner addresses and one screening per account and request ID. Exclude team and test wallets. Ask which actions they would repeat, which exceptions they want reviewed, and whether the proposed team plan fits. Keep invoice data and user feedback private unless they agree to share it. Track RPC fees, alert delivery cost, onboarding effort, and support separately from projected revenue. [Pilot targets and measurement](BUSINESS.md#pilot-targets)
 
+### Outside-user counter
+
+Add consenting pilot owners’ public wallet addresses to the web deployment’s `XING_OUTSIDE_OWNERS` setting after they agree to be counted. Use a comma-separated list and exclude all team and test wallets. The status page verifies each owner’s account against the deployed factory and counts distinct screened requests over the latest 500 blocks. It displays totals. To verify the first pilot, check that the owner total rises after account creation and that the screening total rises after their first request. An unconfigured cohort means no outside-user count has been established. [Public counter](https://xing-psi-blond.vercel.app/api/usage) · [Status page](https://xing-psi-blond.vercel.app/status)
+
 ### Browser rehearsal
 
 On 5 December 2026, a Chromium rehearsal with a test wallet adapter completed the owner and agent journey on a disposable Anvil fork of X Layer at block 77598440. The browser created a fresh account, deposited 1 USDT0, switched to the registered agent, submitted a 0.01 USDT0 request, then switched back to the owner and approved it. The settlement receipt and token transfer matched the request and credited the separate recipient exactly 10,000 base units.
 
-The rehearsal caught an account-switch listener retaining an earlier workspace state. The wallet events now use the current account and role. Local fork settlement hash: `0x8b7e0c03101828d0cc619ab3a43088c8a50ec82f36094460e9cd5d5e56b5404d`. This hash belongs to the disposable fork. The mainnet demo still has a verified browser-signed deposit and a separately recorded owner settlement. A mainnet browser-wallet settlement remains unverified. [Verification scope](VERIFY.md)
+The rehearsal caught an account-switch listener retaining an earlier workspace state. The wallet events now use the current account and role. Local fork settlement hash: `0x8b7e0c03101828d0cc619ab3a43088c8a50ec82f36094460e9cd5d5e56b5404d`. This hash belongs to the disposable fork. Separately on mainnet, the owner confirmed approving request #11 through Xing and signing in their browser wallet. Its receipt and USDT0 transfer matched the request. [Verification scope](VERIFY.md) · [Request #11 evidence](separate-recipient.md#request-11-and-automatic-telegram-alerts)
 
 ## Replace a request-only key
 
 The updated account source adds owner-only `rotateAgent`. The owner freezes the account first, rotates to a different agent address, reviews the policy, and then explicitly unfreezes. The old key loses request authority. Existing pending requests from before the rotation can be rejected, and their IDs cannot be settled. The owner can withdraw during a freeze.
 
 The mainnet demo predates rotation. Freeze and withdraw through its owner controls if recovery is needed, then plan a migration to a newly deployed compatible factory. The current factory permits one account per owner address. Re-create payee settings and mandates deliberately and leave historical receipts at the old account. A new deployment and a signed owner migration are separate from the recorded demo. [Account source](../src/XingAccount.sol) · [Rotation test](../test/XingAccount.t.sol)
+
+For the compromised-agent rehearsal, submit a pending request with the original demo agent on a rotation-enabled test account. As owner, freeze the account, rotate to a replacement key, review the settings, and unfreeze. Verify that the original key’s new request is refused and that the pending request created before rotation cannot settle. Then show one replacement-agent request completing with a matching receipt. Capture those outcomes before onboarding teams for recurring payments.
 
 ## Replay a compiled policy
 
@@ -49,7 +55,7 @@ python3 -B relay/telegram_alerts.py --origin http://127.0.0.1:3189 \
   --from-block 77563246 --state /tmp/xing-alert-demo.sqlite3
 ```
 
-The dry run on 5 December 2026 verified request #7 and formatted a pending-review notification with its exact proof URL. The recipient confirmed that the separately sent Telegram test for settled payment #10 reached their phone. The message linked directly to the [recorded TapeSend alert](https://xing-psi-blond.vercel.app/inbox#settled-alert). The production Railway worker is polling in delivery mode for the configured private chat. Verification of a fresh phone alert sent by the hosted worker is pending.
+The dry run on 5 December 2026 verified request #7 and formatted a pending-review notification with its exact proof URL. The demo owner later triggered a live test from the deployed web inbox and confirmed that the hosted worker’s Telegram message reached their phone. The test message linked directly to the recorded TapeSend alert for payment #10. When request #11 was created and settled, the demo owner confirmed receiving both automatic Telegram messages. Both linked TapeSend digests were verified on X Layer. [Web test proof](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Request #11 and automatic alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts)
 
 Create a bot through [BotFather](https://t.me/BotFather) and start a private conversation with it from the phone you want to test. Configure `XING_TELEGRAM_BOT_TOKEN` and `XING_TELEGRAM_CHAT_ID` through the worker host’s secret settings. Telegram’s [getUpdates method](https://core.telegram.org/bots/api#getupdates) returns the private chat ID in the bot's incoming message. Keep bot secrets outside the repo and chat transcript.
 

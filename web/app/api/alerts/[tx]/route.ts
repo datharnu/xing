@@ -1,5 +1,5 @@
 import { concatHex, decodeEventLog, hexToString, isHash, keccak256, parseAbi, parseAbiItem, slice, toEventSelector } from "viem";
-import { laterDemoRecords, separateRecipientPayment } from "../../../../lib/demo-records";
+import { laterDemoRecords, phoneAlertPayment, separateRecipientPayment } from "../../../../lib/demo-records";
 import { mainnetReader } from "../../../../lib/mainnet-reader";
 import journal from "../../../../../deployments/xlayer-demo.json";
 
@@ -11,6 +11,10 @@ const sent = parseAbiItem("event Sent(bytes32 indexed to, address indexed from, 
 const requested = parseAbiItem("event Requested(uint256 indexed id, address indexed payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash)");
 const abi = parseAbi(["function inboxAt(bytes32 to, uint256 i) view returns ((address from, uint256 blockNumber, uint256 timestamp, bytes32 digest))"]);
 const labels: Record<number, string> = { 1: "Blocked", 2: "Pending review", 3: "Settled" };
+const recordedSettlements = new Map<string, `0x${string}`>([
+  [separateRecipientPayment.request.requestId, separateRecipientPayment.settlement.hash],
+  [phoneAlertPayment.request.requestId, phoneAlertPayment.settlement.hash],
+]);
 
 export async function GET(_request: Request, { params }: { params: Promise<{ tx: string }> }) {
   const { tx } = await params;
@@ -42,15 +46,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tx:
     if (payload?.v !== 1 || payload.kind !== "message" || typeof payload.subject !== "string" || typeof payload.body !== "string") {
       return Response.json({ error: "The payload is not a supported TapeSend message." }, { status: 409 });
     }
-    const recordedSettlement = alert.id === 10n && alert.status === 3 ? separateRecipientPayment.settlement.hash : undefined;
-    const recordedRequest = laterDemoRecords.find((entry) => "requestId" in entry && entry.requestId === String(alert.id));
+    const id = String(alert.id);
+    const recordedSettlement = alert.status === 3 ? recordedSettlements.get(id) : undefined;
+    const recordedRequest = laterDemoRecords.find((entry) => "requestId" in entry && entry.requestId === id);
     const request = await client.getLogs({
       address: account as `0x${string}`, event: requested, args: { id: alert.id },
       fromBlock: receipt.blockNumber > 99n ? receipt.blockNumber - 99n : 0n,
       toBlock: receipt.blockNumber, strict: true,
     }).catch(() => []);
     return Response.json({
-      id: String(alert.id), status: labels[alert.status], index: String(alert.inboxIndex),
+      id, status: labels[alert.status], index: String(alert.inboxIndex),
       digest, subject: payload.subject, body: payload.body, account,
       requestTx: request[0]?.transactionHash ?? recordedRequest?.hash, settlementTx: recordedSettlement,
     });

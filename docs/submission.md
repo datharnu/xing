@@ -54,7 +54,7 @@ The recorded inputs, outputs and latch state let anyone repeat the checks at the
 
 Xing’s public inbox reads the X Layer TapeSend hub directly. All **eight verified alerts** matched their stored digests, and the sample for request #10 links the settlement to its delivered notification. The official client currently hides messages from this deployment’s hub implementation. [Verify the settled alert](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Digest and compatibility evidence](tapesend.md)
 
-A one-off Telegram test for payment #10 reached a phone with a link to the same TapeSend proof. The relay also passed a dry run against recorded chain events. [Phone test and relay scope](pilot-readiness.md#telegram-phone-alerts)
+The demo owner confirmed receiving Telegram messages when a new payment, request #11, entered review and then settled. Both message links verify the corresponding TapeSend digests. A separate test triggered from the web inbox also reached the owner’s phone using recorded payment #10. [Request #11 and automatic alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Web test](https://xing-psi-blond.vercel.app/inbox#telegram) · [Worker status](https://xing-psi-blond.vercel.app/status)
 
 ## Bounded policy compiler and read-only catalog
 
@@ -86,7 +86,7 @@ The [first commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c
 
 The mainnet demo uses small balances and has no third-party audit. The agent has request authority only. Owner authorization gates manual settlement and withdrawal, and auto-pay follows the contract’s recorded rules. [Contract proof and threat model](../README.md#what-makes-xing-different) Recorded scenarios show manual approval, mandate auto-pay and over-cap fallback, and a trust reset after an anomalous request. Request #10 settled 0.01 USDT0 to a distinct recipient. The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Settlement evidence](separate-recipient.md) · [Phone screenshot](evidence/phone-replay.jpg)
 
-The browser signed a verified 0.01 USDT0 mainnet deposit. A separate browser rehearsal on a disposable fork passed account creation, funding, agent submission, and owner approval with a matching token transfer. Mainnet browser-wallet settlement remains unverified. [Browser rehearsal](pilot-readiness.md#browser-rehearsal) The public usage page currently has no verified outside cohort. [Browser signing evidence](tapeout-verification.md#live-wallet-signing-through-the-web-ui) · [Public status](https://xing-psi-blond.vercel.app/status)
+The browser signed a verified 0.01 USDT0 mainnet deposit. A separate browser rehearsal on a disposable fork passed account creation, funding, agent submission, and owner approval with a matching token transfer. For mainnet request #11, the owner confirmed clicking **Approve and settle** in Xing and signing in their browser wallet. The recorded receipt matches the 0.01 USDT0 transfer to the requested recipient. [Mainnet settlement and alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Browser rehearsal](pilot-readiness.md#browser-rehearsal) The public usage page currently has no verified outside cohort. [Browser signing evidence](tapeout-verification.md#live-wallet-signing-through-the-web-ui) · [Public status](https://xing-psi-blond.vercel.app/status)
 
 ## Supporting material
 
