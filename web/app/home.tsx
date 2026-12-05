@@ -66,7 +66,7 @@ export default async function Home({ searchParams, locale }: {
           <p>{t("Agents request payments. Xing settles routine expenses within the owner’s rules and holds unusual invoices for approval. Every decision has an on-chain receipt you can replay.")}</p>
           <div className="site-actions">
             <Link className="site-button site-primary" href="/app?demo=1">{t("Follow a real payment")}{" "}<span aria-hidden="true">→</span></Link>
-            <a className="site-button site-secondary" href="#proof">{t("View mainnet receipts")}</a>
+            <Link className="site-button site-secondary" href="/attack">{t("Try the invoice challenge")}{" "}<span aria-hidden="true">→</span></Link>
           </div>
         </div>
       </section>
@@ -176,7 +176,7 @@ export default async function Home({ searchParams, locale }: {
             <a href={`https://www.oklink.com/x-layer/address/${launch.steps.verifiedDeployment.processor}`}>{t("TapeOut processor")}</a></nav>
           <nav aria-labelledby="footer-verify"><h2 id="footer-verify">{t("Verify")}</h2>
             <a href="#payment-record">{t("On-chain payment record")}</a><Link href="/inbox">{t("TapeSend inbox")}</Link>
-            <a href="https://2-2-478.tapekit.org/">{t("DeWEB replay")}</a><Link href="/certificates">{t("Circuit certificates")}</Link><Link href="/attack">{t("Blocked attacks")}</Link></nav>
+            <a href="https://2-2-478.tapekit.org/">{t("DeWEB replay")}</a><Link href="/certificates">{t("Circuit certificates")}</Link><Link href="/attack">{t("Invoice challenge")}</Link></nav>
           <nav aria-labelledby="footer-project"><h2 id="footer-project">{t("Project")}</h2>
             <a href="#research">{t("Research")}</a><Link href="/status">{t("Status")}</Link><Link href="/policies">{t("Circuit policy catalog")}</Link><a href={`${repo}/issues`}>{t("Contact")}</a></nav>
         </div>

@@ -123,6 +123,8 @@ export const chinese: Readonly<Record<string, string>> = {
   "for AI agents.": "面向 AI 智能体",
   "Agents request payments. Xing settles routine expenses within the owner’s rules and holds unusual invoices for approval. Every decision has an on-chain receipt you can replay.": "智能体发起支付请求。Xing 按账户所有者的规则结算日常支出，并将异常账单留待审批。每次决策都有可重放的链上凭证。",
   "Follow a real payment": "追踪一笔真实支付",
+  "Try the invoice challenge": "试试发票挑战",
+  "Invoice challenge": "发票挑战",
   "View mainnet receipts": "查看主网凭证",
   "Recorded on X Layer mainnet": "记录在 X Layer 主网上",
   "A 0.16 USDT0 invoice was held for review.": "一笔 0.16 USDT0 的账单被留待审核。",
