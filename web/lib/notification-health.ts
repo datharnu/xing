@@ -1,10 +1,11 @@
+export const notificationEndpoint = process.env.XING_NOTIFICATION_HEALTH_URL ??
+  "https://xing-telegram-alerts-production.up.railway.app/health";
+
 export async function notificationHealth() {
-  const endpoint = process.env.XING_NOTIFICATION_HEALTH_URL ??
-    "https://xing-telegram-alerts-production.up.railway.app/health";
-  if (!endpoint) return { state: "Notification worker check not configured" };
+  if (!notificationEndpoint) return { state: "Notification worker check not configured" };
 
   try {
-    const url = new URL(endpoint);
+    const url = new URL(notificationEndpoint);
     if (url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid health endpoint");
     const response = await fetch(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(2500) });
     if (!response.ok) throw new Error("Health check failed");

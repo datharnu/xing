@@ -233,15 +233,14 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 - **Follow a payment.** The public console shows the request, the reason it paid, waited, or was blocked, and the receipt if it settled. Request #10 paid a recipient distinct from the owner and agent. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Separate-recipient proof](docs/separate-recipient.md)
 - **Replay without a wallet.** The on-chain DeWEB build is 7,350 bytes in one chunk. Its nine scenarios cover 255 circuit evaluations, including latch state. The console also replays later receipts. [DeWEB replay](https://2-2-478.tapekit.org/) · [Phone evidence](docs/evidence/phone-replay.jpg)
-- **Explore the candidate policies.** The local catalog simulates finite invoice-policy variants and links to the deployed circuit certificates. [Compiler, pilot setup, and notifications](docs/pilot-readiness.md)
+- **Try the policy catalog.** Xing’s bounded compiler generates four TAP-02 circuit profiles for the Anomaly Guard. It checks all eight inputs per profile against the intended behavior and the deployed guard, then records the netlist hash and results. The public catalog lets you simulate the compiled profiles and download their certificates. [Public catalog](https://xing-psi-blond.vercel.app/policies) · [Compiler and fork rehearsal](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Verify an alert.** Xing's inbox shows pending, blocked, and settled examples and checks their digests against the on-chain TapeSend inbox. [Open the inbox](https://xing-psi-blond.vercel.app/inbox) · [Delivery evidence](docs/tapesend.md)
 
 <a id="what-xing-deliberately-does-not-do"></a>
 
 ## What Xing leaves out by design
 
-- **Open rule marketplace.** Xing uses a fixed suite of nine pinned circuits so their behavior can be tested and proven as a set. [Circuit publication and proof scope](docs/ASSURANCE.md)
-- **Rule compiler.** Owners configure the spending rules on deployed checks. Generating new circuits is outside this submission because the goal is to make the same checks verifiable across requests. [Circuit specification](docs/circuit-spec.md)
+- **Third-party listings, purchases, and live policy activation.** The catalog is read-only and shows Xing’s own compiler outputs. Mainnet accounts use nine pinned circuits. Activating a candidate would require a compatible registry and explicit owner selection. [Catalog and deployment scope](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Agent transfer permissions.** The request-only key keeps transfer authority with the account rules and the owner. [Permission checks](src/XingAccount.sol#L187-L241)
 - **Live fees and multi-owner approval.** Both are outside this submission because they need separate designs and verification. [Proposed business model](docs/BUSINESS.md)
 

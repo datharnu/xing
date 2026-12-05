@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import sqlite3
 import subprocess
-from threading import Thread
+from threading import BoundedSemaphore, Thread
 import time
 from urllib.error import URLError
 from urllib.request import Request, urlopen
@@ -19,6 +19,8 @@ ENDPOINT = "0x0000000000000000000000c45902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed"
 CONFIRMATIONS = 12
 WINDOW = 50
 SIGNATURE = "AlertDelivered(uint256,uint8,bytes32,uint256)"
+TEST_ALERT = "0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85"
+TEST_COOLDOWN = 300
 
 
 def read_json(url, data=None):
@@ -85,7 +87,33 @@ def scan(db, rpc_url, origin, topic, start, send):
     return last
 
 
-def listen_for_health(port, get_health):
+def send_web_test(database, origin, owner, payload, send):
+    now = int(time.time())
+    timestamp, signature = payload.get("timestamp"), payload.get("signature")
+    if type(timestamp) is not int or not now - 120 <= timestamp <= now + 10:
+        return 400
+    if not isinstance(signature, str) or not re.fullmatch(r"0x[0-9a-fA-F]{130}", signature):
+        return 400
+    message = f"Xing Telegram delivery test\nSite: {origin}\nTime: {timestamp}\nSend one test alert to the configured private chat. No transaction."
+    verified = subprocess.run(["cast", "wallet", "verify", "--address", owner, message, signature],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+    if verified.returncode:
+        return 403
+    with sqlite3.connect(database) as db:
+        db.execute("BEGIN IMMEDIATE")
+        last = db.execute("SELECT sent_at FROM web_test WHERE id = 1").fetchone()
+        if last and now - last[0] < TEST_COOLDOWN:
+            return 429
+        # A timeout can follow successful delivery, so reserve the slot before calling Telegram.
+        db.execute("INSERT OR REPLACE INTO web_test VALUES (1, ?)", (now,))
+    proof = read_json(f"{origin}/api/alerts/{TEST_ALERT}")
+    send("[Live delivery test · recorded alert]\n" + format_alert(proof, origin, TEST_ALERT))
+    return 200
+
+
+def listen_for_health(port, get_health, test=None):
+    test_slot = BoundedSemaphore(1)
+
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if self.path != "/health":
@@ -98,6 +126,33 @@ def listen_for_health(port, get_health):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def do_POST(self):
+            if self.path != "/test" or test is None:
+                self.send_error(404)
+                return
+            if not test_slot.acquire(blocking=False):
+                self.send_error(429)
+                return
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 512:
+                    self.send_error(400)
+                    return
+                self.connection.settimeout(3)
+                payload = json.loads(self.rfile.read(length))
+                code = test(payload) if isinstance(payload, dict) else 400
+            except (ValueError, TimeoutError):
+                code = 400
+            except (URLError, RuntimeError, sqlite3.Error, subprocess.TimeoutExpired):
+                code = 502
+            finally:
+                test_slot.release()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(json.dumps({"delivered": code == 200}).encode())
 
         def log_message(self, *_):
             pass
@@ -123,6 +178,9 @@ def main():
         parser.error("Provide a nonnegative block and HTTPS origin. Dry runs also accept a loopback preview.")
     token = os.environ.get("XING_TELEGRAM_BOT_TOKEN", "")
     chat = os.environ.get("XING_TELEGRAM_CHAT_ID", "")
+    test_owner = os.environ.get("XING_TELEGRAM_TEST_OWNER", "")
+    if test_owner and not re.fullmatch(r"0x[0-9a-fA-F]{40}", test_owner):
+        parser.error("Configure a valid demo owner address for web tests.")
     if args.send and (not re.fullmatch(r"\d+:[A-Za-z0-9_-]+", token) or not re.fullmatch(r"[1-9]\d*", chat)):
         parser.error("Configure the bot token and an opted-in private chat ID.")
     rpc_url = os.environ.get("XLAYER_RPC_URL", "https://rpc.xlayer.tech")
@@ -141,6 +199,7 @@ def main():
         with sqlite3.connect(database) as db:
             db.execute("CREATE TABLE IF NOT EXISTS cursor (id INTEGER PRIMARY KEY, next_block INTEGER NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS delivered (tx TEXT PRIMARY KEY)")
+            db.execute("CREATE TABLE IF NOT EXISTS web_test (id INTEGER PRIMARY KEY, sent_at INTEGER NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS subscription (id INTEGER PRIMARY KEY, origin TEXT NOT NULL, chat TEXT NOT NULL)")
             bound_chat = chat if args.send else ""
             db.execute("INSERT OR IGNORE INTO subscription VALUES (1, ?, ?)", (args.origin, bound_chat))
@@ -149,7 +208,10 @@ def main():
             db.commit()
             send = (lambda message: telegram(token, chat, message)) if args.send else print
             health = {"mode": "delivery" if args.send else "preview", "lastSuccessfulPoll": None, "lastBlock": None}
-            server = listen_for_health(args.health_port, lambda: health) if args.health_port else None
+            def test(payload):
+                return send_web_test(database, args.origin, test_owner, payload, send)
+
+            server = listen_for_health(args.health_port, lambda: health, test if args.send and test_owner else None) if args.health_port else None
             try:
                 while True:
                     try:

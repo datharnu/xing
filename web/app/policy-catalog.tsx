@@ -22,7 +22,7 @@ export default function PolicyCatalog() {
     <main className="public-evidence judge-demo">
       <header className="judge-intro">
         <h1>{t("Circuit policy catalog")}</h1>
-        <p>{t("Explore the deployed rules and simulate more conservative invoice policies. Candidate proofs cover all eight input combinations for the Anomaly Guard slot.")}</p>
+        <p>{t("This read-only catalog lets you simulate four precompiled Anomaly Guard profiles and download their proof reports.")}</p>
       </header>
       <section className="judge-card">
         <h2>{t("Deployed circuit suite")}</h2>
@@ -31,7 +31,7 @@ export default function PolicyCatalog() {
       </section>
       <section className="judge-card">
         <h2>{t("Simulate an invoice policy")}</h2>
-        <p>{t("These candidates were compiled and checked offline. They have no deployed circuit ID and cannot be activated in a mainnet account from this page.")}</p>
+        <p>{t("The options select a precompiled profile. Each candidate is available for simulation and has no mainnet circuit ID.")}</p>
         <ul className="policy-list">
           {catalog.profiles.map((entry, index) => <li key={entry.netlistHash}>
             <button type="button" className="site-button site-secondary"
@@ -72,9 +72,9 @@ export default function PolicyCatalog() {
         </>}
       </section>
       <section className="judge-card">
-        <h2>{t("How policies get listed")}</h2>
-        <p>{t("The compiler evaluates the encoded circuit against the selected rule and checks that it never relaxes the deployed Anomaly Guard. The certificate binds the bytecode to its hash and full truth table.")}</p>
-        <p>{t("Live activation would require a published circuit, account-level tests, and explicit owner opt-in. The current catalog applies no fees and makes no changes to accounts.")}</p>
+        <h2>{t("How the compiler verifies each profile")}</h2>
+        <p>{t("The offline compiler generates TAP-02 circuit bytes and checks all eight inputs against the intended policy and the deployed Anomaly Guard. Each certificate includes the circuit bytes, netlist hash, and truth table.")}</p>
+        <p>{t("Live activation would require a published circuit, account-level tests, and explicit owner opt-in. The catalog contains Xing’s own profiles and is limited to simulation and evidence downloads.")}</p>
         <a href="https://github.com/datharnu/xing/blob/main/circuits/compile_policy.py">{t("Compiler source")} ↗</a>
       </section>
     </main>

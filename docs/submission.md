@@ -6,6 +6,7 @@
 - [View the read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) to inspect the demo account balance, payment requests, and spending rules.
 - [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [简体中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Physical phone replay](evidence/phone-replay.jpg)
 - [Public status](https://xing-psi-blond.vercel.app/status) shows processor and registry checks, recorded TapeSend delivery, and outside usage when a cohort is configured.
+- [Circuit policy catalog](https://xing-psi-blond.vercel.app/policies) lets you simulate compiled profiles and download their proof reports.
 - [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) · [GitHub repository](https://github.com/datharnu/xing)
 
 DeWEB name · `tape://2.2.478.tape/`
@@ -54,6 +55,12 @@ The recorded inputs, outputs and latch state let anyone repeat the checks at the
 Xing’s public inbox reads the X Layer TapeSend hub directly. All **eight verified alerts** matched their stored digests, and the sample for request #10 links the settlement to its delivered notification. The official client currently hides messages from this deployment’s hub implementation. [Verify the settled alert](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Digest and compatibility evidence](tapesend.md)
 
 A one-off Telegram test for payment #10 reached a phone with a link to the same TapeSend proof. The relay also passed a dry run against recorded chain events. [Phone test and relay scope](pilot-readiness.md#telegram-phone-alerts)
+
+## Bounded policy compiler and read-only catalog
+
+The compiler generates TAP-02 netlists for four Anomaly Guard profiles from two options. It checks all eight inputs per profile against the intended behavior and verifies that each outcome is at least as strict as the deployed guard. Each report includes the netlist hash and truth table. The public catalog simulates these precompiled profiles and offers their reports for download. [Compiler source](../circuits/compile_policy.py) · [Public catalog](https://xing-psi-blond.vercel.app/policies)
+
+On an X Layer fork, a compiled review rule held a routine invoice covered by a valid mandate. The owner then settled it, and all 60 circuit decisions from the rehearsal replayed. Mainnet accounts use the fixed suite of nine pinned circuits. Mainnet activation, third-party listings, and purchases are outside the current release. [Fork rehearsal](pilot-readiness.md#replay-a-compiled-policy)
 
 ## Mainnet processor and circuit IDs
 

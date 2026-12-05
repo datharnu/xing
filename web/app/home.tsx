@@ -151,7 +151,7 @@ export default async function Home({ searchParams, locale }: {
         <header><h2 id="ecosystem-heading">{t("What TapeOut makes possible")}</h2><p>{t("The same rules that screen payments can be inspected and rerun after the decision.")}</p></header>
         <div className="landing-editorial-rows">
           <article><h3><Link href="/certificates">{t("TapeOut circuits ↗")}</Link></h3><p>{t("The processor runs nine published circuits for screening and settlement. The Trust Ladder carries payee history into the next payment decision.")}</p></article>
-          <article><h3><Link href="/inbox#settled-alert">{t("TapeSend and phone alerts")} ↗</Link></h3><p>{t("A Telegram test alert for settled payment #10 reached a phone. Its link opens the TapeSend inbox, where the owner can verify the alert on X Layer.")}</p></article>
+          <article><h3><Link href="/inbox#telegram">{t("TapeSend and phone alerts")} ↗</Link></h3><p>{t("Xing forwards verified TapeSend alerts to the demo’s private Telegram chat. The demo owner can send a live test from the web inbox.")}</p></article>
           <article><h3><a href="https://2-2-478.tapekit.org/">{t("DeWEB and TapeKit ↗")}</a></h3><p>{t("DeWEB hosts the replay. TapeKit lets judges open it and rerun the recorded checks without a wallet.")}</p></article>
         </div>
       </section>

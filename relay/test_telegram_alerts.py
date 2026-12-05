@@ -1,8 +1,11 @@
 import sqlite3
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
 from unittest import TestCase
 from unittest.mock import patch
 
-from telegram_alerts import format_alert, scan
+from telegram_alerts import TEST_ALERT, format_alert, scan, send_web_test
 
 
 class TelegramAlertTests(TestCase):
@@ -18,6 +21,28 @@ class TelegramAlertTests(TestCase):
     def test_formats_only_request_status_and_proof_link(self):
         message = format_alert({"id": "10", "status": "Settled", "body": "Private details"}, self.origin, self.hash)
         self.assertEqual(message, f"Xing · Settled · request #10\n{self.origin}/inbox?tx={self.hash}")
+
+    @patch("telegram_alerts.read_json")
+    @patch("telegram_alerts.subprocess.run")
+    def test_web_test_requires_owner_and_deduplicates_delivery(self, verify, read):
+        notifications = []
+        read.return_value = {"id": "10", "status": "Settled"}
+        payload = {"timestamp": int(time.time()), "signature": "0x" + "a" * 130}
+        with TemporaryDirectory() as folder:
+            database = Path(folder) / "test.sqlite3"
+            with sqlite3.connect(database) as db:
+                db.execute("CREATE TABLE web_test (id INTEGER PRIMARY KEY, sent_at INTEGER NOT NULL)")
+            def submit():
+                return send_web_test(database, self.origin, "owner-address", payload, notifications.append)
+
+            verify.return_value.returncode = 1
+            self.assertEqual(submit(), 403)
+            verify.return_value.returncode = 0
+            self.assertEqual(submit(), 200)
+            self.assertEqual(submit(), 429)
+        self.assertEqual(notifications, [
+            f"[Live delivery test · recorded alert]\nXing · Settled · request #10\n{self.origin}/inbox?tx={TEST_ALERT}",
+        ])
 
     @patch("telegram_alerts.read_json")
     @patch("telegram_alerts.rpc")

@@ -6,6 +6,7 @@ import { separateRecipientAlert } from "../../lib/demo-records";
 import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
 import { explorer, reader } from "../../lib/chain";
 import SiteHeader from "../site-header";
+import TelegramTest from "./telegram-test";
 
 const hub = "0xe61a9c7213a6aa616c246a2b569e555b417b25ee";
 const endpoint = "0x0000000000000000000000c45902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed";
@@ -128,6 +129,7 @@ export default function InboxPage() {
     <header className="judge-intro"><h1>{t("TapeSend inbox proof")}</h1>
       <p>{t("See the owner’s alerts for waiting, blocked, and paid requests. Xing’s inbox verifies the delivery digest against the X Layer Hub. The official client currently hides these messages because it does not recognize the deployed Hub implementation. No wallet is required.")}</p></header>
     <LinkedAlert />
+    <TelegramTest />
     {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
     <details className="judge-card judge-more">
       <summary>{t("How Xing verifies an alert")}</summary>
