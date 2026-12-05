@@ -1,5 +1,6 @@
 export async function notificationHealth() {
-  const endpoint = process.env.XING_NOTIFICATION_HEALTH_URL;
+  const endpoint = process.env.XING_NOTIFICATION_HEALTH_URL ??
+    "https://xing-telegram-alerts-production.up.railway.app/health";
   if (!endpoint) return { state: "Notification worker check not configured" };
 
   try {
