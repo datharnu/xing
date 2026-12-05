@@ -134,14 +134,15 @@ export default async function Home({ searchParams, locale }: {
       </section>
 
       <section data-landing-reveal className="site-section" id="builders" aria-labelledby="builders-heading">
-        <header><h2 id="builders-heading">{t("For builders")}</h2><p>{t("Use the TypeScript SDK or MCP server from a clone. Public npm publication is outside the demo until package ownership is confirmed.")}</p></header>
+        <header><h2 id="builders-heading">{t("For builders")}</h2><p>{t("Install the TypeScript SDK and MCP server from npm. The MCP server opens the public demo in read-only mode without a key.")}</p></header>
         <div className="landing-builder-install">
-          <p>{t("From a clone of the repo, use Node.js 22 to build a local npm package.")}</p>
-          <code>npm --prefix agent run pack:split -- /tmp</code>
-          <code>npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz</code>
+          <p>{t("Use Node.js 20 or later.")}</p>
+          <code>npm install xing-sdk@0.1.0 xing-mcp@0.1.0</code>
         </div>
         <div className="site-actions">
           <a className="site-button site-primary" href={`${repo}/blob/main/docs/agent-integration.md#60-second-quickstart`}>{t("Open the quickstart")}{" "}<span aria-hidden="true">↗</span></a>
+          <a className="site-button site-secondary" href="https://www.npmjs.com/package/xing-sdk/v/0.1.0">{t("SDK on npm")}{" "}<span aria-hidden="true">↗</span></a>
+          <a className="site-button site-secondary" href="https://www.npmjs.com/package/xing-mcp/v/0.1.0">{t("MCP on npm")}{" "}<span aria-hidden="true">↗</span></a>
           <a className="site-button site-secondary" href={repo}>{t("Browse the repo")}{" "}<span aria-hidden="true">↗</span></a>
         </div>
       </section>
