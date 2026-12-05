@@ -3,46 +3,43 @@
 <h1 align="center">Xing</h1>
 
 <p align="center">
-  <strong>Let agents handle routine bills while owners review unusual payment requests.</strong><br>
-  The agent can request payments. Xing’s account holds the funds and enforces the owner’s rules.
+  <strong>Replay recorded agent payment decisions exactly,<br>
+  including the rules that remember what happened before.</strong><br>
+  The agent only asks. The account decides. Anyone can re-run the recorded circuit checks on chain.
 </p>
 
 <p align="center">
-  <a href="https://xing-psi-blond.vercel.app/app?demo=1"><strong>Start the public demo ↗</strong></a>
+  <!-- Replace the pending video text with the verified public video URL and runtime after publication. -->
+  <strong>Demo video pending</strong>
   &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b">View the read-only dashboard ↗</a>
+  <a href="https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19"><strong>Replay the trust reset ↗</strong></a>
   &nbsp; · &nbsp;
   <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
   &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/zh-CN">简体中文</a>
-  &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/status">Public status ↗</a>
-  &nbsp; · &nbsp;
-  <a href="#what-you-can-try-today">What works today</a>
+  <a href="https://xing-psi-blond.vercel.app/app?demo=1">Public demo ↗</a>
 </p>
 
 <p align="center">
-  <sub>X LAYER MAINNET &nbsp; / &nbsp; TAPEOUT &nbsp; / &nbsp; USDT0<br>
-  You can watch the recorded payments and replay their decisions without a wallet.</sub>
+  <sub>X LAYER MAINNET / TAPEOUT / USDT0 · No wallet needed to inspect the public proof</sub>
 </p>
 
 ---
 
-**Xing Bench** · In 64 synthetic invoice cases, Xing held or blocked **40 of 40** unsafe-labeled requests. A static-limit baseline stopped **16 of 40**. Xing sent **16 of 24** honest requests to review, while the baseline paid all 24 automatically. These are recorded outcomes on an X Layer fork using test tokens. [Method and reproduction command](docs/BENCHMARK.md#contract-backed-comparison) · [Per-case results](benchmark/results-v1.json)
+A rule that remembers is only checkable if you know what it remembered. Xing records the inputs and outputs of executed circuit checks, plus the before-and-after state of stateful checks. You can replay those checks at the original block. In the recorded demo, a larger-than-usual request dropped the recipient’s trust tier from **2 to 0**. The request waited for the owner, and no USDT0 moved. All **255 evaluations across nine published DeWEB scenarios** matched the console, including the recorded latch values. [See the trust tier before and after](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Verify the DeWEB replay](deweb/README.md#gateway-coverage)
 
-Two small payments went through. Then the agent asked to pay the same recipient **0.16 USDT0**, more than its usual amount. Xing dropped the recipient's trust tier from **2 to 0** and left the request waiting for the owner. The payment stayed in the account. [Replay the trust reset](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Mainnet transaction](https://www.oklink.com/x-layer/tx/0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
+Owners can check why a payment waited, including when the decision depended on trust earned over earlier payments or a freeze triggered by consecutive blocks. [Payment controls and replay](#four-controls-that-shape-a-payment) · [Static limits and pre-sign checkers](docs/BUSINESS.md#competition)
 
-Built during the X Layer TapeOut Accelerate event; first commit 3 December 2026. [First commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
+### 30-second overview
 
-Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the event.
+- **Problem.** An AI agent can request the wrong invoice payment. An owner needs to see which rule allowed, held, or blocked it. [Problem evidence](#why-this-problem-is-real)
+- **What Xing does.** An agent has a request-only key. Xing uses nine TapeOut circuits across screening and settlement, and the account pays, holds, or blocks requests under the owner’s rules. [Account permissions and tests](docs/ASSURANCE.md#invariants-and-threat-model)
+- **What you can replay.** The published replay shows the original circuit inputs and outputs, including prior and next state for the Trust Ladder and Panic Latch. [DeWEB verification](deweb/README.md#gateway-coverage)
+- **AI invoice review.** OpenRouter matched one synthetic invoice to its saved vendor and flagged a second recipient. In a separate MCP run on an X Layer fork, Xing held the mismatched request with zero token transfer. [Model responses and fork evidence](demos/invoice-review.md)
+- **TapeOut usage.** The processor runs the circuits, TapeSend records alerts, and DeWEB on TapeKit provides wallet-free replay. [Integration and proof](#built-on-tapeout)
 
-**Problem** · An AI agent needs to request routine expenses while an owner keeps control of payment funds.<br>
-**Solution** · Agent asks, account decides, settlement is verified, everything replays.<br>
-**TapeOut usage** · Stateful circuits screen and verify payments, TapeSend delivers alerts, and DeWEB plus TapeKit publish wallet-free replay.<br>
-**Phone alerts** · The demo owner confirmed receiving automatic Telegram alerts when request #11 entered review and settled. Each message links to the corresponding TapeSend proof. [Request #11 and automatic alerts](docs/separate-recipient.md#request-11-and-automatic-telegram-alerts) · [Web test](https://xing-psi-blond.vercel.app/inbox#telegram)
-**Install for agents** · `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. Launch the wallet-free MCP server in a stdio client with `npx --yes xing-mcp@0.1.0`. [MCP quickstart](docs/agent-integration.md#60-second-quickstart) · [Tested tools](docs/PUBLISH.md#verified-public-install) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
+**Xing Bench** · In 64 synthetic cases on an X Layer fork, Xing held or blocked **40 of 40** unsafe-labeled requests. The static-limit baseline stopped **16 of 40**. Xing held **16 of 24** honest requests for review, and the baseline paid all 24 automatically. [Method and reproduction command](docs/BENCHMARK.md#contract-backed-comparison) · [Per-case results](benchmark/results-v1.json)
 
-**AI invoice review** · A live OpenRouter run matched a synthetic invoice to its saved vendor and flagged a second invoice with a different recipient. In a separate MCP run on an X Layer fork, the first request settled and the mismatch stayed pending with zero token transfer. [Review and reproduction steps](demos/invoice-review.md) · [OpenRouter evidence](demos/openrouter-review.evidence.json) · [Fork evidence](demos/payment-control.evidence.json)
+Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the X Layer TapeOut Accelerate event. [First commit, 3 December 2026](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
 
 **Mobile and languages** · The website is available in English and Simplified Chinese. On a physical phone, the console replayed all eight evaluations for the held invoice. [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Phone evidence](docs/evidence/phone-replay.jpg)
 
@@ -52,7 +49,7 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 | --- | --- |
 | User Value & Commercial Potential | [Who pays, proposed economics and demand evidence](docs/BUSINESS.md) |
 | Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#four-controls-that-shape-a-payment) |
-| Ecosystem Integration | [TapeOut features and replay](#tapeout-features-used-and-why) · [TapeSend receipts](docs/tapesend.md) |
+| Ecosystem Integration | [TapeOut features and replay](#built-on-tapeout) · [TapeSend receipts](docs/tapesend.md) |
 | Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Public status](https://xing-psi-blond.vercel.app/status) · [Phone evidence](docs/evidence/phone-replay.jpg) · [Published agent tools](docs/PUBLISH.md#verified-public-install) |
 
 <details>
@@ -95,7 +92,7 @@ One company expressed interest in a post-launch trial after we contacted approxi
 
 ## Xing gives agents a request key
 
-The agent submits a recipient and amount with a request-only key. It pays transaction gas in OKB. The recorded demo agent held zero USDT0, and its key has no authority to transfer funds from the Xing account. [Agent permissions and recorded evidence](docs/ASSURANCE.md)
+The agent submits a recipient and amount with a request-only key. It pays transaction gas in OKB. The recorded demo agent held zero USDT0, and its key has no direct transfer authority over the Xing account. The account can settle qualifying payments under the owner’s rules. [Agent permissions and recorded evidence](docs/ASSURANCE.md)
 
 Xing uses nine TapeOut circuits on X Layer to screen requests and verify settlement. The account records its decision and pays automatically, holds the request for the owner, or blocks it. The Match Verifier checks that settlement matches the recorded recipient and amount. Recorded circuit evaluations replay from the chain, including stateful before and after values. [Account implementation](src/XingAccount.sol) · [Verification guide](docs/VERIFY.md)
 
@@ -239,6 +236,10 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 - **Try the policy catalog.** Xing’s bounded compiler generates four TAP-02 circuit profiles for the Anomaly Guard. It checks all eight inputs per profile against the intended behavior and the deployed guard, then records the netlist hash and results. The public catalog lets you simulate the compiled profiles and download their certificates. [Public catalog](https://xing-psi-blond.vercel.app/policies) · [Compiler and fork rehearsal](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Verify an alert.** Xing's inbox shows pending, blocked, and settled examples and checks their digests against the on-chain TapeSend inbox. [Open the inbox](https://xing-psi-blond.vercel.app/inbox) · [Delivery evidence](docs/tapesend.md)
 - **Run the defensive invoice demo.** The read-only OpenRouter review flags a synthetic payee mismatch. The separate published MCP run verifies that Xing held the request with zero recipient credit and replays all 68 decisions across the control and exception. [Run commands](demos/invoice-review.md) · [MCP and TapeOut evidence](demos/payment-control.evidence.json)
+- **Check the automatic phone alerts.** The demo owner confirmed that Telegram delivered both messages for request #11. The public TapeSend links verify the pending and settled records. [Phone alerts and settlement evidence](docs/separate-recipient.md#request-11-and-automatic-telegram-alerts)
+- **Install the SDK and MCP server.** Use `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. Launch the wallet-free MCP server in a stdio client with `npx --yes xing-mcp@0.1.0`. [Quickstart](docs/agent-integration.md#60-second-quickstart) · [Tested tools](docs/PUBLISH.md#verified-public-install)
+
+[Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) · [Invoice challenge](https://xing-psi-blond.vercel.app/attack) · [简体中文](https://xing-psi-blond.vercel.app/zh-CN) · [Public status](https://xing-psi-blond.vercel.app/status)
 
 <a id="what-xing-deliberately-does-not-do"></a>
 
