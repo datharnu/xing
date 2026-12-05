@@ -86,7 +86,7 @@ Follow request #10 to see a completed payment. The agent requested **0.01 USDT0*
 - **AI already features in fraud reports.** The FBI’s 2025 report recorded **22,364 complaints** involving AI and **$893 million** in reported losses. The count depends on complainants recognizing and reporting AI involvement. [FBI 2025 IC3 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=39)
 - **Payment agents add a new risk.** Researchers showed that prompt injection could manipulate an experimental shopping agent built on Google’s Agent Payments Protocol. Deutsche Bank and Ant Digital Technologies recommend that institutions be able to review how agents use their payment permissions and revoke those permissions. [January 2026 preprint](https://arxiv.org/abs/2601.22569) · [Agentic Payments in Wholesale Finance](https://corporates.db.com/files/documents/publications/2026/Agentic-payments-in-wholesale-finance.pdf#page=13)
 
-Two companies expressed interest in a post-launch trial after we contacted approximately five. Pilot participation and willingness to pay remain unverified. [Early demand and market evidence](docs/BUSINESS.md#early-demand)
+One company expressed interest in a post-launch trial after we contacted approximately five. Pilot participation and willingness to pay remain unverified. [Early demand and market evidence](docs/BUSINESS.md#early-demand)
 
 ## Xing gives agents a request key
 

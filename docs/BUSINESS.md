@@ -1,10 +1,10 @@
 # Xing business case
 
-Xing helps small operations and procurement teams delegate recurring vendor bills to AI agents while keeping unusual payments under owner review. The first customers we want to test with are teams already paying vendors in stablecoins. A solo founder is a fit for the proposed individual tier. Agent platforms are a possible distribution channel through the SDK or MCP server. [Builder quickstart](agent-integration.md#60-second-quickstart)
+Our first prospective buyer is a small operations team that already pays vendors in stablecoins. The reason to pay in month one would be to delegate routine invoices to an agent, review exceptions before funds move, and keep receipts for reconciliation. A solo founder is a fit for the proposed individual tier. Agent platforms are a possible distribution channel through the SDK or MCP server. [Builder quickstart](agent-integration.md#60-second-quickstart)
 
 ## Early demand
 
-We contacted approximately five companies. Two said they would be interested in trying Xing after launch. This is early outreach reported by the Xing team. Pilot starts, live outside usage, and willingness to pay remain unverified. The next step is to agree on one recurring payment each interested team would try and which exceptions it wants to review.
+We contacted approximately five companies. One expressed interest in trying Xing after launch. This is early outreach reported by the Xing team. Pilot participation, live outside usage, and willingness to pay remain unverified.
 
 ## Why now
 
@@ -39,12 +39,14 @@ The agent pays the gas for its request transactions. Owner transactions have the
 
 ## Pilot targets
 
-These are proposed targets. Follow-up starts with the two companies that expressed interest.
+These dates are targets. Both npm packages and the official MCP Registry listing are already public. [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
 
-- **January 2027.** Aim for three pilot teams and a public MCP package. Count opt-in teams with a created account separately from companies that expressed interest.
-- **February 2027.** Aim for 500 screened pilot requests and a fee-module testnet trial. Measure repeat use, requests held for review, and owner-approved settlements.
-- **March 2027.** Assess whether teams return and whether one will pay. Make any mainnet fee rollout contingent on pilot results, cost measurements, and owner opt-in.
+- **10 January 2027.** Aim for 10 outside owners and three pilot teams.
+- **16 February 2027.** Aim for 25 cumulative outside owners and 500 cumulative screened pilot requests. Target a testnet fee-module trial with a verifiable owner opt-in and debit.
+- **20 March 2027.** Aim for one paying team, counted once after its first confirmed subscription payment. Consider an opt-in mainnet fee rollout after the testnet trial and cost review.
 
-The usage endpoint at `/api/usage` reports activity for consenting, verified outside wallets once operators configure the cohort. Demo wallets are excluded.
+For the cumulative targets, count distinct consenting outside owners from the X Layer factory’s `AccountCreated` events. Exclude Xing team, demo, and test wallets. Count a pilot team once when it has agreed to participate and created an account. Count one screened request per account and request ID from the first screening circuit’s `Decision` event (slot 0).
+
+Use a cumulative event review for these milestones. The live usage endpoint reads from a configured cohort of up to 20 owners and counts screenings in the latest 500 blocks. [Counting implementation](../web/app/api/usage/route.ts)
 
 [External evidence, competition, and distribution](commercial.md)

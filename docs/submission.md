@@ -23,11 +23,11 @@ Demo video · **TODO:** add the finished recording link.
 
 ## Target users and how to reach them
 
-We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and two expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and run the SDK or MCP server from a clone. [Early demand](BUSINESS.md#early-demand) · [Builder quickstart](agent-integration.md#60-second-quickstart)
+We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and one expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and install the SDK and MCP server from npm. [Early demand](BUSINESS.md#early-demand) · [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
 
 ## Revenue model (proposed)
 
-The primary source would be a team subscription for shared review, policy management, and audit exports. A usage fee would apply to recorded screenings. The deployed demo collects no Xing fees. [Proposed prices, unit economics, and the Request Finance benchmark](BUSINESS.md#proposed-pricing)
+We propose a free individual tier, a $29 monthly team subscription for shared review and audit exports, and a team usage fee of 0.005 USDT0 per recorded screening. These prices are untested. The deployed demo collects no Xing fees. [Unit economics and the Request Finance benchmark](BUSINESS.md#proposed-pricing) · [Dated pilot targets](BUSINESS.md#pilot-targets)
 
 ## Why users would pay and keep using it
 

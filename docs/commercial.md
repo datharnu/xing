@@ -27,4 +27,4 @@ Request Finance covers the broader accounts-payable workflow. Xing focuses on ag
 
 ## Go-to-market
 
-Proposed channels are developer communities, the wallet-free demo, and an npm distribution containing the TypeScript SDK and MCP server. Use the [source package and quickstart](agent-integration.md) today. **TODO:** confirm the npm scope, publish the package, and verify the public install command.
+We plan to share the wallet-free demo in X Layer and TapeOut developer communities and use the published SDK and MCP server to reach agent builders. Agent builders can run `npm install xing-sdk@0.1.0 xing-mcp@0.1.0`. [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)

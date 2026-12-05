@@ -28,7 +28,7 @@ Open [mandate auto-pay](https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257
 
 “The agent key can submit requests. The Xing account holds the funds and enforces the rules. TapeOut runs the published checks, and anyone can replay the recorded decisions without connecting a wallet.”
 
-Open the [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) and show the scenario selector. The published edition covers nine scenarios and 255 circuit evaluations. Close with the audience and business model. “We’re starting with teams that pay vendors in stablecoins. Two companies told us they’d like to try Xing after launch. We’re proposing a team subscription and a screening fee. The demo collects no fees.” [Business case](BUSINESS.md)
+Open the [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) and show the scenario selector. The published edition covers nine scenarios and 255 circuit evaluations. Close with the audience and business model. “We’re starting with teams that pay vendors in stablecoins. One company expressed interest in trying Xing after launch. We’re proposing a $29 monthly team plan and a fee of 0.005 USDT0 per screened request. Both prices are untested. The demo collects no fees.” [Business case](BUSINESS.md)
 
 ## Recording notes
 
