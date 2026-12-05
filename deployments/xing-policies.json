@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "pinnedNetlistHash": "0xb98197099d158044be442c345f78580111cda9e8d217c3eeba27b06aca12b966",
+  "profiles": [
+    {
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": false,
+      "blockUnknown": false,
+      "netlist": "0x00000002000002000000020000040000000600000600000007000007000000000000000000000800000900000005000005000000030000030000000b00000c0000000a00000a0000000e00000d0000000f00000f0000000a00000a000000100000100000001100001100000012000012",
+      "netlistHash": "0xdfe955055dbdeb11fb2c54f667b4ba8ba4ac6075fe4451166b347d5691fceba3",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 0
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": false,
+      "blockUnknown": true,
+      "netlist": "0x00000002000002000000020000040000000600000600000007000007000000050000050000000800000900000005000005000000030000030000000b00000c0000000a00000a0000000e00000d0000000f00000f0000000a00000a000000100000100000001100001100000012000012",
+      "netlistHash": "0x8fd32572b841cc62018eb7a68bb3efe70e0d40b52507618b7f2fa2be7af17a54",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 0
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": true,
+      "blockUnknown": false,
+      "netlist": "0x0000000200000200000002000004000000060000060000000700000700000000000000000000080000090000000a00000a0000000b0000010000000c00000c0000000a00000a0000000d00000d0000000e00000e0000000f00000f",
+      "netlistHash": "0x2b9b0814ab8ac02b859eb7b3e9a99cba85b773825a27aea67f9245e565173ecb",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 2
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": true,
+      "blockUnknown": true,
+      "netlist": "0x0000000200000200000002000004000000060000060000000700000700000005000005000000080000090000000a00000a0000000b0000010000000c00000c0000000a00000a0000000d00000d0000000e00000e0000000f00000f",
+      "netlistHash": "0x7678c44b67f6ec8b8b722defb39cceb543422336039fcd0eb2891c44be4ceaaf",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 2
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ]
+    }
+  ]
+}

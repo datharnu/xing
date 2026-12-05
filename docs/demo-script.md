@@ -16,7 +16,7 @@ Click **Replay on TapeOut**. Show the Trust Ladder’s before and after state an
 
 Open the [agent request](https://xing-psi-blond.vercel.app/app?tx=0x620879f285d850e3444a28b70df45ec1bfce1ddcc4165a532ea29dc6c2ac4686), then the [owner settlement](https://xing-psi-blond.vercel.app/app?tx=0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922). Point to the Match Verifier, then use the [transfer receipt on OKLink](https://www.oklink.com/x-layer/tx/0x746956919f408ef123ada256be9cdd27eea9eb5a5eab80ab6e489d966985e922) to show the USDT0 transfer.
 
-“The relay also sent a TapeSend alert for that same request.” Use **Verify on X Layer** on the settled request #10 card to show the matching inbox digest. [TapeSend delivery transaction](https://www.oklink.com/x-layer/tx/0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85)
+“The relay also sent a TapeSend alert for that same request.” In the separate phone test, Telegram delivered a message linking to this recorded alert. Use **Verify on X Layer** on the settled request #10 card to show the matching inbox digest. [TapeSend delivery transaction](https://www.oklink.com/x-layer/tx/0x352bdd0c86c0ee0f3288a585077d2e836df741753c95bb1524efccf1890fbd85)
 
 ## 1:30–2:00 · Show the owner’s boundaries
 
@@ -32,4 +32,4 @@ Open the [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) and show the sc
 
 ## Recording notes
 
-Request #4 is the invoice held for review. Request #10 is the separate example that completed settlement and produced the settled alert. Show their IDs on screen to keep the sequence clear. The recorded #10 transaction proves an owner-authorized settlement. A fresh settlement signed through the browser is still pending verification. [Verification guide](VERIFY.md) · [Separate-recipient proof](separate-recipient.md)
+Request #4 is the invoice held for review. Request #10 is the separate example that completed settlement and produced the settled alert. Show their IDs on screen to keep the sequence clear. The recorded #10 transaction proves an owner-authorized settlement. The separate browser rehearsal settled successfully on a disposable fork using a test wallet adapter. Mainnet browser-wallet settlement remains unverified. [Verification guide](VERIFY.md) · [Separate-recipient proof](separate-recipient.md)

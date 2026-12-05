@@ -2,6 +2,25 @@
 set -eu
 umask 077
 
+case "${XING_RELAY_MODE:-read-only}" in
+    telegram-preview|telegram-send)
+        if ! mountpoint -q /var/data; then
+            echo "The notification worker requires the persistent disk mounted at /var/data." >&2
+            exit 1
+        fi
+        set -- --origin "${XING_PUBLIC_ORIGIN:?Set the public Xing origin}" \
+            --from-block "${XING_TELEGRAM_FROM_BLOCK:?Set the first X Layer block to scan}" \
+            --state /var/data/xing/telegram.sqlite3 --watch
+        if [ -n "${XING_TELEGRAM_HEALTH_PORT:-}" ]; then
+            set -- "$@" --health-port "$XING_TELEGRAM_HEALTH_PORT"
+        fi
+        if [ "$XING_RELAY_MODE" = telegram-send ]; then
+            set -- "$@" --send
+        fi
+        exec python3 -B relay/telegram_alerts.py "$@"
+        ;;
+esac
+
 set -- --herald 0x240dE4C112A23E206C41a2b805F12D9AE4B85599 \
     --crier 0x295E4685ca82a320C493BD06e0A3457Dc4859f98 --start-id 2 --watch
 

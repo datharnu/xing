@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from combinational import build, evaluate
+from compile_policy import build_circuit, verify
 from stateful import build_stateful, step
 
 
@@ -116,6 +117,11 @@ def rehearse():
     cast("rpc", "anvil_setBalance", sender, hex(10**18))
 
     circuits = {**build(), **build_stateful()}
+    review_policy = os.environ.get("XING_REVIEW_POLICY_REHEARSAL") == "1"
+    if review_policy:
+        candidate = build_circuit(review_routine=True, block_unknown=False)
+        verify(candidate.encode(), review_routine=True, block_unknown=False)
+        circuits["anomaly-guard"] = candidate
     create_signature = "createCPU(string,string,string,uint256,uint256)"
     create_args = ("Xing", "XING", "Request-only agent payment screening", 10000, 0)
     creation_fee = number(FACTORY, "deployFee()(uint256)")
@@ -169,7 +175,7 @@ def rehearse():
               f"keccak256 {digest}", flush=True)
         entries.append(f"({processor},{circuit_id},{digest},{sender})")
     if os.environ.get("XING_SETTLEMENT_REHEARSAL") == "1":
-        rehearse_settlement(sender, entries)
+        rehearse_settlement(sender, entries, review_policy)
 
 
 def foundry_forge():
@@ -242,7 +248,7 @@ def _event_bytes(log, index):
     return "0x" + data[position + 32:position + 32 + length].hex()
 
 
-def rehearse_settlement(owner, entries):
+def rehearse_settlement(owner, entries, review_policy=False):
     agent = "0x" + secrets.token_hex(20)
     recipient = "0x" + secrets.token_hex(20)
     cast("rpc", "anvil_impersonateAccount", agent)
@@ -274,11 +280,29 @@ def rehearse_settlement(owner, entries):
         send(owner, token, "mint(address,uint256)", account, amount, value=0)
     if int(call(token, "balanceOf(address)(uint256)", account).split()[0]) != amount:
         raise RuntimeError("The Xing account did not receive exactly the demo deposit")
+    if review_policy:
+        send(owner, account, "setPayee(address,uint8)", recipient, 2, value=0)
+        send(owner, account, "setRisk(address,uint256,uint256)", recipient, amount, amount, value=0)
+        latest = json.loads(cast("rpc", "eth_getBlockByNumber", "latest", "false"))
+        expiry = int(latest["timestamp"], 16) + 3600
+        send(owner, account, "setMandate(address,uint256,uint256,uint256)", recipient, amount, amount, expiry, value=0)
     blank = "0x" + "00" * 32
     requested = send(agent, account, "request(address,uint256,bytes32,bytes32)",
                      recipient, amount, blank, blank, value=0)
     topics = event(requested, account, "Requested(uint256,address,uint256,bytes32,bytes32)")
     request_id = int(topics[1], 16)
+    if review_policy:
+        topic = subprocess.check_output(
+            ["cast", "keccak", "Decision(uint256,uint8,address,uint256,bytes,bytes,bytes,bool)"],
+            text=True,
+        ).strip()
+        decisions = [log for log in requested["logs"] if len(log["topics"]) > 2
+                     and log["topics"][0] == topic and int(log["topics"][2], 16) == 5]
+        if len(decisions) != 1 or _event_bytes(decisions[0], 2) != "0x01" or _event_bytes(decisions[0], 3) != "0x02":
+            raise RuntimeError("The candidate did not send the routine mandate request to review")
+        if int(call(token, "balanceOf(address)(uint256)", recipient).split()[0]) != 0:
+            raise RuntimeError("Candidate allowed a transfer before owner approval")
+        print("Compiled policy held a routine payment covered by a mandate.", flush=True)
     try:
         cast("call", account, "settle(uint256)", request_id, "--from", agent)
     except RuntimeError as error:

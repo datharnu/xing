@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LocalLink as Link, useLocale } from "../locale";
 import { separateRecipientAlert } from "../../lib/demo-records";
 import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
@@ -19,6 +19,50 @@ const abi = parseAbi([
   "function inboxCount(bytes32 to) view returns (uint256)",
   "function inboxAt(bytes32 to, uint256 i) view returns ((address from, uint256 blockNumber, uint256 timestamp, bytes32 digest))",
 ]);
+
+type LinkedProof = {
+  id: string; status: string; index: string; digest: string; subject: string; body: string;
+  account: string; requestTx?: string; settlementTx?: string;
+};
+
+function LinkedAlert() {
+  const { t } = useLocale();
+  const [tx, setTx] = useState<string>();
+  const [proof, setProof] = useState<LinkedProof>();
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const hash = new URLSearchParams(window.location.search).get("tx");
+    if (!hash) return;
+    setTx(hash);
+    const abort = new AbortController();
+    void fetch(`/api/alerts/${encodeURIComponent(hash)}`, { signal: abort.signal }).then(async (response) => {
+      const result = await response.json();
+      if (response.ok) setProof(result);
+      else setError(result.error);
+    }).catch(() => {
+      if (!abort.signal.aborted) setError("Live TapeSend verification is unavailable. Try again.");
+    });
+    return () => abort.abort();
+  }, []);
+
+  if (!tx) return null;
+  return <section className="judge-card">
+    <h2>{t("Linked TapeSend alert")}</h2>
+    {!proof ? <p role="status">{t(error || "Verifying…")}</p> : <>
+      <p>{t("Request #{0}", proof.id)} · {t(proof.status)}</p>
+      <p>{proof.body}</p>
+      <p>{t("The event digest matches the on-chain inbox entry.")}</p>
+      <p>{t("Recorded inbox index {0} · Stored digest", proof.index)} <code>{proof.digest}</code></p>
+      <div className="site-actions">
+        {proof.requestTx && <Link className="site-button site-secondary" href={`/app?tx=${proof.requestTx}`}>{t("Open the recorded request")}</Link>}
+        {proof.settlementTx && <Link className="site-button site-secondary" href={`/app?tx=${proof.settlementTx}`}>{t("Inspect the payment receipts")}</Link>}
+        <Link className="site-button site-secondary" href={`/app?account=${proof.account}`}>{t("View read-only dashboard")}</Link>
+        <a className="site-button site-secondary" href={`${explorer}/tx/${tx}`}>{t("View delivery transaction")}</a>
+      </div>
+    </>}
+  </section>;
+}
 
 function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
   const { t } = useLocale();
@@ -83,6 +127,7 @@ export default function InboxPage() {
     <Link className="site-button site-secondary judge-back" href="/app?demo=1#alerts">{t("← Back to the walkthrough")}</Link>
     <header className="judge-intro"><h1>{t("TapeSend inbox proof")}</h1>
       <p>{t("See the owner’s alerts for waiting, blocked, and paid requests. Xing’s inbox verifies the delivery digest against the X Layer Hub. The official client currently hides these messages because it does not recognize the deployed Hub implementation. No wallet is required.")}</p></header>
+    <LinkedAlert />
     {alerts.map((alert) => <AlertEvidence key={alert.tx} alert={alert} />)}
     <details className="judge-card judge-more">
       <summary>{t("How Xing verifies an alert")}</summary>

@@ -151,7 +151,7 @@ export default async function Home({ searchParams, locale }: {
         <header><h2 id="ecosystem-heading">{t("What TapeOut makes possible")}</h2><p>{t("The same rules that screen payments can be inspected and rerun after the decision.")}</p></header>
         <div className="landing-editorial-rows">
           <article><h3><Link href="/certificates">{t("TapeOut circuits ↗")}</Link></h3><p>{t("The processor runs nine published circuits for screening and settlement. The Trust Ladder carries payee history into the next payment decision.")}</p></article>
-          <article><h3><Link href="/inbox#settled-alert">TapeSend ↗</Link></h3><p>{t("The owner can verify a settled alert against the on-chain inbox entry for the same payment.")}</p></article>
+          <article><h3><Link href="/inbox#settled-alert">{t("TapeSend and phone alerts")} ↗</Link></h3><p>{t("A Telegram test alert for settled payment #10 reached a phone. Its link opens the TapeSend inbox, where the owner can verify the alert on X Layer.")}</p></article>
           <article><h3><a href="https://2-2-478.tapekit.org/">{t("DeWEB and TapeKit ↗")}</a></h3><p>{t("DeWEB hosts the replay. TapeKit lets judges open it and rerun the recorded checks without a wallet.")}</p></article>
         </div>
       </section>
@@ -176,7 +176,7 @@ export default async function Home({ searchParams, locale }: {
             <a href="#payment-record">{t("On-chain payment record")}</a><Link href="/inbox">{t("TapeSend inbox")}</Link>
             <a href="https://2-2-478.tapekit.org/">{t("DeWEB replay")}</a><Link href="/certificates">{t("Circuit certificates")}</Link><Link href="/attack">{t("Blocked attacks")}</Link></nav>
           <nav aria-labelledby="footer-project"><h2 id="footer-project">{t("Project")}</h2>
-            <a href="#research">{t("Research")}</a><Link href="/status">{t("Status")}</Link><a href={`${repo}/issues`}>{t("Contact")}</a></nav>
+            <a href="#research">{t("Research")}</a><Link href="/status">{t("Status")}</Link><Link href="/policies">{t("Circuit policy catalog")}</Link><a href={`${repo}/issues`}>{t("Contact")}</a></nav>
         </div>
       </div>
     </footer>

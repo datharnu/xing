@@ -4,11 +4,15 @@
 
 - [Start the public demo](https://xing-psi-blond.vercel.app/app?demo=1) to replay the Trust Ladder reset, trace a payment, and verify TapeSend alerts without connecting a wallet.
 - [View the read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) to inspect the demo account balance, payment requests, and spending rules.
+- [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [简体中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Physical phone replay](evidence/phone-replay.jpg)
+- [Public status](https://xing-psi-blond.vercel.app/status) shows processor and registry checks, recorded TapeSend delivery, and outside usage when a cohort is configured.
 - [DeWEB replay on TapeKit](https://2-2-478.tapekit.org/) · [GitHub repository](https://github.com/datharnu/xing)
 
-DeWEB name: `tape://2.2.478.tape/`
+DeWEB name · `tape://2.2.478.tape/`
 
-Demo video · **TODO:** add the finished recording link.
+## Install and try the agent tools
+
+Run `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. A stdio MCP client can launch the wallet-free demo with `npx --yes xing-mcp@0.1.0`. The clean public install listed all four tools, read request #1 and verified its settlement receipt. The preflight reported an unlisted payee with an inconclusive simulated decision. A request without a signer was refused. [Quickstart](agent-integration.md#60-second-quickstart) · [Tested outcomes](PUBLISH.md#verified-public-install) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
 
 ## Product or service
 
@@ -23,11 +27,11 @@ Demo video · **TODO:** add the finished recording link.
 
 ## Target users and how to reach them
 
-We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and one expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and install the SDK and MCP server from npm. [Early demand](BUSINESS.md#early-demand) · [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
+We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and one expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and install the SDK and MCP server from npm. [Early demand](BUSINESS.md#early-demand) · [Builder quickstart](agent-integration.md#60-second-quickstart) · [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
 
 ## Revenue model (proposed)
 
-We propose a free individual tier, a $29 monthly team subscription for shared review and audit exports, and a team usage fee of 0.005 USDT0 per recorded screening. These prices are untested. The deployed demo collects no Xing fees. [Unit economics and the Request Finance benchmark](BUSINESS.md#proposed-pricing) · [Dated pilot targets](BUSINESS.md#pilot-targets)
+We propose a free individual tier, a $29 monthly team subscription for shared review and audit exports, and a team usage fee of 0.005 USDT0 per recorded screening. The proposed fee split is 70% for Xing and 30% for eligible circuit designers. At 1,000 monthly screenings, the illustrative bill is $34 assuming 1 USDT0 equals $1. These prices are untested. The deployed demo collects no Xing fees. [Unit economics and the Request Finance benchmark](BUSINESS.md#proposed-pricing) · [Dated pilot targets](BUSINESS.md#pilot-targets)
 
 ## Why users would pay and keep using it
 
@@ -47,9 +51,9 @@ We propose a free individual tier, a $29 monthly team subscription for shared re
 
 The recorded inputs, outputs and latch state let anyone repeat the checks at the original block, including the stateful Trust Ladder and Panic Latch. All **255 circuit evaluations across nine DeWEB scenarios** matched. The replay edition is **7,350 bytes in one chunk**. [Replay evidence](../deweb/README.md)
 
-TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. All **eight verified alerts** matched their stored inbox digests. [TapeSend evidence](tapesend.md) · [Xing inbox](https://xing-psi-blond.vercel.app/inbox)
+Xing’s public inbox reads the X Layer TapeSend hub directly. All **eight verified alerts** matched their stored digests, and the sample for request #10 links the settlement to its delivered notification. The official client currently hides messages from this deployment’s hub implementation. [Verify the settled alert](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Digest and compatibility evidence](tapesend.md)
 
-**FabX and TapeCode** · Neither is listed in the integration evidence. **TODO:** confirm whether either was evaluated.
+A one-off Telegram test for payment #10 reached a phone with a link to the same TapeSend proof. The relay also passed a dry run against recorded chain events. [Phone test and relay scope](pilot-readiness.md#telegram-phone-alerts)
 
 ## Mainnet processor and circuit IDs
 
@@ -75,12 +79,14 @@ The [first commit](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c
 
 The mainnet demo uses small balances and has no third-party audit. The agent has request authority only. Owner authorization gates manual settlement and withdrawal, and auto-pay follows the contract’s recorded rules. [Contract proof and threat model](../README.md#what-makes-xing-different) Recorded scenarios show manual approval, mandate auto-pay and over-cap fallback, and a trust reset after an anomalous request. Request #10 settled 0.01 USDT0 to a distinct recipient. The hosted console replayed the trust reset on a physical phone and matched all eight circuit evaluations. [Settlement evidence](separate-recipient.md) · [Phone screenshot](evidence/phone-replay.jpg)
 
+The browser signed a verified 0.01 USDT0 mainnet deposit. A separate browser rehearsal on a disposable fork passed account creation, funding, agent submission, and owner approval with a matching token transfer. Mainnet browser-wallet settlement remains unverified. [Browser rehearsal](pilot-readiness.md#browser-rehearsal) The public usage page currently has no verified outside cohort. [Browser signing evidence](tapeout-verification.md#live-wallet-signing-through-the-web-ui) · [Public status](https://xing-psi-blond.vercel.app/status)
+
 ## Supporting material
 
-[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Simulated benchmark](BENCHMARK.md) · [Package release checklist](PUBLISH.md) · [Deliberate exclusions](../README.md#what-xing-deliberately-does-not-do)
+[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Simulated benchmark](BENCHMARK.md) · [Alternatives](commercial.md#competition) · [Package release and verification](PUBLISH.md) · [Deliberate exclusions](../README.md#what-xing-deliberately-does-not-do)
 
 ## Before sending the form
 
 - Verify the public access links in a private browser window and replay the trust reset without a wallet.
-- Add the finished demo video URL and confirm its runtime is under three minutes.
+- Add the demo video URL and confirm its runtime is under three minutes. The [recording script](demo-script.md) follows the verified payment path.
 - Submit through the [official Google Form](https://forms.gle/EoDNbxQ65dev1wFd9) by **7 December 2026 at 23:59 UTC**.

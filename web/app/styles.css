@@ -1005,3 +1005,7 @@ html[lang="zh-CN"] .landing-ledger > header p a { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .research-preview { transition: none; }
 }
+
+.policy-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 14px 0; }
+.policy-list button[aria-pressed="true"] { border-color: var(--site-blue); color: var(--site-blue); }
+.policy-form { padding-inline: 0; }

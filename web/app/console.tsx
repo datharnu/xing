@@ -6,7 +6,7 @@ import Overview from "./overview";
 import { ThemeIcon, ThemeToggle, themes, useTheme } from "./theme";
 import WalletDialog, { WalletIcon } from "./wallet-dialog";
 import { laterDemoRecords } from "../lib/demo-records";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
   accountAbi, accountSnapshot, amount, deployment, explain, explorer, factory, factoryAbi, findRequest,
@@ -424,23 +424,31 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
     if (active && connection.current?.address !== getAddress(active)) await loadWallet(getAddress(active), walletOption);
   }
 
+  const onWalletAccountsChanged = useEffectEvent((option: WalletOption, accounts: unknown) => {
+    if (connection.current?.option.provider !== option.provider) return;
+    if (!Array.isArray(accounts) || typeof accounts[0] !== "string" || !isAddress(accounts[0], { strict: false })) {
+      disconnectWallet();
+      return;
+    }
+    const active = getAddress(accounts[0]);
+    if (connection.current?.address === active) return;
+    void loadWallet(active, option).catch((error) => setError(explanation(error)));
+  });
+
+  const onWalletDisconnected = useEffectEvent((option: WalletOption) => {
+    if (connection.current?.option.provider === option.provider) disconnectWallet();
+  });
+
   useEffect(() => {
     const provider = walletOption?.provider;
     if (!walletOption || !provider?.on) return;
-    const changed = (accounts: unknown) => {
-      if (!Array.isArray(accounts) || typeof accounts[0] !== "string" || !isAddress(accounts[0], { strict: false })) {
-        disconnectWallet();
-        return;
-      }
-      const active = getAddress(accounts[0]);
-      if (connection.current?.address === active) return;
-      void loadWallet(active, walletOption).catch((error) => setError(explanation(error)));
-    };
+    const changed = (accounts: unknown) => onWalletAccountsChanged(walletOption, accounts);
+    const disconnected = () => onWalletDisconnected(walletOption);
     provider.on("accountsChanged", changed);
-    provider.on("disconnect", disconnectWallet);
+    provider.on("disconnect", disconnected);
     return () => {
       provider.removeListener?.("accountsChanged", changed);
-      provider.removeListener?.("disconnect", disconnectWallet);
+      provider.removeListener?.("disconnect", disconnected);
     };
   }, [walletOption]);
 

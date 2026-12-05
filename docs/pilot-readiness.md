@@ -1,0 +1,58 @@
+# Prepare a Xing pilot
+
+## Owner setup
+
+Use a fresh owner wallet and a separate request-only agent wallet. Start with manual approval, low limits, and a small balance. Both signers need OKB for gas. Connect the owner, create and fund the Xing account, then connect the registered agent in the Agent tab and submit one intended request. Reconnect the owner, inspect the stored amount and recipient, sign approval, and verify the transaction receipt and TapeSend inbox entry. Record the creation, request, settlement, and alert hashes.
+
+For a real pilot, record one consenting outside owner and the invoice workflow they tried. Count distinct outside owner addresses and one screening per account and request ID. Exclude team and test wallets. Ask which actions they would repeat, which exceptions they want reviewed, and whether the proposed team plan fits. Keep invoice data and user feedback private unless they agree to share it. Track RPC fees, alert delivery cost, onboarding effort, and support separately from projected revenue. [Pilot targets and measurement](BUSINESS.md#pilot-targets)
+
+### Browser rehearsal
+
+On 5 December 2026, a Chromium rehearsal with a test wallet adapter completed the owner and agent journey on a disposable Anvil fork of X Layer at block 77598440. The browser created a fresh account, deposited 1 USDT0, switched to the registered agent, submitted a 0.01 USDT0 request, then switched back to the owner and approved it. The settlement receipt and token transfer matched the request and credited the separate recipient exactly 10,000 base units.
+
+The rehearsal caught an account-switch listener retaining an earlier workspace state. The wallet events now use the current account and role. Local fork settlement hash: `0x8b7e0c03101828d0cc619ab3a43088c8a50ec82f36094460e9cd5d5e56b5404d`. This hash belongs to the disposable fork. The mainnet demo still has a verified browser-signed deposit and a separately recorded owner settlement. A mainnet browser-wallet settlement remains unverified. [Verification scope](VERIFY.md)
+
+## Replace a request-only key
+
+The updated account source adds owner-only `rotateAgent`. The owner freezes the account first, rotates to a different agent address, reviews the policy, and then explicitly unfreezes. The old key loses request authority. Existing pending requests from before the rotation can be rejected, and their IDs cannot be settled. The owner can withdraw during a freeze.
+
+The mainnet demo predates rotation. Freeze and withdraw through its owner controls if recovery is needed, then plan a migration to a newly deployed compatible factory. The current factory permits one account per owner address. Re-create payee settings and mandates deliberately and leave historical receipts at the old account. A new deployment and a signed owner migration are separate from the recorded demo. [Account source](../src/XingAccount.sol) · [Rotation test](../test/XingAccount.t.sol)
+
+## Replay a compiled policy
+
+Open `/policies` in English or `/zh-CN/policies` in Simplified Chinese. The catalog shows the deployed suite and four compiled previews for the Anomaly Guard slot. You can select whether routine invoices require review and whether invoices without a baseline are blocked. The displayed values come from the generated certificate.
+
+```sh
+python3 -B circuits/compile_policy.py --review-routine
+python3 -B circuits/compile_policy.py --check-catalog
+```
+
+The verifier evaluates the encoded NAND records independently of the builder across all eight possible pin patterns per profile. It checks the reference truth table and confirms each candidate is at least as restrictive as the pinned Anomaly Guard. Each report contains the netlist and its Keccak-256 hash. The catalog shows candidates for review. Mainnet activation requires publishing compatible circuit bytes, account-level testing, and explicit owner selection during account creation with a compatible registry. No marketplace purchase or fee transfer is enabled. [Catalog artifact](../deployments/xing-policies.json) · [Compiler](../circuits/compile_policy.py)
+
+To reproduce the account-level rehearsal with an X Layer RPC and Foundry on PATH, run this in an environment with port 18545 free. The script signs against local Anvil only and uses a test token by default.
+
+```sh
+XING_REVIEW_POLICY_REHEARSAL=1 XING_SETTLEMENT_REHEARSAL=1 \
+XLAYER_FORK_BLOCK=77598440 python3 -B circuits/rehearse.py
+```
+
+On the fork of block 77598440, the compiled review rule matched all eight TapeOut processor outputs. A routine invoice covered by a valid mandate was held with no transfer. The owner settled it, and all 60 recorded circuit decisions replayed at their fork blocks. The rehearsal used a test token. The policy is a local candidate.
+
+## Telegram phone alerts
+
+The notification worker reads confirmed delivery events from the deployed demo herald. It asks Xing to verify the TapeSend payload and digest against the stored on-chain inbox before formatting a notification. Each message contains a status, request number, and exact alert link. All approval authority stays with the Xing owner wallet.
+
+With the updated console running locally on port 3189, use the recorded block for request #7 to preview the pending notification without contacting Telegram.
+
+```sh
+python3 -B relay/telegram_alerts.py --origin http://127.0.0.1:3189 \
+  --from-block 77563246 --state /tmp/xing-alert-demo.sqlite3
+```
+
+The dry run on 5 December 2026 verified request #7 and formatted a pending-review notification with its exact proof URL. A separate browser check opened request #10’s alert, matched the digest against the X Layer inbox, and linked to the settlement proof. The worker reported a successful dry-run poll on its health endpoint. The separately sent Telegram test for settled payment #10 was accepted by Telegram, and the recipient confirmed it reached their phone. The message linked to the [recorded TapeSend alert](https://xing-psi-blond.vercel.app/inbox#settled-alert). This verifies a one-off phone delivery. The continuous Telegram worker remains a deployment step.
+
+Create a bot through [BotFather](https://t.me/BotFather) and start a private conversation with it from the phone you want to test. Configure `XING_TELEGRAM_BOT_TOKEN` and `XING_TELEGRAM_CHAT_ID` through the worker host’s secret settings. Telegram’s [getUpdates method](https://core.telegram.org/bots/api#getupdates) returns the private chat ID in the bot's incoming message. Keep bot secrets outside the repo and chat transcript.
+
+For a single sample after the updated site is deployed, use the same command with its public HTTPS origin and opt in with `--send`. The SQLite state records completed transactions and binds them to the configured chat. Use an empty state file only for an intentional replay or a different subscription. A Telegram timeout or process crash between delivery and the durable write can yield a duplicate on retry. Phone lock-screen delivery also depends on the device’s Telegram notification settings.
+
+To host continuous delivery separately from the TapeSend crier, use the relay image with `XING_RELAY_MODE=telegram-send`, `XING_PUBLIC_ORIGIN`, `XING_TELEGRAM_FROM_BLOCK`, and a mounted `/var/data` volume. Use `telegram-preview` to leave delivery disabled. An optional `XING_TELEGRAM_HEALTH_PORT` serves only the worker mode, last successful poll and last scanned block at `/health`. When that endpoint has a public HTTPS URL, set `XING_NOTIFICATION_HEALTH_URL` on the web deployment to display its status separately from on-chain TapeSend delivery. [Relay source](../relay/telegram_alerts.py)

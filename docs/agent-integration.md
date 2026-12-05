@@ -1,11 +1,12 @@
 # Agent integration
 
-Build with Node.js 22 or later from the repository root.
+Install both public packages with Node.js 20 or later.
 
 ```sh
-npm --prefix agent install
-npm --prefix agent test
+npm install xing-sdk@0.1.0 xing-mcp@0.1.0
 ```
+
+From a repository checkout, run `npm --prefix agent install` followed by `npm --prefix agent test` to test the source.
 
 The TypeScript SDK is in `agent/src/sdk.ts`. Use an existing Xing account on X Layer and pass USDT0 amounts as decimal strings.
 
@@ -16,38 +17,48 @@ const xing = createXingClient({ account: process.env.XING_ACCOUNT! });
 const current = await xing.getStatus(1n);
 ```
 
-The SDK and MCP server are available as local packages from this repository. To submit requests, provide a `XingSigner` for the account’s registered agent address. Pass the request's block to `waitForReceipt` to verify the indexed receipt. A receipt exists only after settlement.
+The SDK and MCP server are available on npm. [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
+
+To submit requests, provide a `XingSigner` for the account’s registered agent address. Pass the request block to `waitForReceipt`, or omit it to look up the request event. Searches are limited to 12,000 blocks from the current head. A receipt exists only after settlement.
 
 ## 60-second quickstart
 
-Start with Node 22, Foundry `cast`, an existing Xing account, and its registered agent keystore. This is the shortest setup once those prerequisites are ready.
+Start the published MCP server in your stdio client with `npx --yes xing-mcp@0.1.0`. The default configuration uses the public demo account in read-only mode. It needs Node.js 20 or later and a network connection to npm and X Layer.
 
-1. From the repo root, run `npm --prefix agent install` and `npm --prefix agent run pack:split -- /tmp`. Install both tarballs in your agent project with `npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz`. [Publication checklist](PUBLISH.md)
-2. In your MCP client, run the installed `xing-mcp` binary. Set `XING_ACCOUNT`, `XING_AGENT_KEYSTORE`, and `XING_AGENT_PASSWORD_FILE`. The last value is the path to a protected password file. The SDK is imported from `xing-sdk`.
-3. Call `xing_request` with the recipient `payee` and an `usdt0` decimal string. Submit only a payment you intend to authorize. The request spends agent gas and can trigger policy-authorized auto-pay.
-4. Pass the returned request ID and block to `xing_receipt`. A paid request returns the verified settlement receipt. A pending request may need the owner to approve it first.
+1. Call `xing_status` with `{"id":"1"}` to read a settled demo request.
+2. Call `xing_receipt` with `{"id":"1","settlementHash":"0xbbfb35adf81d78c7f0a6038798437b4898c71fd4606416267294bcae65a4e0cc"}` to verify its settlement.
+
+[Verified public install and tool outcomes](PUBLISH.md#verified-public-install)
 
 ## MCP
 
-Add this server to a client that supports stdio MCP. Set an absolute path for both Node, if required by the client, and the built server.
+Add this server to a client that supports stdio MCP. With no Xing environment variables set, the server uses the public demo account in read-only mode. Call `xing_status` with `{"id":"1"}`. Set `XLAYER_RPC_URL` to override the default public RPC.
 
 ```json
 {
   "mcpServers": {
     "xing": {
-      "command": "node",
-      "args": ["/absolute/path/to/xing/agent/dist/mcp.js"],
-      "env": {
-        "XING_ACCOUNT": "0xc4caddfec442d6de398e54edebd43c22cef02a5b"
-      }
+      "command": "npx",
+      "args": ["--yes", "xing-mcp@0.1.0"]
     }
   }
 }
 ```
 
 - `xing_status` reads a request ID.
-- `xing_preflight` simulates the request without broadcasting. When the RPC supports only `eth_call`, Xing reports an unknown outcome because the call only returns the provisional request ID.
+- `xing_preflight` simulates the request without broadcasting. See the outcomes below.
 - `xing_request` submits the request using the configured agent signer. This spends agent OKB for gas and may trigger owner-authorized auto-pay.
-- `xing_receipt` takes the request ID and its block, both as decimal strings, and returns a verified settlement receipt or a terminal status.
+- `xing_receipt` takes a decimal request ID and optional decimal `requestBlock`. It looks up the request event when the block is omitted. The search is limited to 12,000 blocks from the current head. Pass `settlementHash` to verify a known settlement transaction directly, including older settlements.
 
-The example is read-only. For local request signing, set `XING_AGENT_KEYSTORE` to the Foundry agent keystore name and `XING_AGENT_PASSWORD_FILE` to a protected file outside the repo with the keystore password. The MCP client must be able to run `cast`. Use the dedicated request-only agent keystore. The web host requires no signing credentials.
+The example is read-only. For local request signing, set `XING_ACCOUNT` explicitly to the account you control, `XING_AGENT_KEYSTORE` to the Foundry agent keystore name and `XING_AGENT_PASSWORD_FILE` to a protected file outside the repo with the keystore password. The MCP client must be able to run `cast`. Use the dedicated request-only agent keystore. The web host requires no signing credentials.
+
+### Preflight outcomes
+
+- `blocked` — the simulated request was blocked by the account rules.
+- `pending` — the simulated request is waiting for owner review.
+- `settled` — the simulated request paid automatically.
+- `expired` — the simulated request is past its review deadline.
+- `unlisted_payee` — the payee book reports no configured entry, and the RPC could not confirm the simulated decision.
+- `outcome_unavailable` — the payee has a configured entry, but the RPC could not confirm the simulated decision.
+
+Preflight broadcasts no transaction. Neither fallback confirms that the request would be paid, held, or blocked.

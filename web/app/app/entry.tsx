@@ -30,6 +30,16 @@ export default function Entry({ demoDashboardHref }: { demoDashboardHref: string
           <span className="site-button site-secondary">{t("Connect wallet")}{" "}<span aria-hidden="true">→</span></span>
         </button>
       </div>
+      <details className="judge-card judge-history">
+        <summary>{t("Set up your first agent payment")}</summary>
+        <ol>
+          <li>{t("Connect the owner wallet on X Layer. Keep a separate wallet for the request-only agent.")}</li>
+          <li>{t("Create a Xing account with spending limits, then fund it with USDT0. Each signer needs OKB for gas.")}</li>
+          <li>{t("Start with manual approval. Open Settings and connect the agent wallet to submit a request from the Agent tab.")}</li>
+          <li>{t("Reconnect the owner wallet, review the recipient and amount, and approve the pending request. Open its receipt to verify the transfer.")}</li>
+        </ol>
+        <a href="https://github.com/datharnu/xing/blob/main/docs/agent-integration.md">{t("Agent setup guide")} ↗</a>
+      </details>
       <Link className="site-button site-secondary" href={demoDashboardHref}>{t("Open the demo dashboard without a wallet")}{" "}<span aria-hidden="true">→</span></Link>
     </main>
     {showWallets && <WalletDialog demoDashboardHref={demoDashboardHref} onClose={() => setShowWallets(false)} onConnect={(_address, option) => {

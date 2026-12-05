@@ -110,7 +110,7 @@ export default async function DemoEvidence({ hash, livePayment, locale }: {
         </div>
         <p>{t("Xing publishes nine circuits. This request evaluated eight because it stayed unpaid, so the Match Verifier only used at settlement did not run.")}</p>
         <ProofView proof={trust} highlightReplay />
-        <details className="judge-history">
+        <details className="judge-history" open>
           <summary>{t("See the two payments that earned trust")}</summary>
           <div className="site-actions">
             <Link className="site-button site-secondary" href={proofUrl(demoScenarios[3].proof.hash)}>{t("First routine settlement")}{" "}<span aria-hidden="true">→</span></Link>

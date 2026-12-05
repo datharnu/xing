@@ -8,6 +8,8 @@ import { deployment, explorer } from "../../lib/chain";
 type Status = {
   block?: string; processor: string; registry: string; relay: string; relayReceipt: string;
   recordedDecision: string; recentState: string; recentDecision?: { hash: string; block: string };
+  notificationWorker?: { state: string; lastBlock?: number };
+  deliveryState: string; recentAlert?: { hash: string; block: string };
 };
 type Usage = { state: string; wallets?: number; requests?: number; fromBlock?: string; toBlock?: string };
 
@@ -40,6 +42,8 @@ export default function StatusPage() {
         <dt>{t("Processor")}</dt><dd>{t(status?.processor ?? (done ? "Read unavailable" : "Checking…"))} · <a href={`${explorer}/address/${deployment.processor}`}>{t("Explorer")}</a></dd>
         <dt>{t("Registry")}</dt><dd>{t(status?.registry ?? (done ? "Read unavailable" : "Checking…"))} · <Link href="/certificates">{t("All circuit certificates")}</Link></dd>
         <dt>{t("TapeSend relay")}</dt><dd>{t(status?.relay ?? (done ? "Read unavailable" : "Checking…"))}{t(". Delivery evidence does not measure worker health.")}{" "}<Link href="/inbox">{t("Verify inbox digests")}</Link></dd>
+        <dt>{t("Recent TapeSend activity")}</dt><dd>{t(status?.deliveryState ?? (done ? "Read unavailable" : "Checking…"))}{status?.recentAlert && <> · <Link href={`/inbox?tx=${status.recentAlert.hash}`}>{t("Block {0}", status.recentAlert.block)}</Link></>}</dd>
+        <dt>{t("Notification worker")}</dt><dd>{t(status?.notificationWorker?.state ?? (done ? "Read unavailable" : "Checking…"))}{status?.notificationWorker?.lastBlock !== undefined && <> · {t("Block {0}", status.notificationWorker.lastBlock)}</>}</dd>
         <dt>{t("Last decision check")}</dt><dd>{t(status?.recentState ?? (done ? "Read unavailable" : "Checking…"))}{status?.recentDecision && <> · <Link href={`/app?tx=${status.recentDecision.hash}`}>{t("Block {0}", status.recentDecision.block)}</Link></>}</dd>
       </dl>
       {status?.block && <p>{t("Checked at or after X Layer block {0}.", status.block)}</p>}

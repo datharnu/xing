@@ -113,6 +113,31 @@ contract XingAccountTest {
         account.settle(id);
     }
 
+    function testOwnerRotatesFrozenAgentAndRetiresOldRequests() public {
+        address replacement = address(0xA6E18);
+        uint256 oldRequest = _request(20);
+        vm.expectRevert(XingAccount.InvalidConfiguration.selector);
+        account.rotateAgent(replacement);
+        account.freeze();
+        vm.expectRevert(XingAccount.Unauthorized.selector);
+        vm.prank(AGENT);
+        account.rotateAgent(replacement);
+        account.rotateAgent(replacement);
+        require(account.frozen() && account.agent() == replacement);
+        account.unfreeze();
+
+        vm.expectRevert(XingAccount.InvalidRequest.selector);
+        account.settle(oldRequest);
+        vm.expectRevert(XingAccount.Unauthorized.selector);
+        vm.prank(AGENT);
+        account.request(PAYEE, 21, bytes32(0), bytes32(0));
+
+        vm.prank(replacement);
+        uint256 newRequest = account.request(PAYEE, 21, bytes32(0), bytes32(0));
+        account.settle(newRequest);
+        require(token.balanceOf(PAYEE) == 21);
+    }
+
     function testProcessorFailureBlocksScreening() public {
         processor.fail(0);
         uint256 id = _request(20);

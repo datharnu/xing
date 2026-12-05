@@ -15,13 +15,14 @@
   &nbsp; · &nbsp;
   <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
   &nbsp; · &nbsp;
-  <a href="#run-locally">Run it locally</a>
+  <a href="https://xing-psi-blond.vercel.app/zh-CN">简体中文</a>
+  &nbsp; · &nbsp;
+  <a href="https://xing-psi-blond.vercel.app/status">Public status ↗</a>
   &nbsp; · &nbsp;
   <a href="#what-you-can-try-today">What works today</a>
 </p>
 
 <p align="center">
-  <strong>Demo video</strong> · TODO: add the finished demo link<br>
   <sub>X LAYER MAINNET &nbsp; / &nbsp; TAPEOUT &nbsp; / &nbsp; USDT0<br>
   You can watch the recorded payments and replay their decisions without a wallet.</sub>
 </p>
@@ -37,8 +38,10 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 **Problem** · An AI agent needs to request routine expenses while an owner keeps control of payment funds.<br>
 **Solution** · Agent asks, account decides, settlement is verified, everything replays.<br>
 **TapeOut usage** · Stateful circuits screen and verify payments, TapeSend delivers alerts, and DeWEB plus TapeKit publish wallet-free replay.<br>
-**Links** · [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) · [DeWEB replay](https://2-2-478.tapekit.org/) · [Repo](https://github.com/datharnu/xing)<br>
-**Video** · TODO: add the finished demo link.
+**Phone alerts** · A one-off Telegram test for settled payment #10 reached a private chat and was confirmed on a phone. [Verify the TapeSend alert](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Test scope and relay setup](docs/pilot-readiness.md#telegram-phone-alerts)
+**Install for agents** · `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. Launch the wallet-free MCP server in a stdio client with `npx --yes xing-mcp@0.1.0`. [MCP quickstart](docs/agent-integration.md#60-second-quickstart) · [Tested tools](docs/PUBLISH.md#verified-public-install) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
+
+**Mobile and languages** · The website is available in English and Simplified Chinese. On a physical phone, the console replayed all eight evaluations for the held invoice. [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Phone evidence](docs/evidence/phone-replay.jpg)
 
 ### Judging criteria
 
@@ -47,8 +50,7 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 | User Value & Commercial Potential | [Who pays, proposed economics and demand evidence](docs/BUSINESS.md) |
 | Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#four-controls-that-shape-a-payment) |
 | Ecosystem Integration | [TapeOut features and replay](#tapeout-features-used-and-why) · [TapeSend receipts](docs/tapesend.md) |
-| Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [Read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) |
-| Demo Video | TODO: add the finished video link |
+| Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Public status](https://xing-psi-blond.vercel.app/status) · [Phone evidence](docs/evidence/phone-replay.jpg) · [Published agent tools](docs/PUBLISH.md#verified-public-install) |
 
 <details>
 <summary><strong>Contents</strong></summary>
@@ -104,7 +106,7 @@ Xing’s first prospective buyers are small operations and procurement teams alr
 
 ### Revenue model (proposed)
 
-The team subscription would fund shared review, policy management, and audit exports. A usage fee would cover recorded screenings and share a portion with eligible circuit designers. The demo collects no fees. Pricing, multi-user approvals, and the fee module are still to be tested or built. [Proposed pricing and unit economics](docs/BUSINESS.md#proposed-pricing)
+The proposed prices are **free for individuals**, **$29/month for teams**, and **0.005 USDT0 per recorded team screening** from a prepaid fee balance, split **70% Xing / 30% eligible circuit designers**. At 1,000 screenings, the illustrative bill is $34/month assuming 1 USDT0 equals $1. Prices are untested, and the demo collects no fees. Shared approvals and fee collection remain roadmap work. [Proposed pricing and unit economics](docs/BUSINESS.md#proposed-pricing)
 
 ### Why users pay and keep using it
 
@@ -115,8 +117,6 @@ The team subscription would fund shared review, policy management, and audit exp
 ### Alternatives, demand, and distribution
 
 [Competition comparison](docs/commercial.md#competition) · [Early demand](docs/commercial.md#demand-evidence) · [Distribution plan](docs/commercial.md#go-to-market)
-
-**Install from a clone** · After packing the SDK and MCP server, run `npm install /tmp/xing-sdk-0.1.0.tgz /tmp/xing-mcp-0.1.0.tgz`. [60-second quickstart](docs/agent-integration.md#60-second-quickstart) · [Publish checklist](docs/PUBLISH.md)
 
 ## From payment request to receipt
 
@@ -209,9 +209,7 @@ The published DeWEB page covers requests #1–#6 and the three separate settleme
 
 Circuits make the checks independently replayable at the original block, including rules that remember state, such as the Trust Ladder and Panic Latch. [Verification notes](docs/tapeout-verification.md)
 
-TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [Xing inbox](https://xing-psi-blond.vercel.app/inbox) · [TapeSend evidence](docs/tapesend.md)
-
-**FabX and TapeCode** · Neither is listed in Xing’s deployment or integration evidence. **TODO:** confirm whether either was evaluated.
+Xing’s public inbox verifies TapeSend deliveries directly against the X Layer hub, including pending, blocked, and settled examples. Eight delivered alerts matched their stored digests. [Verify the settled alert](https://xing-psi-blond.vercel.app/inbox#settled-alert) · [Digest and client compatibility evidence](docs/tapesend.md#inbox-digest-readback)
 
 <a id="mainnet-deployment"></a>
 
@@ -234,7 +232,8 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 ## What you can try today
 
 - **Follow a payment.** The public console shows the request, the reason it paid, waited, or was blocked, and the receipt if it settled. Request #10 paid a recipient distinct from the owner and agent. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Separate-recipient proof](docs/separate-recipient.md)
-- **Replay without a wallet.** Open the published DeWEB scenarios through TapeKit or replay a recorded request in the console. The trust reset also replayed on a physical phone. [DeWEB replay](https://2-2-478.tapekit.org/) · [Phone evidence](docs/evidence/phone-replay.jpg)
+- **Replay without a wallet.** The on-chain DeWEB build is 7,350 bytes in one chunk. Its nine scenarios cover 255 circuit evaluations, including latch state. The console also replays later receipts. [DeWEB replay](https://2-2-478.tapekit.org/) · [Phone evidence](docs/evidence/phone-replay.jpg)
+- **Explore the candidate policies.** The local catalog simulates finite invoice-policy variants and links to the deployed circuit certificates. [Compiler, pilot setup, and notifications](docs/pilot-readiness.md)
 - **Verify an alert.** Xing's inbox shows pending, blocked, and settled examples and checks their digests against the on-chain TapeSend inbox. [Open the inbox](https://xing-psi-blond.vercel.app/inbox) · [Delivery evidence](docs/tapesend.md)
 
 <a id="what-xing-deliberately-does-not-do"></a>
@@ -251,10 +250,9 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 ## Current limits
 
 - **Assurance.** Xing has no third-party audit. The published circuit netlists were tested and exhaustively proven against the checked-in reference functions over their finite input and latch-prestate domains. [Proof scope and threat model](docs/ASSURANCE.md)
-- **Demo scale.** Mainnet evidence uses small balances and demo or test wallets. **TODO:** add verified outside tester evidence. [Recorded deployments](deployments/xlayer-demo.json) · [Outside tester evidence slots](docs/BUSINESS.md)
-- **TapeSend client.** TapeSend delivery is verified on chain; the official client does not yet display X Layer messages because it does not recognise the live hub implementation; Xing's inbox view reads the same hub and verifies digests. [TapeSend evidence](docs/tapesend.md)
-- **Pricing and video.** Prices are proposed and untested. The demo collects no Xing fees. The demo video has yet to be recorded. [Proposed economics](docs/BUSINESS.md) · [Video TODO](docs/submission.md)
-- **Browser signing.** The recorded browser-wallet deposit is verified. **TODO:** record and verify a browser-wallet settlement. [Signer-path evidence](docs/tapeout-verification.md#live-wallet-signing-through-the-web-ui)
+- **Demo scale.** Mainnet evidence uses small balances and demo or test wallets. One company expressed interest in a trial. Outside product usage and willingness to pay are unverified. [Early demand](docs/BUSINESS.md#early-demand) · [Public status](https://xing-psi-blond.vercel.app/status)
+- **TapeSend client compatibility.** Verify alerts in Xing’s inbox. The official client currently hides messages from the deployed X Layer hub implementation. [TapeSend evidence](docs/tapesend.md)
+- **Browser signing.** The browser flow passed creation, funding, wallet switching, approval, and transfer verification on a disposable X Layer fork with a test wallet adapter. The mainnet browser deposit and recorded owner settlement have separate evidence. Mainnet browser-wallet settlement remains unverified. [Browser rehearsal](docs/pilot-readiness.md#browser-rehearsal) · [Settlement #10](docs/separate-recipient.md)
 - **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the account rules. The agent cannot move funds itself, and loss is bounded by the owner's limits, mandates and hard caps. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Relay limits](docs/tapesend.md)
 
 [Compare static spend limits, session keys, pre-sign checkers and Request Finance](docs/commercial.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Simulated benchmark](docs/BENCHMARK.md)
@@ -291,7 +289,29 @@ Use Git and Node.js 22 for the console. Install Python 3 and Foundry for the che
 
    Foundry needs a cached Solidity compiler for offline runs. On a fresh setup, run `forge test` with network access to fetch the compiler. See the [assurance notes](docs/ASSURANCE.md) for expected coverage and the [fork rehearsal](docs/separate-recipient.md) for testing against the deployed processor on a local Anvil fork.
 
-4. **Try the agent tools.** Build the SDK and MCP server from the clone, then configure the MCP client for the demo account and call `xing_status` for request `1`. [Local packages](docs/agent-integration.md#60-second-quickstart) · [Read-only MCP setup](docs/agent-integration.md#mcp)
+4. **Try the agent tools.** Install the SDK and MCP server from npm, then start the MCP server with its default demo configuration and call `xing_status` for request `1`. [Install instructions](docs/agent-integration.md#60-second-quickstart) · [Read-only MCP setup](docs/agent-integration.md#mcp)
+
+### MCP tools
+
+The installed server defaults to the public demo account in read-only mode. [MCP setup](docs/agent-integration.md#mcp)
+
+| Tool | What it does | Needs a key |
+| --- | --- | --- |
+| `xing_status` | Reads the current state of a request. | No |
+| `xing_preflight` | Simulates a payment request without broadcasting. | No |
+| `xing_receipt` | Verifies a settlement receipt or returns a terminal status. The request block is optional. Searches are limited to 12,000 blocks from the current head. Supply a settlement transaction hash for direct verification. | No |
+| `xing_request` | Submits a payment request that may qualify for automatic payment. | Yes, the registered request-only agent key |
+
+#### Preflight outcomes
+
+- `blocked` — the simulated request was blocked by the account rules.
+- `pending` — the simulated request is waiting for owner review.
+- `settled` — the simulated request paid automatically.
+- `expired` — the simulated request is past its review deadline.
+- `unlisted_payee` — the payee book reports no configured entry, and the RPC could not confirm the simulated decision.
+- `outcome_unavailable` — the payee has a configured entry, but the RPC could not confirm the simulated decision.
+
+Preflight broadcasts no transaction. Neither fallback confirms that the request would be paid, held, or blocked.
 
 ## Find the code and evidence
 

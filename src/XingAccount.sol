@@ -69,6 +69,7 @@ contract XingAccount {
     event Rejected(uint256 indexed id);
     event Expired(uint256 indexed id);
     event Frozen(bool frozen);
+    event AgentRotated(address indexed previousAgent, address indexed newAgent);
     event MandateSet(address indexed payee, uint256 cap, uint256 budget, uint256 expiresAt);
     event MandateRevoked(address indexed payee);
     event LatchState(uint256 indexed id, uint8 indexed slot, address indexed payee, bytes nextState);
@@ -79,12 +80,13 @@ contract XingAccount {
     address private immutable factory;
     bool private seeded;
     address public immutable owner;
-    address public immutable agent;
+    address public agent;
     IXingToken public immutable token;
     CircuitRegistry public immutable registry;
     Limits public limits;
     bool public frozen;
     uint256 public nextRequestId;
+    uint256 public firstRequestForAgent = 1;
     mapping(uint256 => Payment) public payments;
     mapping(address => Payee) public payees;
     mapping(address => Mandate) public mandates;
@@ -175,6 +177,17 @@ contract XingAccount {
     function freeze() external onlyOwner {
         frozen = true;
         emit Frozen(true);
+    }
+
+    /// @notice Replace a compromised agent while payments are paused.
+    function rotateAgent(address newAgent) external onlyOwner {
+        if (!frozen || newAgent == address(0) || newAgent == owner || newAgent == agent) {
+            revert InvalidConfiguration();
+        }
+        address previousAgent = agent;
+        agent = newAgent;
+        firstRequestForAgent = nextRequestId + 1;
+        emit AgentRotated(previousAgent, newAgent);
     }
 
     function unfreeze() external onlyOwner {
@@ -277,6 +290,7 @@ contract XingAccount {
 
     function _settle(uint256 id, Payment storage payment, bool automatic) private {
         if (frozen) revert FrozenAccount();
+        if (id < firstRequestForAgent) revert InvalidRequest();
         _pending(id);
         address recipient = payment.payee;
         uint256 amount = payment.amount;

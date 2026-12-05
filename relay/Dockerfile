@@ -7,5 +7,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY --from=foundry /tmp/xing-cast /usr/local/bin/cast
 COPY circuits/ circuits/
-COPY relay/start.sh relay/start.sh
+COPY relay/start.sh relay/telegram_alerts.py relay/
 ENTRYPOINT ["/bin/sh", "relay/start.sh"]
