@@ -143,6 +143,7 @@ export default async function Home({ searchParams, locale }: {
           <a className="site-button site-primary" href={`${repo}/blob/main/docs/agent-integration.md#60-second-quickstart`}>{t("Open the quickstart")}{" "}<span aria-hidden="true">↗</span></a>
           <a className="site-button site-secondary" href="https://www.npmjs.com/package/xing-sdk/v/0.1.0">{t("SDK on npm")}{" "}<span aria-hidden="true">↗</span></a>
           <a className="site-button site-secondary" href="https://www.npmjs.com/package/xing-mcp/v/0.1.0">{t("MCP on npm")}{" "}<span aria-hidden="true">↗</span></a>
+          <a className="site-button site-secondary" href="https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu/xing">{t("MCP Registry")}{" "}<span aria-hidden="true">↗</span></a>
           <a className="site-button site-secondary" href={repo}>{t("Browse the repo")}{" "}<span aria-hidden="true">↗</span></a>
         </div>
       </section>

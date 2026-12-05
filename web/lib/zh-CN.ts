@@ -82,6 +82,7 @@ export const chinese: Readonly<Record<string, string>> = {
   "Use Node.js 20 or later.": "使用 Node.js 20 或更高版本。",
   "SDK on npm": "在 npm 查看 SDK",
   "MCP on npm": "在 npm 查看 MCP",
+  "MCP Registry": "MCP 注册目录",
   "Open the quickstart": "查看快速入门",
   "Browse the repo": "浏览代码仓库",
   "What TapeOut makes possible": "TapeOut 如何支持 Xing",
