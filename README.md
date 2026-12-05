@@ -9,14 +9,17 @@
 </p>
 
 <p align="center">
-  <!-- Replace the pending video text with the verified public video URL and runtime after publication. -->
-  <strong>Demo video pending</strong>
+  <a href="https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link"><strong>Watch the demo (2:19) ↗</strong></a>
   &nbsp; · &nbsp;
   <a href="https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19"><strong>Replay the trust reset ↗</strong></a>
   &nbsp; · &nbsp;
   <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
   &nbsp; · &nbsp;
   <a href="https://xing-psi-blond.vercel.app/app?demo=1">Public demo ↗</a>
+</p>
+
+<p align="center">
+  <a href="https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link"><img src="docs/evidence/video-cover.jpg" width="880" alt="Watch the Xing demo (2 minutes 19 seconds)" /></a>
 </p>
 
 <p align="center">
