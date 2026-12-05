@@ -16,6 +16,8 @@
   <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
   &nbsp; · &nbsp;
   <a href="https://xing-psi-blond.vercel.app/app?demo=1">Public demo ↗</a>
+  &nbsp; · &nbsp;
+  <a href="#judging-criteria">Judging criteria</a>
 </p>
 
 <p align="center">
@@ -27,6 +29,16 @@
 </p>
 
 ---
+
+### Judging criteria
+
+| Criterion | How Xing meets it | Evidence |
+| --- | --- | --- |
+| User Value & Commercial Potential | Small teams that pay vendors in stablecoins can automate qualifying bills and review exceptions, with pricing proposed and demand still unverified. | [Business case](docs/BUSINESS.md) |
+| Innovation | Stateful rules can revoke a payee’s earned trust, and replay shows the exact change that sent a payment to review. | [Trust reset replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) |
+| Ecosystem Integration | TapeOut runs the payment checks, TapeSend records status alerts, and DeWEB serves a wallet-free replay through TapeKit. | [TapeOut integration](#built-on-tapeout) |
+| Product Readiness & UX | The public walkthrough shows real X Layer requests, a browser-approved settlement, and how to verify the resulting alerts. | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) |
+| Demo video | The 2:19 video follows real payments, a controlled fork example, and the proposed business model. | [Watch the demo](https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link) |
 
 A rule that remembers is only checkable if you know what it remembered. Xing records the inputs and outputs of executed circuit checks, plus the before-and-after state of stateful checks. You can replay those checks at the original block. In the recorded demo, a larger-than-usual request dropped the recipient’s trust tier from **2 to 0**. The request waited for the owner, and no USDT0 moved. All **255 evaluations across nine published DeWEB scenarios** matched the console, including the recorded latch values. [See the trust tier before and after](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Verify the DeWEB replay](deweb/README.md#gateway-coverage)
 
@@ -46,15 +58,6 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 
 **Mobile and languages** · The website is available in English and Simplified Chinese. On a physical phone, the console replayed all eight evaluations for the held invoice. [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Phone evidence](docs/evidence/phone-replay.jpg)
 
-### Judging criteria
-
-| Criterion | Where to check |
-| --- | --- |
-| User Value & Commercial Potential | [Who pays, proposed economics and demand evidence](docs/BUSINESS.md) |
-| Innovation | [Capability Separation, Match Verifier, Trust Ladder, and Panic Latch](#four-controls-that-shape-a-payment) |
-| Ecosystem Integration | [TapeOut features and replay](#built-on-tapeout) · [TapeSend receipts](docs/tapesend.md) |
-| Product Readiness & UX | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Public status](https://xing-psi-blond.vercel.app/status) · [Phone evidence](docs/evidence/phone-replay.jpg) · [Published agent tools](docs/PUBLISH.md#verified-public-install) |
-
 <details>
 <summary><strong>Contents</strong></summary>
 
@@ -63,6 +66,7 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [Xing gives agents a request key](#xing-gives-agents-a-request-key)
 - [Who it’s for and how it earns](#who-its-for-and-how-it-earns)
 - [From payment request to receipt](#from-payment-request-to-receipt)
+  - [Glossary](#glossary)
 - [What each key can do](#what-each-key-can-do)
 - [Why the account works this way](#why-the-account-works-this-way)
 - [Four controls that shape a payment](#four-controls-that-shape-a-payment)
@@ -72,6 +76,7 @@ Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay a
 - [What Xing leaves out by design](#what-xing-leaves-out-by-design)
 - [Current limits](#current-limits)
 - [Run Xing locally](#run-xing-locally)
+- [MCP tools](#mcp-tools)
 - [Find the code and evidence](#find-the-code-and-evidence)
 
 </details>
@@ -123,19 +128,26 @@ The proposed prices are **free for individuals**, **$29/month for teams**, and *
 
 ## From payment request to receipt
 
-```text
-Agent submits recipient and amount → Xing account applies TapeOut rules
-  ├─ Qualifies for automatic payment → verify settlement → paid
-  ├─ Needs owner review              → wait for approval → verify settlement if approved
-  └─ Hits a blocking rule            → blocked
-TapeSend relay can alert the owner about paid, waiting, or blocked requests.
+```mermaid
+flowchart TD
+    agent["Agent requests a payment"] --> account["Xing account screens with TapeOut"]
+    account -->|Qualifies| pay["Pay and record receipt"]
+    account -->|Needs approval| hold["Hold for owner review"]
+    account -->|Fails a blocking rule| block["Block payment"]
+    hold -->|Owner approves| pay
+    pay -.-> alert["TapeSend status alert"]
+    hold -.-> alert
+    block -.-> alert
 ```
 
 The account holds USDT0 and applies the rules. A request can qualify for automatic payment when it clears screening, the payee is saved, and a live mandate or earned trust permits the amount. The account also checks that it has enough funds. The owner can approve or reject a pending request. On settlement, the Match Verifier checks the transfer against the recorded recipient and amount. [Account request and settlement code](src/XingAccount.sol)
 
 The account records circuit inputs and prior latch state in `Decision` events and validated next state in `LatchState` events. The web console uses those records to inspect and replay decisions. A separate relay posts status alerts through TapeSend. [Replay verification](docs/tapeout-verification.md) · [TapeSend delivery](docs/tapesend.md)
 
-### Glossary
+<a id="glossary"></a>
+
+<details>
+<summary><strong>Glossary</strong></summary>
 
 - **Trust tier** is the on-chain level earned by a saved recipient through clean payments. It can fall when the recipient’s activity changes.
 - **Mandate** is an owner-approved spending permission for a recipient, with limits and an expiry.
@@ -143,7 +155,12 @@ The account records circuit inputs and prior latch state in `Decision` events an
 - **Herald** is the contract that checks the alert against Xing’s recorded request state before posting it through TapeSend.
 - **Base unit** is the smallest indivisible amount of a token. USDT0 uses six decimal places, so one base unit is 0.000001 USDT0.
 
-## What each key can do
+</details>
+
+<a id="what-each-key-can-do"></a>
+
+<details>
+<summary><strong>What each key can do</strong></summary>
 
 | Actor | What it can do | What the evidence establishes |
 | --- | --- | --- |
@@ -153,6 +170,8 @@ The account records circuit inputs and prior latch state in `Decision` events an
 | Crier key | Submit an alert through the restricted herald. | The herald restricts the caller and checks the payload against the recorded request before posting to TapeSend. [Herald code](src/XingCrierHerald.sol) · [Delivery evidence](docs/tapesend.md) |
 
 The [SDK and MCP tools](docs/agent-integration.md) submit requests and read receipts. The [web console](web/) supports owner actions and public inspection. [DeWEB](deweb/) packages the wallet-free replay for TapeKit.
+
+</details>
 
 <details>
 <summary><strong>Mainnet addresses and decision records</strong></summary>
@@ -184,7 +203,10 @@ The original [mainnet demo journal](deployments/xlayer-demo.json) contains six r
 - **Trust Ladder.** Saved payees earn and lose trust on chain, and the replay shows the tier before and after a change. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#trust-ladder) · [Trust reset replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 - **Panic Latch.** Consecutive blocks within the risk window can freeze the account. [Circuit certificate](https://xing-psi-blond.vercel.app/certificates#panic-latch) · [Recorded latch state](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) · [Local freeze test](docs/VERIFY.md)
 
-## Verify a result on X Layer
+<a id="verify-a-result-on-x-layer"></a>
+
+<details>
+<summary><strong>Verify a result on X Layer</strong></summary>
 
 | Claim | Transaction, page, or command | What it proves |
 | --- | --- | --- |
@@ -197,6 +219,8 @@ The original [mainnet demo journal](deployments/xlayer-demo.json) contains six r
 | TapeSend deliveries can be verified | [Xing inbox](https://xing-psi-blond.vercel.app/inbox) · [Digest evidence](docs/tapesend.md#inbox-digest-readback) | **Eight alerts** matched the digests stored in the inbox. |
 
 The published DeWEB page covers requests #1–#6 and the three separate settlements for #1–#3. Request #5 settled inside its request transaction. Later recorded requests, including #11, replay in the [web console](https://xing-psi-blond.vercel.app/app?demo=1). [Scenario scope](deweb/README.md) · [Mainnet request hashes](docs/submission.md) · [Verification commands](docs/VERIFY.md)
+
+</details>
 
 ## Built on TapeOut
 
@@ -253,8 +277,10 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 - **Live fees and multi-owner approval.** The opt-in prepaid fee module passed one debit, a duplicate rejection, and a refund on a fork. Mainnet fee collection, designer payouts, and multi-owner approval remain future work. [Fee module and fork proof](docs/screening-fee.md) · [Proposed prices](docs/BUSINESS.md)
 
 <a id="threat-model-and-limitations"></a>
+<a id="current-limits"></a>
 
-## Current limits
+<details>
+<summary><strong>Current limits</strong></summary>
 
 - **Assurance.** Xing has no third-party audit. The published circuit netlists were tested and exhaustively proven against the checked-in reference functions over their finite input and latch-prestate domains. [Proof scope and threat model](docs/ASSURANCE.md)
 - **Demo scale.** Mainnet evidence uses small balances and demo or test wallets. One company expressed interest in a trial. Outside product usage and willingness to pay are unverified. [Early demand](docs/BUSINESS.md#early-demand) · [Public status](https://xing-psi-blond.vercel.app/status)
@@ -264,9 +290,13 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 [Compare static spend limits, session keys, pre-sign checkers and Request Finance](docs/BUSINESS.md#competition) · [Assurance](docs/ASSURANCE.md) · [Verification](docs/VERIFY.md) · [Full limits](LIMITS.md) · [Judge checklist](JUDGES.md)
 
-<a id="run-locally"></a>
+</details>
 
-## Run Xing locally
+<a id="run-locally"></a>
+<a id="run-xing-locally"></a>
+
+<details>
+<summary><strong>Run Xing locally</strong></summary>
 
 Use Git and Node.js 22 for the console. Install Python 3 and Foundry for the checks. Confirm that `forge --version` reports the Foundry CLI.
 
@@ -298,7 +328,12 @@ Use Git and Node.js 22 for the console. Install Python 3 and Foundry for the che
 
 4. **Try the agent tools.** Install the SDK and MCP server from npm, then start the MCP server with its default demo configuration and call `xing_status` for request `1`. [Install instructions](docs/agent-integration.md#60-second-quickstart) · [Read-only MCP setup](docs/agent-integration.md#mcp)
 
-### MCP tools
+</details>
+
+<a id="mcp-tools"></a>
+
+<details>
+<summary><strong>MCP tools</strong></summary>
 
 The installed server defaults to the public demo account in read-only mode. [MCP setup](docs/agent-integration.md#mcp)
 
@@ -319,6 +354,8 @@ The installed server defaults to the public demo account in read-only mode. [MCP
 - `outcome_unavailable` — the payee has a configured entry, but the RPC could not confirm the simulated decision.
 
 Preflight broadcasts no transaction. Neither fallback confirms that the request would be paid, held, or blocked.
+
+</details>
 
 ## Find the code and evidence
 
