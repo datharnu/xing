@@ -725,6 +725,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
                     ? t("No typical amount is configured for this payee.")
                     : t("Current typical amount: {0} USDT0. This request: {1} USDT0.", money(usualAmount), money(selected.amount))}
                   <p className="muted">{t("The screening receipt shows which rules ran at submission, including any duplicate flag.")}</p>
+                  {isOwner && !snapshot?.frozen && <p className="muted">{t("Approving sends the displayed amount to the recipient. Rejecting closes the request without transferring funds.")}</p>}
                 </div>}
                 {selected.status === 2 && isOwner && !snapshot?.frozen && <div className="actions">
                   <button className="primary" disabled={!!busy} onClick={() => setConfirm("settle")}>{t("Approve and settle")}</button>
@@ -805,7 +806,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
                     <Field name="single" label={t("Per-payment limit (USDT0)")} defaultValue="1" numeric />
                     <Field name="daily" label={t("Daily limit (USDT0)")} defaultValue="5" numeric />
                     <Field name="autoPay" label={t("Automatic limit (USDT0)")} defaultValue="0" numeric /></div>
-                  <p className="workspace-note">{t("The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.")}</p>
+              <p className="workspace-note">{t("The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.")}{" "}{t("Set the automatic limit to 0 to start with owner approval.")}</p>
                   <button className="primary" disabled={!wallet || !!busy}>{t("Create Xing account")}</button>
                 </form>}
             </SettingsSection>
@@ -834,7 +835,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               await openAccount(account);
             })}><h3 className="h-card">{t("Move funds")}</h3><div className="field-grid"><label className="field"><span>{t("Action")}</span>
                 <select name="direction"><option value="deposit">{t("Deposit to Xing")}</option><option value="withdraw">{t("Withdraw to owner")}</option></select></label>
-              <Field name="amount" label={t("Amount (USDT0)")} numeric /></div><p className="workspace-note">{t("Review the token amount and destination in your wallet. The confirmed transaction will appear above.")}</p>
+              <Field name="amount" label={t("Amount (USDT0)")} numeric /></div><p className="workspace-note">{t("A deposit adds to your Xing balance for future payments. A withdrawal returns funds to the owner wallet.")}{" "}{t("Review the token amount and destination in your wallet.")}</p>
               <button className="primary" disabled={!!busy}>{t("Continue in wallet")}</button></form>
               : <p className="workspace-note">{demoMode ? t("This demo is read-only.") : t("Connect the account owner to move funds.")}</p>}
           </SettingsSection>}
@@ -850,7 +851,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               <label className="field"><span>{t("Payee status")}</span><select name="status"><option value="2">{t("Saved")}</option><option value="1">{t("Cooling off")}</option><option value="3">{t("Blocked")}</option><option value="0">{t("Remove")}</option></select></label>
               <div className="field-grid"><Field name="typical" label={t("Typical amount (USDT0)")} defaultValue="0" numeric />
                 <Field name="cap" label={t("Trust cap (USDT0)")} defaultValue="0" numeric /></div>
-              <small className="muted">{t("Saving a payee asks for a second confirmation to set its risk limits.")}</small>
+              <small className="muted">{t("Use the wallet that should receive the payment. The typical amount is its usual payment size. A trust cap of 0 disables automatic payments based on earned trust.")}{" "}{t("Saving a payee asks for a second confirmation to set its risk limits.")}</small>
               <button className="primary" disabled={!!busy}>{t("Update payee")}</button></form>
               : <div className="set-card workspace-note">{t("Only the account owner can update the payee book.")}</div>}
           </SettingsSection>}
@@ -888,7 +889,8 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               await openAccount(account); setProof(await readProof(hash)); setView("Decision log");
             })}><h3 className="h-card">{t("Submit a request")}</h3><Field name="recipient" label={t("Recipient address")} placeholder="0x…" />
               <Field name="amount" label={t("Amount (USDT0)")} numeric /><Field name="reference" label={t("Invoice reference (hashed on submission)")} />
-              <button className="primary" disabled={!!busy}>{t("Submit for screening")}</button></form>}
+                <p className="workspace-note">{t("Use the same recipient address saved in the Payee book. If screening sends the request to review, switch to the owner wallet and open Requests.")}</p>
+                <button className="primary" disabled={!!busy}>{t("Submit for screening")}</button></form>}
           </SettingsSection>}
         </div>}
         <footer className="footer"><span>{t("Xing on X Layer")}</span><Link type="address" value={deployment.registry}>{t("Circuit registry")}</Link></footer>

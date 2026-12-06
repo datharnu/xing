@@ -34,11 +34,12 @@ export default function Entry({ demoDashboardHref }: { demoDashboardHref: string
         <summary>{t("Set up your first agent payment")}</summary>
         <ol>
           <li>{t("Connect the owner wallet on X Layer. Keep a separate wallet for the request-only agent.")}</li>
-          <li>{t("Create a Xing account with spending limits, then fund it with USDT0. Each signer needs OKB for gas.")}</li>
-          <li>{t("Start with manual approval. Open Settings and connect the agent wallet to submit a request from the Agent tab.")}</li>
+          <li>{t("Create a Xing account with an automatic limit of 0 for manual approval. Open Account → Funds to deposit USDT0. Both wallets need OKB for gas.")}</li>
+          <li>{t("In Account → Payee book, save the address that should receive the payment.")}</li>
+          <li>{t("Switch to the request-only agent wallet. In Account → Agent, enter the saved recipient and amount, then submit for screening.")}</li>
           <li>{t("Reconnect the owner wallet, review the recipient and amount, and approve the pending request. Open its receipt to verify the transfer.")}</li>
         </ol>
-        <a href="https://github.com/datharnu/xing/blob/main/docs/agent-integration.md">{t("Agent setup guide")} ↗</a>
+        <a href="https://github.com/datharnu/xing/blob/main/docs/pilot-readiness.md#mainnet-pilot-handoff">{t("First payment guide")} ↗</a>
       </details>
       <Link className="site-button site-secondary" href={demoDashboardHref}>{t("Open the demo dashboard without a wallet")}{" "}<span aria-hidden="true">→</span></Link>
     </main>
