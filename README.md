@@ -34,7 +34,7 @@
 
 | Criterion | How Xing meets it | Evidence |
 | --- | --- | --- |
-| User Value & Commercial Potential | Small teams that pay vendors in stablecoins can automate qualifying bills and review exceptions, with pricing proposed and demand still unverified. | [Business case](docs/BUSINESS.md) |
+| User Value & Commercial Potential | Small teams that pay vendors in stablecoins can automate qualifying bills and review exceptions, with team pricing still proposed. | [Business case](docs/BUSINESS.md) |
 | Innovation | Stateful rules can revoke a payee’s earned trust, and replay shows the exact change that sent a payment to review. | [Trust reset replay](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19) |
 | Ecosystem Integration | TapeOut runs the payment checks, TapeSend records status alerts, and DeWEB serves a wallet-free replay through TapeKit. | [TapeOut integration](#built-on-tapeout) |
 | Product Readiness & UX | The public walkthrough shows real X Layer requests, a browser-approved settlement, and how to verify the resulting alerts. | [Public walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) |
@@ -113,7 +113,12 @@ Compare two mainnet payment paths. **Request #5** passed a live mandate and paid
 - **AI already features in fraud reports.** The FBI’s 2025 report recorded **22,364 complaints** involving AI and **$893 million** in reported losses. The count depends on complainants recognizing and reporting AI involvement. [FBI 2025 IC3 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf#page=39)
 - **Payment agents add a new risk.** Researchers showed that prompt injection could manipulate an experimental shopping agent built on Google’s Agent Payments Protocol. Deutsche Bank and Ant Digital Technologies recommend that institutions be able to review how agents use their payment permissions and revoke those permissions. [January 2026 preprint](https://arxiv.org/abs/2601.22569) · [Agentic Payments in Wholesale Finance](https://corporates.db.com/files/documents/publications/2026/Agentic-payments-in-wholesale-finance.pdf#page=13)
 
-One company expressed interest in a post-launch trial after we contacted approximately five. Pilot participation and willingness to pay remain unverified. [Customer evidence log](docs/customer-log.md) · [Early demand and market evidence](docs/BUSINESS.md#early-demand)
+One outside tester connected a wallet and explored the dashboard. They found it straightforward, asked for more first-time guidance, said they would consider real payments after building confidence in security and reliability, and listed what would make them pay. This was a single early test with no payment commitment. [Verbatim answers](docs/customer-log.md#6-december-2026--outside-tester-feedback)
+
+### Changed after user testing
+
+- **Feedback recorded 6 December 2026.** The tester asked for clearer guidance on what each action does for a first-time user. [Verbatim answers](docs/customer-log.md#6-december-2026--outside-tester-feedback)
+- **Changes made 6 December 2026.** The first-payment walkthrough now points users to Funds, Payee book, and Agent. The workspace explains deposits, payee settings, screening, and the effects of approving or rejecting. The guidance is available in English and Simplified Chinese. [Onboarding changes](https://github.com/datharnu/xing/commit/5b0406b443592082fbd60248d1359f80dc2c9c17)
 
 ## Xing gives agents a request key
 
@@ -301,7 +306,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 - **Assurance.** Xing has no third-party audit. The published circuit netlists were tested and exhaustively proven against the checked-in reference functions over their finite input and latch-prestate domains. [Proof scope and threat model](docs/ASSURANCE.md)
 - **Deployed account version.** The mainnet demo account matches the runtime built from `896de6d` byte for byte. The live registry matches both pinned builds. The rotation-enabled account from `0081fea` was deployed on a fork, where an owner-approved payment replay matched all 60 recorded decisions. [Runtime hashes](docs/VERIFY.md#live-bytecode-and-pinned-source) · [Fork replay](docs/VERIFY.md#current-source-fork-replay)
-- **Demo scale.** Mainnet evidence uses small balances and demo or test wallets. One company expressed interest in a trial. Outside product usage and willingness to pay are unverified. [Early demand](docs/BUSINESS.md#early-demand) · [Public status](https://xing-psi-blond.vercel.app/status)
+- **Demo scale.** Mainnet evidence uses small test balances. The written feedback covers one dashboard test and includes no commitment to use Xing for payments or to pay for the product. [Written feedback](docs/customer-log.md#6-december-2026--outside-tester-feedback) · [Separate mainnet receipts](docs/VERIFY.md#second-account-mainnet-receipts)
 - **TapeSend and ecosystem scope.** Xing’s inbox verifies the Hub’s digests. A tested diagnostic patch for the official client’s Hub pin mismatch is available in this repo. Restoring message display requires upstream implementation review. The evaluated external circuit has one output bit, while Xing’s slots require two. [TapeSend workaround and patch](docs/tapesend.md#official-client-compatibility-report) · [FabX, TapeCode, and external circuit assessment](docs/ecosystem-fit.md)
 - **Browser signing.** The browser flow passed creation, funding, wallet switching, approval, and transfer verification on a disposable X Layer fork with a test wallet adapter. On mainnet, the owner confirmed approving request #11 in the browser wallet. Its receipt shows 0.01 USDT0 reaching the intended recipient. [Browser rehearsal](docs/pilot-readiness.md#browser-rehearsal) · [Request #11 evidence](docs/separate-recipient.md#request-11-and-automatic-telegram-alerts)
 - **Operational risks.** A compromised agent can submit requests and trigger payments that qualify under the owner’s limits, mandates, and hard caps. A compromised crier can affect alert delivery, and an RPC failure can interrupt live reads or replay. [Threat model](docs/ASSURANCE.md) · [Agent recovery](docs/pilot-readiness.md#replace-a-request-only-key) · [Relay limits](docs/tapesend.md)

@@ -12,7 +12,7 @@ Add consenting pilot owners’ public wallet addresses to the web deployment’s
 
 ### Mainnet pilot handoff
 
-No independent second-owner mainnet onboarding is recorded. Request #11 used the existing demo owner. The browser fork rehearsal used team-created test wallets. For any second-wallet run, label the participant as team-created or independent and record who controlled the owner wallet and who completed the hosted UI steps. To verify self-serve mainnet onboarding, collect public receipts for account creation, funding, agent screening, and owner approval. [Customer evidence log](customer-log.md)
+A second mainnet account has verified receipts for creation, deposit, agent screening, and owner settlement. The chain shows the execution and signers. Independent completion of every hosted UI step has not been verified. [Second-account receipts](VERIFY.md#second-account-mainnet-receipts) · [Written dashboard feedback](customer-log.md#6-december-2026--outside-tester-feedback)
 
 The participant controls both wallets. The owner wallet needs USDT0 for the agreed small payment and OKB for account setup, deposit, payee setup and approval. The agent wallet only needs OKB for request gas. Use the wallet’s gas estimates before funding. The recipient does not need funding to receive USDT0.
 

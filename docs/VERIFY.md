@@ -19,6 +19,12 @@ Agent asks, account decides, settlement is verified, everything replays. These a
 
 [Assurance and threat model](ASSURANCE.md) · [Deployments](../deployments/xlayer.json) · [Recorded demo journal](../deployments/xlayer-demo.json)
 
+## Second-account mainnet receipts
+
+On 6 December 2026, a second X Layer owner created an account at the published factory and deposited 0.01 USDT0. The designated agent submitted request #1. A historical read at the request block showed status `2` (pending). The owner then signed `settle(1)` in a separate transaction, and the historical state moved to `3` (settled). The Xing receipt and the USDT0 transfer both record 10,000 base units (0.01 USDT0) to `0x0983…7aa8a`. [Account creation](https://www.oklink.com/x-layer/tx/0x50f5beb8255af5b341ec59165bb0adad7ba89abf66baeb79091db8f5cc0a678c) · [Deposit](https://www.oklink.com/x-layer/tx/0x9e7b4c10b61be1959d6f0b594e940473d33ad9a805f68d76fbcd5e003b9f7a45) · [Agent request](https://www.oklink.com/x-layer/tx/0xf9f30bc19d63ad9faf4229798814c5d4af631f39cce3e29249fe467ad5a7465d) · [Owner settlement](https://www.oklink.com/x-layer/tx/0x8c6c185034908bc2599b461e4ea84f57a3626b3afcdc1d945ae3a341c8c7090f)
+
+This is transaction evidence for a team-funded test. The receipts establish the signers and on-chain state. The supplied screenshots also show a connected OKX wallet and the account's Funds view on mobile. The [written dashboard feedback](customer-log.md#6-december-2026--outside-tester-feedback) is a separate record.
+
 ## Live bytecode and pinned source
 
 The bytecode check reads X Layer chain 196 at block 77598440, compares with the latest code, and rebuilds source from the two pinned Git revisions. It uses Solidity 0.8.28 commit `7893614a`, the optimizer at 200 runs, via IR, Prague EVM, and the IPFS metadata hash. The account's immutable fields use the owner, agent, token and registry read from the deployed account, plus the factory verified against its owner-to-account mapping. The comparison includes compiler metadata and compares every runtime byte.
