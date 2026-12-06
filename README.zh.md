@@ -1,25 +1,25 @@
 <a id="top"></a>
 
+<p align="center">
+  <img src="docs/evidence/xing-logo-256.png" width="88" height="88" alt="Xing 标志" />
+</p>
+
 <h1 align="center">Xing</h1>
 
 [English](README.md) · **简体中文**
 
 <p align="center">
-  <strong>精确重放已记录的智能体支付决策。有状态检查会<a href="docs/tapeout-verification.md">记录规则执行前后的状态</a>。</strong><br>
-  <strong>在 X Layer 分叉上用团队编写的 84 个用例与静态限额比较：<a href="docs/BENCHMARK.md#contract-backed-comparison">Xing 暂缓或拦截了 52 个不安全请求中的 43 个，基线为 17 个</a>。</strong><br>
-  <strong>在这些用例中，已部署的规则<a href="docs/BENCHMARK.md#stricter-anomaly-guard-profiles">暂缓了 32 个正常请求中的 24 个</a>。在单独的正常付款测试中，已保存的收款方获得 2 级信任后，<a href="docs/BENCHMARK.md#clean-payment-series">暂缓数从 8/8 降至 0/8</a>。</strong>
+  <strong>让 AI 智能体提交付款请求，同时由你掌控资金。</strong><br>
+  智能体只负责提交请求。你的账户决定付款、暂缓并等待你批准，或拦截请求。<br>
+  每项已记录的决策都可在 X Layer 上重放，包括依赖历史状态的规则。
 </p>
 
 <p align="center">
-  <a href="https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link"><strong>观看演示（2:19）↗</strong></a>
+  <a href="https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link"><strong>▶ 观看演示（2:19）</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/zh-CN/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19"><strong>重放信任等级重置 ↗</strong></a>
+  <a href="https://xing-psi-blond.vercel.app/zh-CN/app?demo=1"><strong>体验在线演示</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://2-2-478.tapekit.org/">在 DeWEB 上重放 ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/zh-CN/app?demo=1">公开演示 ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/zh-CN/attack">试一试欺诈场景 ↗</a>
+  <a href="https://xing-psi-blond.vercel.app/zh-CN/attack">试一试欺诈场景</a>
   &nbsp; · &nbsp;
   <a href="#judging-criteria">评审标准</a>
 </p>
@@ -31,6 +31,8 @@
 <p align="center">
   <sub>X Layer 主网 / TapeOut / USDT0 · 无需钱包即可核查公开证据</sub>
 </p>
+
+> **一个例子。** 给熟悉供应商的两笔付款顺利完成。下一张账单的金额比往常高，Xing 将该供应商的信任等级从 2 降至 0，并暂缓付款，等待所有者审批。这笔请求没有转出资金。[重放此案例 →](https://xing-psi-blond.vercel.app/zh-CN/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 
 ---
 

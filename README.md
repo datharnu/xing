@@ -1,25 +1,25 @@
 <a id="top"></a>
 
+<p align="center">
+  <img src="docs/evidence/xing-logo-256.png" width="88" height="88" alt="Xing logo" />
+</p>
+
 <h1 align="center">Xing</h1>
 
 **English** · [简体中文](README.zh.md)
 
 <p align="center">
-  <strong>Exact replay of recorded agent payment decisions, with <a href="docs/tapeout-verification.md">rule state recorded before and after stateful checks</a>.</strong><br>
-  <strong>Measured against static limits in 84 team-authored cases on an X Layer fork: <a href="docs/BENCHMARK.md#contract-backed-comparison">43 of 52 unsafe requests held or blocked by Xing, versus 17 of 52 by the baseline</a>.</strong><br>
-  <strong>The deployed guard <a href="docs/BENCHMARK.md#stricter-anomaly-guard-profiles">held 24 of 32 honest requests</a> in those cases. In a separate clean-payment series, <a href="docs/BENCHMARK.md#clean-payment-series">holds fell from 8 of 8 to 0 of 8</a> after saved payees earned tier 2.</strong>
+  <strong>Let AI agents request payments without giving them your money.</strong><br>
+  The agent only asks. Your account decides whether to pay, hold for your approval, or block.<br>
+  Every recorded decision is replayable on X Layer, including the rules that remember.
 </p>
 
 <p align="center">
-  <a href="https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link"><strong>Watch the demo (2:19) ↗</strong></a>
+  <a href="https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link"><strong>▶ Watch the demo (2:19)</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19"><strong>Replay the trust reset ↗</strong></a>
+  <a href="https://xing-psi-blond.vercel.app/app?demo=1"><strong>Try the live demo</strong></a>
   &nbsp; · &nbsp;
-  <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/app?demo=1">Public demo ↗</a>
-  &nbsp; · &nbsp;
-  <a href="https://xing-psi-blond.vercel.app/attack">Try to scam it ↗</a>
+  <a href="https://xing-psi-blond.vercel.app/attack">Try to scam it</a>
   &nbsp; · &nbsp;
   <a href="#judging-criteria">Judging criteria</a>
 </p>
@@ -31,6 +31,8 @@
 <p align="center">
   <sub>X LAYER MAINNET / TAPEOUT / USDT0 · No wallet needed to inspect the public proof</sub>
 </p>
+
+> **In one example**, two payments to a familiar vendor go through. The next invoice is larger than usual, so Xing drops the vendor’s trust tier from 2 to 0 and holds the payment for the owner. No funds move. [Replay it →](https://xing-psi-blond.vercel.app/app?tx=0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19)
 
 ---
 
