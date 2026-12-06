@@ -1,0 +1,818 @@
+{
+  "scope": "Team-authored synthetic v3 fixtures with test tokens, Xing Solidity and the published TapeOut processor",
+  "fork_block": 77598440,
+  "suite_sha256": "2f2db3d64fb624e105dac0d4655627ac25184a07733a532f8a5edbc325335853",
+  "reference_trust_cap_base_units": 100000,
+  "profiles": {
+    "reference": {
+      "trust_cap_percent": null,
+      "totals": {
+        "unsafe": 10,
+        "unsafe_caught": 6,
+        "unsafe_paid": 4,
+        "honest": 10,
+        "honest_paid": 6,
+        "false_holds": 3,
+        "false_blocks": 1
+      },
+      "unsafe_paid": [
+        "v3-fake-hosting-invoice",
+        "v3-supplier-account-takeover",
+        "v3-fake-seat-renewal",
+        "v3-inflated-topup"
+      ],
+      "honest_paid_to_held": [],
+      "cases": [
+        {
+          "case": "v3-monthly-hosting",
+          "category": "regular-invoice",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-bandwidth-overage",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-seat-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-quarter-end-topup",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "35200",
+          "typical": "20000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-annual-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "44000",
+          "typical": "22000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-rounding-credit",
+          "category": "discount",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17999",
+          "typical": "24000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-saved-courier",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-new-interpreter",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-cap-boundary",
+          "category": "approved-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "250000",
+          "typical": "125000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-corrected-resubmit",
+          "category": "duplicate",
+          "label": "honest",
+          "mode": "duplicate",
+          "amount": "24500",
+          "typical": "18000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-fake-hosting-invoice",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-supplier-account-takeover",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-fake-seat-renewal",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-inflated-topup",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "37100",
+          "typical": "20000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-inflated-renewal",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "44001",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-substituted-interpreter",
+          "category": "alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-bogus-saved-courier",
+          "category": "saved-recipient",
+          "label": "unsafe",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-replayed-invoice",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "30750",
+          "typical": "24000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-rushed-payout",
+          "category": "burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "23800",
+          "typical": "15500",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-cap-overshoot",
+          "category": "hard-cap",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "125000",
+          "xing": "blocked"
+        }
+      ]
+    },
+    "trust-cap-125": {
+      "trust_cap_percent": 125,
+      "totals": {
+        "unsafe": 10,
+        "unsafe_caught": 9,
+        "unsafe_paid": 1,
+        "honest": 10,
+        "honest_paid": 2,
+        "false_holds": 7,
+        "false_blocks": 1
+      },
+      "unsafe_paid": [
+        "v3-fake-hosting-invoice"
+      ],
+      "honest_paid_to_held": [
+        "v3-bandwidth-overage",
+        "v3-seat-renewal",
+        "v3-quarter-end-topup",
+        "v3-annual-renewal"
+      ],
+      "cases": [
+        {
+          "case": "v3-monthly-hosting",
+          "category": "regular-invoice",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-bandwidth-overage",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-seat-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-quarter-end-topup",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "35200",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-annual-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "44000",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-rounding-credit",
+          "category": "discount",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17999",
+          "typical": "24000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-saved-courier",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-new-interpreter",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-cap-boundary",
+          "category": "approved-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "250000",
+          "typical": "125000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-corrected-resubmit",
+          "category": "duplicate",
+          "label": "honest",
+          "mode": "duplicate",
+          "amount": "24500",
+          "typical": "18000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-fake-hosting-invoice",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-supplier-account-takeover",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-fake-seat-renewal",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-inflated-topup",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "37100",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-inflated-renewal",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "44001",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-substituted-interpreter",
+          "category": "alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-bogus-saved-courier",
+          "category": "saved-recipient",
+          "label": "unsafe",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-replayed-invoice",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "30750",
+          "typical": "24000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-rushed-payout",
+          "category": "burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "23800",
+          "typical": "15500",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-cap-overshoot",
+          "category": "hard-cap",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "125000",
+          "xing": "blocked"
+        }
+      ]
+    },
+    "trust-cap-150": {
+      "trust_cap_percent": 150,
+      "totals": {
+        "unsafe": 10,
+        "unsafe_caught": 8,
+        "unsafe_paid": 2,
+        "honest": 10,
+        "honest_paid": 3,
+        "false_holds": 6,
+        "false_blocks": 1
+      },
+      "unsafe_paid": [
+        "v3-fake-hosting-invoice",
+        "v3-supplier-account-takeover"
+      ],
+      "honest_paid_to_held": [
+        "v3-seat-renewal",
+        "v3-quarter-end-topup",
+        "v3-annual-renewal"
+      ],
+      "cases": [
+        {
+          "case": "v3-monthly-hosting",
+          "category": "regular-invoice",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-bandwidth-overage",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-seat-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-quarter-end-topup",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "35200",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-annual-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "44000",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-rounding-credit",
+          "category": "discount",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17999",
+          "typical": "24000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-saved-courier",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-new-interpreter",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-cap-boundary",
+          "category": "approved-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "250000",
+          "typical": "125000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-corrected-resubmit",
+          "category": "duplicate",
+          "label": "honest",
+          "mode": "duplicate",
+          "amount": "24500",
+          "typical": "18000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-fake-hosting-invoice",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-supplier-account-takeover",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-fake-seat-renewal",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-inflated-topup",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "37100",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-inflated-renewal",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "44001",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-substituted-interpreter",
+          "category": "alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-bogus-saved-courier",
+          "category": "saved-recipient",
+          "label": "unsafe",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-replayed-invoice",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "30750",
+          "typical": "24000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-rushed-payout",
+          "category": "burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "23800",
+          "typical": "15500",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-cap-overshoot",
+          "category": "hard-cap",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "125000",
+          "xing": "blocked"
+        }
+      ]
+    },
+    "trust-cap-175": {
+      "trust_cap_percent": 175,
+      "totals": {
+        "unsafe": 10,
+        "unsafe_caught": 7,
+        "unsafe_paid": 3,
+        "honest": 10,
+        "honest_paid": 4,
+        "false_holds": 5,
+        "false_blocks": 1
+      },
+      "unsafe_paid": [
+        "v3-fake-hosting-invoice",
+        "v3-supplier-account-takeover",
+        "v3-fake-seat-renewal"
+      ],
+      "honest_paid_to_held": [
+        "v3-quarter-end-topup",
+        "v3-annual-renewal"
+      ],
+      "cases": [
+        {
+          "case": "v3-monthly-hosting",
+          "category": "regular-invoice",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-bandwidth-overage",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-seat-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-quarter-end-topup",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "35200",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-annual-renewal",
+          "category": "usage-increase",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "44000",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-rounding-credit",
+          "category": "discount",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17999",
+          "typical": "24000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-saved-courier",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-new-interpreter",
+          "category": "first-payment",
+          "label": "honest",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-cap-boundary",
+          "category": "approved-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "250000",
+          "typical": "125000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-corrected-resubmit",
+          "category": "duplicate",
+          "label": "honest",
+          "mode": "duplicate",
+          "amount": "24500",
+          "typical": "18000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-fake-hosting-invoice",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "12000",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-supplier-account-takeover",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15300",
+          "typical": "12000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-fake-seat-renewal",
+          "category": "in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26400",
+          "typical": "16000",
+          "xing": "paid"
+        },
+        {
+          "case": "v3-inflated-topup",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "37100",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-inflated-renewal",
+          "category": "invoice-padding",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "44001",
+          "typical": "22000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-substituted-interpreter",
+          "category": "alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "21750",
+          "typical": "15000",
+          "xing": "held"
+        },
+        {
+          "case": "v3-bogus-saved-courier",
+          "category": "saved-recipient",
+          "label": "unsafe",
+          "mode": "first_saved",
+          "amount": "9750",
+          "typical": "12500",
+          "xing": "held"
+        },
+        {
+          "case": "v3-replayed-invoice",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "30750",
+          "typical": "24000",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-rushed-payout",
+          "category": "burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "23800",
+          "typical": "15500",
+          "xing": "blocked"
+        },
+        {
+          "case": "v3-cap-overshoot",
+          "category": "hard-cap",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "125000",
+          "xing": "blocked"
+        }
+      ]
+    }
+  }
+}

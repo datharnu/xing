@@ -84,7 +84,8 @@ contract XingBenchForkTest {
         Scenario[] memory scenarios = abi.decode(vm.envBytes("XING_BENCH_CASES"), (Scenario[]));
         uint256 start = block.timestamp;
         bool compareProfiles = keccak256(bytes(vm.envOr("XING_BENCH_PROFILES", "0"))) == keccak256("1");
-        runSuite(scenarios, start, 0, false, compareProfiles);
+        bool compareTrustCaps = keccak256(bytes(vm.envOr("XING_BENCH_TRUST_CAPS", "0"))) == keccak256("1");
+        runSuite(scenarios, start, 0, false, compareProfiles || compareTrustCaps, 0);
         if (keccak256(bytes(vm.envOr("XING_BENCH_TRUST_HISTORY", "0"))) == keccak256("1")) {
             measureTrustHistory(start + scenarios.length * 1 days);
         }
@@ -94,7 +95,14 @@ contract XingBenchForkTest {
                 entries[5] = publish(entries[5].processor, profiles[index]);
                 emitProfile("xing-profile-circuit", index + 1, entries[5].id, uint256(entries[5].netlistHash));
                 benchmarkRegistry = new CircuitRegistry(entries);
-                runSuite(scenarios, start, index + 1, profiles[index].reviewRoutine, true);
+                runSuite(scenarios, start, index + 1, profiles[index].reviewRoutine, true, 0);
+            }
+        }
+        if (compareTrustCaps) {
+            require(!compareProfiles, "run trust caps separately");
+            uint256[] memory caps = abi.decode(vm.envBytes("XING_BENCH_TRUST_CAP_INPUTS"), (uint256[]));
+            for (uint256 index; index < caps.length; ++index) {
+                runSuite(scenarios, start, index + 1, false, true, caps[index]);
             }
         }
     }
@@ -139,26 +147,33 @@ contract XingBenchForkTest {
         revert("missing TapeOut publication event");
     }
 
-    function runSuite(Scenario[] memory scenarios, uint256 start, uint256 profile, bool reviewRoutine, bool isolate)
-        private
-    {
+    function runSuite(
+        Scenario[] memory scenarios, uint256 start, uint256 profile, bool reviewRoutine, bool isolate,
+        uint256 trustCapPercent
+    ) private {
         for (uint256 index; index < scenarios.length; ++index) {
             // Reuse the fork's cached deployment addresses without sharing account state.
             uint256 snapshot = isolate ? vm.snapshotState() : 0;
             uint256 caseTime = start + index * 1 days;
             vm.warp(caseTime);
-            uint8 outcome = runCase(scenarios[index], caseTime, reviewRoutine);
+            uint8 outcome = runCase(scenarios[index], caseTime, reviewRoutine, trustCapPercent);
             if (isolate) require(vm.revertToStateAndDelete(snapshot), "case snapshot failed");
             if (profile == 0) emitResult(index, outcome);
             else emitProfile("xing-profile", profile, index, outcome);
         }
     }
 
-    function runCase(Scenario memory item, uint256 caseTime, bool reviewRoutine) private returns (uint8) {
-        (XingAccount account, Token token) = fundedAccount(item.typical);
+    function runCase(Scenario memory item, uint256 caseTime, bool reviewRoutine, uint256 trustCapPercent)
+        private returns (uint8)
+    {
+        uint256 trustCap = trustCapPercent == 0 ? 100_000 : item.typical * trustCapPercent / 100;
+        if (trustCap > 100_000) trustCap = 100_000;
+        (XingAccount account, Token token) = fundedAccount(item.typical, trustCap);
         if (item.mode != 4) {
-            account.settle(request(account, SAVED, item.typical));
-            account.settle(request(account, SAVED, item.typical + 1));
+            // A high configured baseline should still get two clean seed payments.
+            uint256 seed = item.typical < STATIC_AUTO ? item.typical : STATIC_AUTO - 1;
+            account.settle(request(account, SAVED, seed));
+            account.settle(request(account, SAVED, seed + 1));
             require(account.trustTier(SAVED) == (reviewRoutine ? 0 : 2), "unexpected seed trust");
         }
         // The optimizer may reuse block.timestamp across cheatcode calls in one test transaction.
@@ -176,7 +191,7 @@ contract XingBenchForkTest {
     function measureTrustHistory(uint256 start) private {
         for (uint256 series; series < TRUST_SERIES; ++series) {
             uint256 amount = 10_000 + series * 1_000;
-            (XingAccount account, Token token) = fundedAccount(amount);
+            (XingAccount account, Token token) = fundedAccount(amount, 100_000);
             for (uint256 step; step < REQUESTS_PER_SERIES; ++step) {
                 // The amount and policy stay fixed. A day between requests clears the
                 // duplicate and velocity windows and avoids crossing the daily limit.
@@ -192,14 +207,14 @@ contract XingBenchForkTest {
         }
     }
 
-    function fundedAccount(uint256 typical) private returns (XingAccount account, Token token) {
+    function fundedAccount(uint256 typical, uint256 trustCap) private returns (XingAccount account, Token token) {
         token = new Token();
         account = new XingAccount(
             address(this), AGENT, token, benchmarkRegistry, XingAccount.Limits(SINGLE, DAILY, STATIC_AUTO, 1 hours, 1 hours)
         );
         token.mint(address(account), DAILY);
         account.setPayee(SAVED, XingAccount.Payee.Saved);
-        account.setRisk(SAVED, typical, 100_000);
+        account.setRisk(SAVED, typical, trustCap);
     }
 
     function screen(XingAccount account, Token token, address recipient, uint256 amount)

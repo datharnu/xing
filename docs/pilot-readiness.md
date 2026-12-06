@@ -12,7 +12,7 @@ Add consenting pilot owners’ public wallet addresses to the web deployment’s
 
 ### Mainnet pilot handoff
 
-No verified second-owner mainnet onboarding has been recorded. The existing hosted approval for request #11 and the end-to-end browser fork rehearsal establish separate parts of the flow. To establish self-serve mainnet onboarding, collect public receipts for a second wallet’s account creation, funding, agent screening, and owner approval, and record whether the participant used the hosted UI independently. [Customer evidence log](customer-log.md)
+No independent second-owner mainnet onboarding is recorded. Request #11 used the existing demo owner. The browser fork rehearsal used team-created test wallets. For any second-wallet run, label the participant as team-created or independent and record who controlled the owner wallet and who completed the hosted UI steps. To verify self-serve mainnet onboarding, collect public receipts for account creation, funding, agent screening, and owner approval. [Customer evidence log](customer-log.md)
 
 The participant controls both wallets. The owner wallet needs USDT0 for the agreed small payment and OKB for account setup, deposit, payee setup and approval. The agent wallet only needs OKB for request gas. Use the wallet’s gas estimates before funding. The recipient does not need funding to receive USDT0.
 
@@ -22,7 +22,7 @@ The participant controls both wallets. The owner wallet needs USDT0 for the agre
 
 ### Browser rehearsal
 
-On 5 December 2026, a Chromium rehearsal with a test wallet adapter completed the owner and agent journey on a disposable Anvil fork of X Layer at block 77598440. The browser created a fresh account, deposited 1 USDT0, switched to the registered agent, submitted a 0.01 USDT0 request, then switched back to the owner and approved it. The settlement receipt and token transfer matched the request and credited the separate recipient exactly 10,000 base units.
+On 5 December 2026, a Chromium rehearsal with team-created test wallets and a test wallet adapter completed the owner and agent journey on a disposable Anvil fork of X Layer at block 77598440. The browser created a fresh account, deposited 1 USDT0, switched to the registered agent, submitted a 0.01 USDT0 request, then switched back to the owner and approved it. The settlement receipt and token transfer matched the request and credited the separate recipient exactly 10,000 base units.
 
 The rehearsal caught an account-switch listener retaining an earlier workspace state. The wallet events now use the current account and role. Local fork settlement hash: `0x8b7e0c03101828d0cc619ab3a43088c8a50ec82f36094460e9cd5d5e56b5404d`. This hash belongs to the disposable fork. Separately on mainnet, the owner confirmed approving request #11 through Xing and signing in their browser wallet. Its receipt and USDT0 transfer matched the request. [Verification scope](VERIFY.md) · [Request #11 evidence](separate-recipient.md#request-11-and-automatic-telegram-alerts)
 

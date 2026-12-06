@@ -56,7 +56,20 @@ Owners can check why a payment waited, including when the decision depended on t
 
 Xing held **16 of 16** honest requests to first-time payees and **8 of 16** to established payees. In a separate eight-payee run with clean, repeated payments, the hold rate went from **8 of 8** on each of the first two requests to **0 of 8** on each of the next two, after owners settled the first two payments and payees earned tier 2. These are fixture results. [Trust history and cohort results](docs/BENCHMARK.md#clean-payment-series)
 
-On the fork, the compiled **Review routine payments** profile held all nine requests that the deployed guard missed. It also held **all 32 honest requests**, including the eight the deployed guard paid automatically. Blocking requests with no baseline alone caught none of the nine misses and blocked eight honest requests. Combining both rules held all nine misses, held 24 honest requests, and blocked eight honest requests. [Full profile comparison](docs/BENCHMARK.md#stricter-anomaly-guard-profiles) · [Per-case results](benchmark/results-policies.json)
+### Screening profile comparison
+
+All four profiles ran on the same 84 team-authored v2 cases on an X Layer fork. An unsafe request counts as caught when Xing holds or blocks it.
+
+| Profile | Unsafe caught | Honest auto-paid | Honest held | Honest blocked |
+| --- | ---: | ---: | ---: | ---: |
+| Deployed guard | 43 / 52 | 8 / 32 | 24 / 32 | 0 / 32 |
+| Block missing baseline | 43 / 52 | 8 / 32 | 16 / 32 | 8 / 32 |
+| Review routine payments | 52 / 52 | 0 / 32 | 32 / 32 | 0 / 32 |
+| Review routine payments and block missing baseline | 52 / 52 | 0 / 32 | 24 / 32 | 8 / 32 |
+
+No current profile wins on all four measures. Routine review caught all nine requests the deployed guard missed and sent all eight of its honest automatic payments to owner review. [Profile methodology](docs/BENCHMARK.md#stricter-anomaly-guard-profiles) · [Per-case results](benchmark/results-policies.json)
+
+On 20 new team-authored cases written before tuning, caps of 125%, 150%, and 175% of the usual amount caught **9, 8, and 7 of 10** unsafe requests, respectively, up from **6 of 10** for the reference. They added **4, 3, and 2** honest holds. All three still paid a fake hosting invoice that shared the legitimate invoice’s screening inputs. [New cases, misses, and review costs](docs/BENCHMARK.md#middle-profiles-on-20-new-cases)
 
 Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the X Layer TapeOut Accelerate event. [First commit, 3 December 2026](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
 
@@ -262,7 +275,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 ## What you can try today
 
-- **Follow a payment.** The public console shows the request, the reason it paid, waited, or was blocked, and the receipt if it settled. Request #10 paid a recipient distinct from the owner and agent. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Separate-recipient proof](docs/separate-recipient.md)
+- **Follow a payment.** The public console shows the request, the reason it paid, waited, or was blocked, and the receipt if it settled. In a team-run test, request #10 paid a recipient distinct from the demo owner and agent. [Public demo](https://xing-psi-blond.vercel.app/app?demo=1) · [Separate-recipient proof](docs/separate-recipient.md)
 - **Replay without a wallet.** The on-chain DeWEB build is 7,350 bytes in one chunk. Its nine scenarios cover 255 circuit evaluations, including latch state. The console also replays later receipts. [DeWEB replay](https://2-2-478.tapekit.org/) · [Phone evidence](docs/evidence/phone-replay.jpg)
 - **Try the policy catalog.** Xing’s bounded compiler generates four TAP-02 circuit profiles for the Anomaly Guard. It checks all eight inputs per profile against the intended behavior and the deployed guard, then records the netlist hash and results. The public catalog lets you simulate the compiled profiles and download their certificates. [Public catalog](https://xing-psi-blond.vercel.app/policies) · [Compiler and fork rehearsal](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Verify an alert.** Xing's inbox shows pending, blocked, and settled examples and checks their digests against the on-chain TapeSend inbox. [Open the inbox](https://xing-psi-blond.vercel.app/inbox) · [Delivery evidence](docs/tapesend.md)
@@ -278,7 +291,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 - **Third-party listings, purchases, and live policy activation.** The catalog is read-only and shows Xing’s own compiler outputs. Mainnet accounts use nine pinned circuits. Activating a candidate would require a compatible registry and explicit owner selection. [Catalog and deployment scope](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Agent transfer permissions.** The request-only key keeps transfer authority with the account rules and the owner. [Permission checks](src/XingAccount.sol#L187-L241)
-- **Live fees and multi-owner approval.** The opt-in prepaid fee module passed one debit, a duplicate rejection, and a refund on a fork. The mainnet fee run still needs a deployed module, designated meter and treasury addresses, and funded signing access. Designer payouts and multi-owner approval remain future work. [Fee proof and mainnet blockers](docs/screening-fee.md#mainnet-debit-and-refund-blocker) · [Proposed prices](docs/BUSINESS.md)
+- **Live fees and multi-owner approval.** The opt-in prepaid fee module passed one debit, a duplicate rejection, and a refund on a fork. The demo owner wallet has enough USDT0 for the proposed rehearsal at the recorded balance. Mainnet execution awaits approval, module deployment, designated meter and treasury addresses, and signing access. Designer payouts and multi-owner approval remain future work. [Wallet balances and deployment estimate](docs/screening-fee.md#mainnet-debit-and-refund-blocker) · [Proposed prices](docs/BUSINESS.md)
 
 <a id="threat-model-and-limitations"></a>
 <a id="current-limits"></a>

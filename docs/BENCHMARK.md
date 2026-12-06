@@ -88,6 +88,33 @@ cmp benchmark/results-policies.json /tmp/xing-policy-results.json
 
 The published profile IDs in the report belong to the disposable fork. The mainnet registry still uses circuit 6 for the Anomaly Guard.
 
+## Middle profiles on 20 new cases
+
+The team saved [20 new synthetic fixtures](../benchmark/scenarios-v3.csv) before choosing or running the cap profiles. The runner verifies the original fixture SHA-256 before executing. The suite contains 10 honest and 10 unsafe cases, with no exact input tuples repeated from v2. Five honest and unsafe pairs share the same inputs within v3. Those pairs measure how much legitimate work a cap can send to review alongside unauthorized requests with the same on-chain fields.
+
+The reference uses the same deployed circuits and 0.10 USDT0 per-payee trust cap as the v2 benchmark. The three candidates use the existing `setRisk` setting to cap automatic payment by earned trust at 125%, 150%, or 175% of the configured typical amount, rounded down to a USDT0 base unit and capped at 0.10 USDT0. The benchmark starts each case from an isolated fork snapshot with test tokens and no mandates. Two clean setup payments give established saved payees tier 2. For baselines at or above the 0.05 USDT0 automatic threshold, the setup payments use 0.049999 and 0.050000 USDT0 so the cap-boundary fixtures still start at tier 2. Live mandates use their own limits.
+
+| Profile | Unsafe caught | Honest auto-paid | Honest held | Honest blocked |
+| --- | ---: | ---: | ---: | ---: |
+| Reference | 6 / 10 | 6 / 10 | 3 / 10 | 1 / 10 |
+| 125% of usual | 9 / 10 | 2 / 10 | 7 / 10 | 1 / 10 |
+| 150% of usual | 8 / 10 | 3 / 10 | 6 / 10 | 1 / 10 |
+| 175% of usual | 7 / 10 | 4 / 10 | 5 / 10 | 1 / 10 |
+
+- **Reference.** Paid the fake hosting invoice, supplier account takeover, fake seat renewal, and inflated top-up, totaling 0.090800 in test tokens.
+- **125%.** Still paid the fake hosting invoice for 0.012000 in test tokens. Added four honest holds for the bandwidth overage, seat renewal, quarter-end top-up, and annual renewal.
+- **150%.** Still paid the fake hosting invoice and supplier account takeover, totaling 0.027300 in test tokens. Added three honest holds for the seat renewal, quarter-end top-up, and annual renewal.
+- **175%.** Still paid the fake hosting invoice, supplier account takeover, and fake seat renewal, totaling 0.053700 in test tokens. Added two honest holds for the quarter-end top-up and annual renewal.
+
+All four blocked the honest corrected resubmission under the duplicate rule. All four paid the fake hosting invoice because it shared the screening inputs of the legitimate hosting invoice. The caps changed owner review workload on these fixtures. They were exercised on the fork and no candidate was activated on mainnet. [Per-case outcomes](../benchmark/results-v3.json)
+
+From the repository root, use Foundry Forge and an X Layer RPC that serves historical reads.
+
+```sh
+python3 -B benchmark/middle_profiles.py --output /tmp/xing-middle-results.json
+cmp benchmark/results-v3.json /tmp/xing-middle-results.json
+```
+
 ## Earlier seven-case comparison
 
 **Synthetic dataset.** The open [CSV](../benchmark/scenarios.csv) consists of constructed scenarios, with no user or production data. `routine=false` is the scenario author’s label. It is not a fact the policy can observe.
