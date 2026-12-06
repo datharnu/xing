@@ -1,0 +1,7 @@
+{
+  "name": "xing",
+  "private": true,
+  "scripts": {
+    "bench": "python3 -B benchmark/reproduce.py"
+  }
+}

@@ -2,10 +2,11 @@
 
 <h1 align="center">Xing</h1>
 
+**English** · [简体中文](README.zh.md)
+
 <p align="center">
-  <strong>Replay recorded agent payment decisions exactly,<br>
-  including the rules that remember what happened before.</strong><br>
-  The agent only asks. The account decides. Anyone can re-run the recorded circuit checks on chain.
+  <strong>Exact replay of recorded agent payment decisions, with <a href="docs/tapeout-verification.md">rule state recorded before and after stateful checks</a>.</strong><br>
+  <strong>Measured against static limits in 84 team-authored cases on an X Layer fork: <a href="docs/BENCHMARK.md#contract-backed-comparison">43 of 52 unsafe requests held or blocked by Xing, versus 17 of 52 by the baseline</a>.</strong>
 </p>
 
 <p align="center">
@@ -16,6 +17,8 @@
   <a href="https://2-2-478.tapekit.org/">Replay on DeWEB ↗</a>
   &nbsp; · &nbsp;
   <a href="https://xing-psi-blond.vercel.app/app?demo=1">Public demo ↗</a>
+  &nbsp; · &nbsp;
+  <a href="https://xing-psi-blond.vercel.app/attack">Try to scam it ↗</a>
   &nbsp; · &nbsp;
   <a href="#judging-criteria">Judging criteria</a>
 </p>
@@ -55,6 +58,8 @@ Owners can check why a payment waited, including when the decision depended on t
 **Xing Bench** · The Xing team authored 84 synthetic cases and ran them on an X Layer fork against a static-limit baseline. Xing held or blocked **43 of 52** unsafe-labeled requests versus **17 of 52** for the baseline. Xing paid the other **nine**, including four trust-farming cases, three requests at or just below the automatic-payment threshold, and two in-range unauthorized-payment scenarios modeled on BEC. [Method and reproduction command](docs/BENCHMARK.md#contract-backed-comparison) · [Per-case results](benchmark/results-v2.json)
 
 Xing held **16 of 16** honest requests to first-time payees and **8 of 16** to established payees. In a separate eight-payee run with clean, repeated payments, the hold rate went from **8 of 8** on each of the first two requests to **0 of 8** on each of the next two, after owners settled the first two payments and payees earned tier 2. These are fixture results. [Trust history and cohort results](docs/BENCHMARK.md#clean-payment-series)
+
+Run `npm run bench` from the repository root to rerun the comparison and verify it against the recorded results. [Comparison chart](https://xing-psi-blond.vercel.app/attack#benchmark) · [Prerequisites](docs/BENCHMARK.md#reproduce-the-run)
 
 ### Screening profile comparison
 

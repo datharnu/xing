@@ -14,6 +14,11 @@ const benchmarkPolicies = [
   { name: "Xing", ...benchmark.totals.xing },
   { name: "Static limits", ...benchmark.totals.static },
 ] as const;
+const benchmarkMetrics = [
+  { label: "Unsafe requests held or blocked", value: "unsafe_caught", total: "unsafe" },
+  { label: "Honest requests paid automatically", value: "honest_paid", total: "honest" },
+  { label: "Honest requests held for review", value: "false_holds", total: "honest" },
+] as const;
 
 const processorAbi = parseAbi([
   "function eval(uint256 id, bytes inputs) view returns (bytes)",
@@ -125,15 +130,22 @@ export default function AttackPage() {
       </section>
       <section className="judge-card" id="benchmark" aria-labelledby="benchmark-title">
         <h2 id="benchmark-title">{t("Xing Bench")}</h2>
-        <p>{t("{0} synthetic cases on an X Layer fork. Xing ran the deployed TapeOut circuits. Static limits used a simulated baseline.", benchmark.cases.length)}</p>
-        <dl className="kv">
-          {benchmarkPolicies.map((policy) => <Fragment key={policy.name}>
-            <dt>{t(policy.name)}</dt>
-            <dd>{t("{0} of {1} unsafe requests held or blocked · {2} of {3} honest requests paid · {4} honest requests held",
-              policy.unsafe_caught, policy.unsafe, policy.honest_paid, policy.honest, policy.false_holds)}</dd>
-          </Fragment>)}
-        </dl>
-        <p>{t("These results describe the test cases only.")}</p>
+        <p>{t("{0} team-authored synthetic cases on an X Layer fork. Xing ran the deployed TapeOut circuits. Static limits used a simulated baseline.", benchmark.cases.length)}</p>
+        <div className="bench-comparison">
+          {benchmarkMetrics.map(({ label, value, total }) => <section key={value}>
+            <h3>{t(label)}</h3>
+            <dl>
+              {benchmarkPolicies.map((policy, index) => <div className="bench-row" key={policy.name} data-reference={index === 1}>
+                <dt>{t(policy.name)}</dt>
+                <dd>
+                  <div className="bench-track" aria-hidden="true"><span style={{ width: `${100 * policy[value] / policy[total]}%` }} /></div>
+                  <span className="mono">{policy[value]} / {policy[total]}</span>
+                </dd>
+              </div>)}
+            </dl>
+          </section>)}
+        </div>
+        <p>{t("These results describe the test cases only.")} {t("Reproduce the results from the repository root with")} <code>npm run bench</code>.</p>
         <a href="https://github.com/datharnu/xing/blob/main/docs/BENCHMARK.md#contract-backed-comparison">{t("See the benchmark dataset and method")} <span aria-hidden="true">↗</span></a>
       </section>
       {cases.map((item) => <article key={item.title}>

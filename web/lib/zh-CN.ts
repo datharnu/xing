@@ -1,4 +1,9 @@
 export const chinese: Readonly<Record<string, string>> = {
+  "Unsafe requests held or blocked": "被暂缓或拦截的不安全请求",
+  "Honest requests paid automatically": "自动支付的正常请求",
+  "Honest requests held for review": "转为人工审核的正常请求",
+  "{0} team-authored synthetic cases on an X Layer fork. Xing ran the deployed TapeOut circuits. Static limits used a simulated baseline.": "在 X Layer 分叉上测试团队编写的 {0} 个合成用例。Xing 运行已部署的 TapeOut 电路，静态限额使用模拟基线。",
+  "Reproduce the results from the repository root with": "在仓库根目录运行此命令以复现结果",
   "TapeSend and phone alerts": "TapeSend 与手机通知",
   "A Telegram test alert for settled payment #10 reached a phone. Its link opens the TapeSend inbox, where the owner can verify the alert on X Layer.": "第 10 笔支付结算后，Telegram 测试通知已成功送达手机。点击通知中的链接，即可打开 TapeSend 收件箱并在 X Layer 上验证通知。",
   "Notification worker": "通知服务",

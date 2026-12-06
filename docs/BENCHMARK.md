@@ -53,7 +53,13 @@ Policy can check the recipient, amount, limits and stored history. These inputs 
 
 ### Reproduce the run
 
-From the repository root, use Foundry Forge and an X Layer RPC that serves historical reads. Set `XLAYER_RPC_URL` if the default endpoint cannot complete the run.
+From the repository root, use Node.js and npm, Python 3, and Foundry Forge with Solidity 0.8.28 available locally. The runner uses the public X Layer dRPC endpoint by default. Set `XLAYER_RPC_URL` to another endpoint that supports historical reads if needed.
+
+```sh
+npm run bench
+```
+
+The command reruns the fork comparison and clean-payment series, then checks the report byte for byte against the recorded JSON. It uses a temporary file for the new report. To retain the new report, run the underlying command directly:
 
 ```sh
 python3 -B benchmark/run.py --suite benchmark/scenarios-v2.csv --trust-history --output /tmp/xing-bench-v2.json

@@ -1009,3 +1009,14 @@ html[lang="zh-CN"] .landing-ledger > header p a { white-space: nowrap; }
 .policy-list { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 14px 0; }
 .policy-list button[aria-pressed="true"] { border-color: var(--site-blue); color: var(--site-blue); }
 .policy-form { padding-inline: 0; }
+
+.bench-comparison { display: grid; gap: 1rem; }
+.bench-comparison h3 { font-size: .9rem; margin: 0 0 .4rem; }
+.bench-comparison dl { display: grid; gap: .25rem; margin: 0; }
+.bench-row { display: grid; grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr); align-items: center; gap: .5rem; }
+.bench-row dt { font-size: .85rem; }
+.bench-row dd { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: .625rem; align-items: center; margin: 0; }
+.bench-row dd > .mono { font-size: .8rem; text-align: right; white-space: nowrap; }
+.bench-track { height: .5rem; border-radius: .25rem; background: var(--site-line, var(--line)); }
+.bench-track span { display: block; height: 100%; border-radius: inherit; background: var(--site-ink, var(--ink)); }
+.bench-row[data-reference="true"] .bench-track span { opacity: .6; }
