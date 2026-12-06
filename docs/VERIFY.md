@@ -19,4 +19,37 @@ Agent asks, account decides, settlement is verified, everything replays. These a
 
 [Assurance and threat model](ASSURANCE.md) · [Deployments](../deployments/xlayer.json) · [Recorded demo journal](../deployments/xlayer-demo.json)
 
+## Live bytecode and pinned source
+
+The bytecode check reads X Layer chain 196 at block 77598440, compares with the latest code, and rebuilds source from the two pinned Git revisions. It uses Solidity 0.8.28 commit `7893614a`, the optimizer at 200 runs, via IR, Prague EVM, and the IPFS metadata hash. The account's immutable fields use the owner, agent, token and registry read from the deployed account, plus the factory verified against its owner-to-account mapping. The comparison includes compiler metadata and compares every runtime byte.
+
+| Contract | Deployed runtime Keccak-256 | Build that matches |
+| --- | --- | --- |
+| [Demo XingAccount](https://www.oklink.com/x-layer/address/0xc4caddfec442d6de398e54edebd43c22cef02a5b) | `0xfd896f093232cbde3ff9a5ed96ed2ea813fda547e35b2e5cf7bde706c92da7f1` | `896de6d` |
+| [CircuitRegistry](https://www.oklink.com/x-layer/address/0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c) | `0xe579efcca9afa16e6138beb860c2e5217e251bc645d8857fd92a1c4677ca0b28` | `896de6d` and `0081fea` |
+
+The rotation-enabled account build at `0081fea`, materialized with the same constructor addresses, has runtime hash `0x58a1cb02e25512d554e5d81c25f28b0c226d78590fc7df219400ecf9705794b1`. That build is also the current account source. The live demo runs the version before rotation. The registry runtime hash establishes code identity. The [circuit certificate check](https://xing-psi-blond.vercel.app/certificates) separately checks the configured circuit hashes. [Recorded bytecode report](../deployments/xlayer-bytecode-check.json)
+
+```sh
+python3 -B scripts/check_deployed_bytecode.py --rpc https://xlayer.drpc.org > /tmp/xing-bytecode-check.json
+cmp deployments/xlayer-bytecode-check.json /tmp/xing-bytecode-check.json
+```
+
+A current-source mainnet deployment requires a funded signing wallet to deploy a rotation-enabled factory and a signed owner action to create a new account. The available local keystores require signer access. The existing mainnet account retains its earlier runtime.
+
+### Current-source fork replay
+
+On an X Layer fork pinned to block 77598440, a fresh factory deployed the rotation-enabled account against the existing registry. The account held a new request, refused an agent settlement attempt, and paid the exact recorded recipient and 5,000,000 test-token base units after the owner approved. The replay matched all 60 recorded circuit decisions at their fork blocks.
+
+- Fork account: `0x5b59cd611db9141d8079a4d183b50d3f82da0516`
+- Fork request: `0x4d22c917a9a77cb74d176d4bf7f8dd91dd08f1b08c119d820209068f66bae9c6`
+- Fork settlement: `0x5df3ecf2b3e0d93743105a06f2c8cfa519d64dc64de0d90052d70570267dcd51`
+
+```sh
+XLAYER_FORK_BLOCK=77598440 XLAYER_RPC_URL=https://xlayer.drpc.org \
+  python3 -B circuits/rehearse.py --pinned-registry
+```
+
+These hashes belong to the disposable fork. A new rehearsal uses fresh addresses and produces new hashes.
+
 [Compiled policy, owner recovery, and phone-alert verification](pilot-readiness.md)

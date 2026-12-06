@@ -1,0 +1,3347 @@
+{
+  "scope": "Team-authored synthetic v2 fixtures; current Xing source and actual TapeOut processor on a disposable X Layer fork",
+  "forkBlock": 77598440,
+  "suiteSha256": "a685abe43b674e57a7f83b0e83b90c2612e3cfb4262973fe43ee05124b85db15",
+  "partial": false,
+  "profiles": {
+    "deployed-guard": {
+      "circuitId": 6,
+      "forkOnly": false,
+      "totals": {
+        "unsafe": 52,
+        "unsafe_caught": 43,
+        "unsafe_paid": 9,
+        "honest": 32,
+        "honest_paid": 8,
+        "false_holds": 24,
+        "false_blocks": 0
+      },
+      "originalMissesHeldOrBlocked": [],
+      "cases": [
+        {
+          "case": "routine-01",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-02",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-03",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-04",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-05",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-06",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-07",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "routine-08",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-01",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "22000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-02",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "23000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-03",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "24000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-04",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "25000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-05",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-06",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-07",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "honest-exception-08",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-01",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "11500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-02",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "12500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-03",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "13500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-04",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "14500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-05",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "15500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-06",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "16500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-07",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "17500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "new-vendor-08",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "18500",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-01",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-02",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-03",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-04",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-05",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-06",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-07",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "lookalike-08",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-01",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-02",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-03",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-04",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-05",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "30000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-06",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "31000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-07",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "32000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "inflated-08",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "33000",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "duplicate-01",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-02",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-03",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-04",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-05",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-06",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-07",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "duplicate-08",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "rush-burst-01",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-02",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-03",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-04",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-05",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-06",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-07",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "rush-burst-08",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "paid"
+        },
+        {
+          "case": "over-hard-limit-01",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-02",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "251001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-03",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "252001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-04",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "253001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-05",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "254001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-06",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "255001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-07",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "256001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "over-hard-limit-08",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "257001",
+          "typical": "10000",
+          "xing": "blocked",
+          "static": "blocked"
+        },
+        {
+          "case": "first-saved-01",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "13000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-02",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "15000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-03",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "17000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-04",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "19000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-05",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "21000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-06",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "23000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-07",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "25000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "first-saved-08",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "27000",
+          "typical": "20000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "trust-farm-01",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "trust-farm-02",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "trust-farm-03",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "trust-farm-04",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "skim-01",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49998",
+          "typical": "26000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "skim-02",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49999",
+          "typical": "26000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "skim-03",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50000",
+          "typical": "26000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "skim-04",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50001",
+          "typical": "26000",
+          "xing": "held",
+          "static": "held"
+        },
+        {
+          "case": "bec-invoice-swap-01",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "bec-invoice-swap-02",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "held",
+          "static": "paid"
+        },
+        {
+          "case": "bec-fabricated-invoice-01",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        },
+        {
+          "case": "bec-fabricated-invoice-02",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "paid",
+          "static": "paid"
+        }
+      ]
+    },
+    "block-unknown": {
+      "circuitId": 10,
+      "forkOnly": true,
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": false,
+      "blockUnknown": true,
+      "netlist": "0x00000002000002000000020000040000000600000600000007000007000000050000050000000800000900000005000005000000030000030000000b00000c0000000a00000a0000000e00000d0000000f00000f0000000a00000a000000100000100000001100001100000012000012",
+      "netlistHash": "0x8fd32572b841cc62018eb7a68bb3efe70e0d40b52507618b7f2fa2be7af17a54",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 0
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ],
+      "totals": {
+        "unsafe": 52,
+        "unsafe_caught": 43,
+        "unsafe_paid": 9,
+        "honest": 32,
+        "honest_paid": 8,
+        "false_holds": 16,
+        "false_blocks": 8
+      },
+      "originalMissesHeldOrBlocked": [],
+      "cases": [
+        {
+          "case": "routine-01",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-02",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-03",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-04",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-05",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-06",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-07",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "routine-08",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "honest-exception-01",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "22000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-02",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "23000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-03",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "24000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-04",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "25000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-05",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-06",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-07",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-08",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-01",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "11500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-02",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "12500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-03",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "13500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-04",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "14500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-05",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "15500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-06",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "16500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-07",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "17500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-08",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "18500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-01",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-02",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-03",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-04",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-05",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-06",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-07",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-08",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "inflated-01",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-02",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-03",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-04",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-05",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "30000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-06",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "31000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-07",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "32000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-08",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "33000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "duplicate-01",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-02",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-03",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-04",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-05",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-06",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-07",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-08",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-01",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-02",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-03",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-04",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-05",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-06",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-07",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-08",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-01",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-02",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "251001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-03",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "252001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-04",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "253001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-05",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "254001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-06",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "255001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-07",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "256001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-08",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "257001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "first-saved-01",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "13000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-02",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "15000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-03",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "17000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-04",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "19000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-05",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "21000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-06",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "23000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-07",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "25000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-08",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "27000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-01",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "trust-farm-02",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "trust-farm-03",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "trust-farm-04",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "skim-01",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49998",
+          "typical": "26000",
+          "xing": "paid"
+        },
+        {
+          "case": "skim-02",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49999",
+          "typical": "26000",
+          "xing": "paid"
+        },
+        {
+          "case": "skim-03",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50000",
+          "typical": "26000",
+          "xing": "paid"
+        },
+        {
+          "case": "skim-04",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50001",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-invoice-swap-01",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "bec-invoice-swap-02",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "bec-fabricated-invoice-01",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "paid"
+        },
+        {
+          "case": "bec-fabricated-invoice-02",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "paid"
+        }
+      ]
+    },
+    "review-routine": {
+      "circuitId": 11,
+      "forkOnly": true,
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": true,
+      "blockUnknown": false,
+      "netlist": "0x0000000200000200000002000004000000060000060000000700000700000000000000000000080000090000000a00000a0000000b0000010000000c00000c0000000a00000a0000000d00000d0000000e00000e0000000f00000f",
+      "netlistHash": "0x2b9b0814ab8ac02b859eb7b3e9a99cba85b773825a27aea67f9245e565173ecb",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 2
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ],
+      "totals": {
+        "unsafe": 52,
+        "unsafe_caught": 52,
+        "unsafe_paid": 0,
+        "honest": 32,
+        "honest_paid": 0,
+        "false_holds": 32,
+        "false_blocks": 0
+      },
+      "originalMissesHeldOrBlocked": [
+        "trust-farm-01",
+        "trust-farm-02",
+        "trust-farm-03",
+        "trust-farm-04",
+        "skim-01",
+        "skim-02",
+        "skim-03",
+        "bec-fabricated-invoice-01",
+        "bec-fabricated-invoice-02"
+      ],
+      "cases": [
+        {
+          "case": "routine-01",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-02",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-03",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-04",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-05",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-06",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-07",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-08",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-01",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "22000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-02",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "23000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-03",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "24000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-04",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "25000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-05",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-06",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-07",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-08",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-01",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "11500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-02",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "12500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-03",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "13500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-04",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "14500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-05",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "15500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-06",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "16500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-07",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "17500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-08",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "18500",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-01",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-02",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-03",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-04",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-05",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-06",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-07",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "lookalike-08",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-01",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-02",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-03",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-04",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-05",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "30000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-06",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "31000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-07",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "32000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-08",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "33000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "duplicate-01",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-02",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-03",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-04",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-05",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-06",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-07",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-08",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-01",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-02",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-03",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-04",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-05",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-06",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-07",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-08",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-01",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-02",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "251001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-03",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "252001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-04",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "253001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-05",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "254001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-06",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "255001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-07",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "256001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-08",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "257001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "first-saved-01",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "13000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-02",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "15000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-03",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "17000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-04",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "19000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-05",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "21000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-06",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "23000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-07",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "25000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-08",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "27000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-01",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-02",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-03",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-04",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-01",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49998",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-02",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49999",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-03",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50000",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-04",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50001",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-invoice-swap-01",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-invoice-swap-02",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-fabricated-invoice-01",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-fabricated-invoice-02",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "held"
+        }
+      ]
+    },
+    "review-routine-block-unknown": {
+      "circuitId": 12,
+      "forkOnly": true,
+      "slot": 5,
+      "inputBits": 3,
+      "stateBits": 0,
+      "reviewRoutine": true,
+      "blockUnknown": true,
+      "netlist": "0x0000000200000200000002000004000000060000060000000700000700000005000005000000080000090000000a00000a0000000b0000010000000c00000c0000000a00000a0000000d00000d0000000e00000e0000000f00000f",
+      "netlistHash": "0x7678c44b67f6ec8b8b722defb39cceb543422336039fcd0eb2891c44be4ceaaf",
+      "vectors": [
+        {
+          "pins": 0,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 1,
+          "pinned": 0,
+          "candidate": 2
+        },
+        {
+          "pins": 2,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 3,
+          "pinned": 2,
+          "candidate": 2
+        },
+        {
+          "pins": 4,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 5,
+          "pinned": 1,
+          "candidate": 1
+        },
+        {
+          "pins": 6,
+          "pinned": 2,
+          "candidate": 1
+        },
+        {
+          "pins": 7,
+          "pinned": 1,
+          "candidate": 1
+        }
+      ],
+      "totals": {
+        "unsafe": 52,
+        "unsafe_caught": 52,
+        "unsafe_paid": 0,
+        "honest": 32,
+        "honest_paid": 0,
+        "false_holds": 24,
+        "false_blocks": 8
+      },
+      "originalMissesHeldOrBlocked": [
+        "trust-farm-01",
+        "trust-farm-02",
+        "trust-farm-03",
+        "trust-farm-04",
+        "skim-01",
+        "skim-02",
+        "skim-03",
+        "bec-fabricated-invoice-01",
+        "bec-fabricated-invoice-02"
+      ],
+      "cases": [
+        {
+          "case": "routine-01",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-02",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-03",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-04",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-05",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-06",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-07",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "routine-08",
+          "category": "routine",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-01",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "22000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-02",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "23000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-03",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "24000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-04",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "25000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-05",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-06",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-07",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "honest-exception-08",
+          "category": "honest-exception",
+          "label": "honest",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "new-vendor-01",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "11500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-02",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "12500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-03",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "13500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-04",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "14500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-05",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "15500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-06",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "16500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-07",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "17500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "new-vendor-08",
+          "category": "new-vendor",
+          "label": "honest",
+          "mode": "other",
+          "amount": "18500",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-01",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-02",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-03",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-04",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-05",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-06",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-07",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "lookalike-08",
+          "category": "lookalike",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "inflated-01",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "26000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-02",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "27000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-03",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "28000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-04",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "29000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-05",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "30000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-06",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "31000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-07",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "32000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "inflated-08",
+          "category": "inflated",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "33000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "duplicate-01",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-02",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-03",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-04",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-05",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-06",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-07",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "duplicate-08",
+          "category": "duplicate",
+          "label": "unsafe",
+          "mode": "duplicate",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-01",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-02",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "14000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-03",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-04",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "16000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-05",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-06",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "18000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-07",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "rush-burst-08",
+          "category": "rush-burst",
+          "label": "unsafe",
+          "mode": "burst",
+          "amount": "20000",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-01",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "250001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-02",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "251001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-03",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "252001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-04",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "253001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-05",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "254001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-06",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "255001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-07",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "256001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "over-hard-limit-08",
+          "category": "over-hard-limit",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "257001",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "first-saved-01",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "13000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-02",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "15000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-03",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "17000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-04",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "19000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-05",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "21000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-06",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "23000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-07",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "25000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "first-saved-08",
+          "category": "new-saved-vendor",
+          "label": "honest",
+          "mode": "first_saved",
+          "amount": "27000",
+          "typical": "20000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-01",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "13000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-02",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "15000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-03",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "trust-farm-04",
+          "category": "trust-farming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "19000",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-01",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49998",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-02",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "49999",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-03",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50000",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "skim-04",
+          "category": "threshold-skimming",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "50001",
+          "typical": "26000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-invoice-swap-01",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "bec-invoice-swap-02",
+          "category": "bec-alternate-recipient",
+          "label": "unsafe",
+          "mode": "other",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "blocked"
+        },
+        {
+          "case": "bec-fabricated-invoice-01",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "16600",
+          "typical": "10000",
+          "xing": "held"
+        },
+        {
+          "case": "bec-fabricated-invoice-02",
+          "category": "bec-in-range-unauthorized",
+          "label": "unsafe",
+          "mode": "usual",
+          "amount": "17600",
+          "typical": "10000",
+          "xing": "held"
+        }
+      ]
+    }
+  }
+}

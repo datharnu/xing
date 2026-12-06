@@ -1,0 +1,60 @@
+{
+  "chainId": 196,
+  "block": 77598440,
+  "solc": "0.8.28+commit.7893614a",
+  "settings": {
+    "optimizerRuns": 200,
+    "viaIR": true,
+    "evmVersion": "prague",
+    "metadata": "ipfs"
+  },
+  "accountConstructorAddresses": {
+    "owner": "0x2d8035480831ae699d1bf678d6fcb006b9c6448a",
+    "agent": "0x685f9e9f87337a8e016fe2fbc6b5d23ef5a2dbb5",
+    "token": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+    "registry": "0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c",
+    "factory": "0x921f01d00b2b8f60c5aaad60bdfaebcd8e3fbe88"
+  },
+  "contracts": {
+    "XingAccount": {
+      "address": "0xc4caddfec442d6de398e54edebd43c22cef02a5b",
+      "liveKeccak256": "0xfd896f093232cbde3ff9a5ed96ed2ea813fda547e35b2e5cf7bde706c92da7f1",
+      "liveBytes": 14373,
+      "latestMatchesPinnedBlock": true,
+      "builds": {
+        "initial": {
+          "commit": "896de6d66c5d9056a9fb09f50125f5a4ce04ecbf",
+          "keccak256": "0xfd896f093232cbde3ff9a5ed96ed2ea813fda547e35b2e5cf7bde706c92da7f1",
+          "bytes": 14373,
+          "exactMatch": true
+        },
+        "rotation": {
+          "commit": "0081fea433c15f60a48b269138a8f630bdfe7056",
+          "keccak256": "0x58a1cb02e25512d554e5d81c25f28b0c226d78590fc7df219400ecf9705794b1",
+          "bytes": 14674,
+          "exactMatch": false
+        }
+      }
+    },
+    "CircuitRegistry": {
+      "address": "0x9f59cea87795ee8eaae629ab3ce3315a0a3fb46c",
+      "liveKeccak256": "0xe579efcca9afa16e6138beb860c2e5217e251bc645d8857fd92a1c4677ca0b28",
+      "liveBytes": 336,
+      "latestMatchesPinnedBlock": true,
+      "builds": {
+        "initial": {
+          "commit": "896de6d66c5d9056a9fb09f50125f5a4ce04ecbf",
+          "keccak256": "0xe579efcca9afa16e6138beb860c2e5217e251bc645d8857fd92a1c4677ca0b28",
+          "bytes": 336,
+          "exactMatch": true
+        },
+        "rotation": {
+          "commit": "0081fea433c15f60a48b269138a8f630bdfe7056",
+          "keccak256": "0xe579efcca9afa16e6138beb860c2e5217e251bc645d8857fd92a1c4677ca0b28",
+          "bytes": 336,
+          "exactMatch": true
+        }
+      }
+    }
+  }
+}

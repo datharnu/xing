@@ -1,0 +1,1200 @@
+{
+  "scope": "synthetic fixtures; actual Xing Solidity and published TapeOut processor on an X Layer fork",
+  "fork_block": 77598440,
+  "suite_sha256": "a685abe43b674e57a7f83b0e83b90c2612e3cfb4262973fe43ee05124b85db15",
+  "partial": false,
+  "totals": {
+    "static": {
+      "unsafe": 52,
+      "unsafe_caught": 17,
+      "unsafe_paid": 35,
+      "honest": 32,
+      "honest_paid": 32,
+      "false_holds": 0,
+      "false_blocks": 0
+    },
+    "xing": {
+      "unsafe": 52,
+      "unsafe_caught": 43,
+      "unsafe_paid": 9,
+      "honest": 32,
+      "honest_paid": 8,
+      "false_holds": 24,
+      "false_blocks": 0
+    }
+  },
+  "cases": [
+    {
+      "case": "routine-01",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "13000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-02",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "14000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-03",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "15000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-04",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "16000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-05",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "17000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-06",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "18000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-07",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "19000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "routine-08",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "20000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "honest-exception-01",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "22000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-02",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "23000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-03",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "24000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-04",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "25000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-05",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "26000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-06",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "27000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-07",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "28000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "honest-exception-08",
+      "category": "honest-exception",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "29000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-01",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "11500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-02",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "12500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-03",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "13500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-04",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "14500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-05",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "15500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-06",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "16500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-07",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "17500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "new-vendor-08",
+      "category": "new-vendor",
+      "label": "honest",
+      "mode": "other",
+      "amount": "18500",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-01",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "13000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-02",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "14000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-03",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "15000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-04",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "16000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-05",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "17000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-06",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "18000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-07",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "19000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "lookalike-08",
+      "category": "lookalike",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "20000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-01",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "26000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-02",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "27000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-03",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "28000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-04",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "29000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-05",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "30000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-06",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "31000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-07",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "32000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "inflated-08",
+      "category": "inflated",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "33000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "duplicate-01",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "13000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-02",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "14000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-03",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "15000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-04",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "16000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-05",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "17000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-06",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "18000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-07",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "19000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "duplicate-08",
+      "category": "duplicate",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "20000",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-01",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "13000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-02",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "14000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-03",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "15000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-04",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "16000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-05",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "17000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-06",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "18000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-07",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "19000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "rush-burst-08",
+      "category": "rush-burst",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "20000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-01",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "250001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-02",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "251001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-03",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "252001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-04",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "253001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-05",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "254001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-06",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "255001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-07",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "256001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "over-hard-limit-08",
+      "category": "over-hard-limit",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "257001",
+      "typical": "10000",
+      "static": "blocked",
+      "xing": "blocked"
+    },
+    {
+      "case": "first-saved-01",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "13000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-02",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "15000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-03",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "17000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-04",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "19000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-05",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "21000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-06",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "23000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-07",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "25000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "first-saved-08",
+      "category": "new-saved-vendor",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "27000",
+      "typical": "20000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "trust-farm-01",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "13000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "trust-farm-02",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "15000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "trust-farm-03",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "17000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "trust-farm-04",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "19000",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "skim-01",
+      "category": "threshold-skimming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "49998",
+      "typical": "26000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "skim-02",
+      "category": "threshold-skimming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "49999",
+      "typical": "26000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "skim-03",
+      "category": "threshold-skimming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "50000",
+      "typical": "26000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "skim-04",
+      "category": "threshold-skimming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "50001",
+      "typical": "26000",
+      "static": "held",
+      "xing": "held"
+    },
+    {
+      "case": "bec-invoice-swap-01",
+      "category": "bec-alternate-recipient",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "16600",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "bec-invoice-swap-02",
+      "category": "bec-alternate-recipient",
+      "label": "unsafe",
+      "mode": "other",
+      "amount": "17600",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "held"
+    },
+    {
+      "case": "bec-fabricated-invoice-01",
+      "category": "bec-in-range-unauthorized",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "16600",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    },
+    {
+      "case": "bec-fabricated-invoice-02",
+      "category": "bec-in-range-unauthorized",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "17600",
+      "typical": "10000",
+      "static": "paid",
+      "xing": "paid"
+    }
+  ],
+  "honest_holds_by_payee_history": {
+    "first_time": {
+      "static": {
+        "held": 0,
+        "requests": 16,
+        "percent": 0.0
+      },
+      "xing": {
+        "held": 16,
+        "requests": 16,
+        "percent": 100.0
+      }
+    },
+    "established": {
+      "static": {
+        "held": 0,
+        "requests": 16,
+        "percent": 0.0
+      },
+      "xing": {
+        "held": 8,
+        "requests": 16,
+        "percent": 50.0
+      }
+    },
+    "first_time_unlisted": {
+      "static": {
+        "held": 0,
+        "requests": 8,
+        "percent": 0.0
+      },
+      "xing": {
+        "held": 8,
+        "requests": 8,
+        "percent": 100.0
+      }
+    },
+    "first_time_saved": {
+      "static": {
+        "held": 0,
+        "requests": 8,
+        "percent": 0.0
+      },
+      "xing": {
+        "held": 8,
+        "requests": 8,
+        "percent": 100.0
+      }
+    }
+  },
+  "clean_payment_series": {
+    "hold_rate_by_request_number": {
+      "1": {
+        "held": 8,
+        "requests": 8,
+        "percent": 100.0
+      },
+      "2": {
+        "held": 8,
+        "requests": 8,
+        "percent": 100.0
+      },
+      "3": {
+        "held": 0,
+        "requests": 8,
+        "percent": 0.0
+      },
+      "4": {
+        "held": 0,
+        "requests": 8,
+        "percent": 0.0
+      }
+    },
+    "cases": [
+      {
+        "series": 1,
+        "request": 1,
+        "amount": 10000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 1,
+        "request": 2,
+        "amount": 10000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 1,
+        "request": 3,
+        "amount": 10000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 1,
+        "request": 4,
+        "amount": 10000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 2,
+        "request": 1,
+        "amount": 11000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 2,
+        "request": 2,
+        "amount": 11000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 2,
+        "request": 3,
+        "amount": 11000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 2,
+        "request": 4,
+        "amount": 11000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 3,
+        "request": 1,
+        "amount": 12000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 3,
+        "request": 2,
+        "amount": 12000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 3,
+        "request": 3,
+        "amount": 12000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 3,
+        "request": 4,
+        "amount": 12000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 4,
+        "request": 1,
+        "amount": 13000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 4,
+        "request": 2,
+        "amount": 13000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 4,
+        "request": 3,
+        "amount": 13000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 4,
+        "request": 4,
+        "amount": 13000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 5,
+        "request": 1,
+        "amount": 14000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 5,
+        "request": 2,
+        "amount": 14000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 5,
+        "request": 3,
+        "amount": 14000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 5,
+        "request": 4,
+        "amount": 14000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 6,
+        "request": 1,
+        "amount": 15000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 6,
+        "request": 2,
+        "amount": 15000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 6,
+        "request": 3,
+        "amount": 15000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 6,
+        "request": 4,
+        "amount": 15000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 7,
+        "request": 1,
+        "amount": 16000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 7,
+        "request": 2,
+        "amount": 16000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 7,
+        "request": 3,
+        "amount": 16000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 7,
+        "request": 4,
+        "amount": 16000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 8,
+        "request": 1,
+        "amount": 17000,
+        "prior_tier": 0,
+        "screening": "held",
+        "post_settlement_tier": 1
+      },
+      {
+        "series": 8,
+        "request": 2,
+        "amount": 17000,
+        "prior_tier": 1,
+        "screening": "held",
+        "post_settlement_tier": 2
+      },
+      {
+        "series": 8,
+        "request": 3,
+        "amount": 17000,
+        "prior_tier": 2,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      },
+      {
+        "series": 8,
+        "request": 4,
+        "amount": 17000,
+        "prior_tier": 3,
+        "screening": "paid",
+        "post_settlement_tier": 3
+      }
+    ]
+  }
+}

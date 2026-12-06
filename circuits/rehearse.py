@@ -1,5 +1,6 @@
 """Publish Xing's initial circuits on a disposable X Layer Anvil fork."""
 
+import argparse
 import json
 import os
 import secrets
@@ -257,13 +258,14 @@ def _event_bytes(log, index):
     return "0x" + data[position + 32:position + 32 + length].hex()
 
 
-def rehearse_settlement(owner, entries, profile=None):
+def rehearse_settlement(owner, entries, profile=None, registry_address=None):
     agent = "0x" + secrets.token_hex(20)
     recipient = "0x" + secrets.token_hex(20)
     cast("rpc", "anvil_impersonateAccount", agent)
     cast("rpc", "anvil_setBalance", agent, hex(10**18))
-    registry = deploy_contract(owner, "src/CircuitRegistry.sol:CircuitRegistry",
-                               "[" + ",".join(entries) + "]")
+    registry = registry_address or deploy_contract(
+        owner, "src/CircuitRegistry.sol:CircuitRegistry", "[" + ",".join(entries) + "]",
+    )
     amount = 5_000_000
     holder = os.environ.get("XLAYER_FORK_USDT0_HOLDER")
     token = USDT0 if holder else deploy_contract(owner, "test/XingAccount.t.sol:Token")
@@ -355,7 +357,19 @@ def rehearse_settlement(owner, entries, profile=None):
     return replayed
 
 
+def rehearse_pinned_registry():
+    registry = json.loads((ROOT / "deployments/xlayer.json").read_text())["steps"]["registry"]["address"]
+    owner = "0x" + secrets.token_hex(20)
+    cast("rpc", "anvil_impersonateAccount", owner)
+    cast("rpc", "anvil_setBalance", owner, hex(10**18))
+    rehearse_settlement(owner, [], registry_address=registry)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pinned-registry", action="store_true",
+                        help="Deploy current Xing source against the existing registry on the fork and replay a settlement.")
+    args = parser.parse_args()
     rpc = os.environ.get("XLAYER_RPC_URL", "https://rpc.xlayer.tech")
     command = ["anvil", "--fork-url", rpc, "--chain-id", "196", "--port", "18545", "--silent"]
     fork_block = os.environ.get("XLAYER_FORK_BLOCK")
@@ -373,7 +387,10 @@ def main():
                 if probe.returncode == 0:
                     if probe.stdout.strip() != "196" or anvil.poll() is not None:
                         raise RuntimeError("Expected the local X Layer fork")
-                    rehearse()
+                    if args.pinned_registry:
+                        rehearse_pinned_registry()
+                    else:
+                        rehearse()
                     return
                 time.sleep(0.5)
             raise RuntimeError("Timed out waiting for the X Layer fork")

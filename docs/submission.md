@@ -2,6 +2,7 @@
 
 ## Access links
 
+- [Watch the 2:19 demo video](https://drive.google.com/file/d/1Ry5TrgBG3HHjgTI9Aeb2JobT0TByHtce/view?usp=drive_link). It covers the payment problem, the working product, target users and proposed pricing, and the TapeOut integrations.
 - [Start the public demo](https://xing-psi-blond.vercel.app/app?demo=1) to replay the Trust Ladder reset, trace a payment, and verify TapeSend alerts without connecting a wallet.
 - [Compare automatic settlement and owner review](https://xing-psi-blond.vercel.app/app?demo=1#payment). In #5, a live mandate allowed screening and settlement of 0.04 USDT0 in one transaction. In #11, the account held 0.01 USDT0 until the owner approved in a browser wallet. [Replay #5](https://xing-psi-blond.vercel.app/app?tx=0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d) · [Request #11 receipt and phone alerts](separate-recipient.md#request-11-and-automatic-telegram-alerts)
 - [View the read-only dashboard](https://xing-psi-blond.vercel.app/app?account=0xc4caddfec442d6de398e54edebd43c22cef02a5b) to inspect the demo account balance, payment requests, and spending rules.
@@ -22,7 +23,7 @@ DeWEB name · `tape://2.2.478.tape/`
 
 The recorded OpenRouter review flagged a synthetic invoice whose recipient differed from the saved vendor. Separately, the published Xing MCP tool submitted the control and exception to an X Layer fork. The control settled, and the exception stayed pending with zero recipient credit. All 68 recorded TapeOut decisions replayed. [Run the demo](../demos/invoice-review.md) · [Model responses](../demos/openrouter-review.evidence.json)
 
-In the separate 64-case benchmark, Xing held or blocked 40 of 40 unsafe-labeled requests and sent 16 of 24 honest requests to review. The static-limit baseline held or blocked 16 unsafe-labeled requests and paid all 24 honest requests immediately. [Method](BENCHMARK.md#contract-backed-comparison) · [Per-case outcomes](../benchmark/results-v1.json)
+In the separate 84-case team-authored synthetic benchmark, Xing held or blocked 43 of 52 unsafe-labeled requests and paid nine. The static-limit baseline held or blocked 17 of 52. Xing held 16 of 16 honest first-time requests and 8 of 16 established-payee requests. In a separate controlled series, eight payees moved from 8 of 8 holds to 0 of 8 after two clean owner-approved payments. [Method and misses](BENCHMARK.md#contract-backed-comparison) · [Per-case outcomes](../benchmark/results-v2.json)
 
 ## Install and try the agent tools
 
@@ -107,10 +108,11 @@ The browser signed a verified 0.01 USDT0 mainnet deposit. A separate browser reh
 
 ## Supporting material
 
-[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Customer conversation template](customer-conversation-template.md) · [Benchmark](BENCHMARK.md) · [Alternatives](BUSINESS.md#competition) · [Package release and verification](PUBLISH.md) · [Current limits](../LIMITS.md) · [Judge checklist](../JUDGES.md)
+[Verification](VERIFY.md) · [Assurance](ASSURANCE.md) · [Business model](BUSINESS.md) · [Customer evidence log](customer-log.md) · [Benchmark](BENCHMARK.md) · [Alternatives](BUSINESS.md#competition) · [Package release and verification](PUBLISH.md) · [Current limits](../LIMITS.md) · [Judge checklist](../JUDGES.md)
 
 ## Before sending the form
 
-- Verify the public access links in a private browser window and replay the trust reset without a wallet.
-- Add the demo video URL and confirm its runtime is under three minutes. The [recording script](demo-script.md) follows the verified payment path.
+- A signed-out audit of the benchmark v2 README checked 111 distinct targets. All 72 local paths and anchors resolved. All 35 external URLs returned HTTP 200, covering 39 targets once fragments are counted separately. All eight external HTML fragments and PDF page references resolved. The wallet-free trust reset matched eight of eight circuit evaluations in a fresh browser.
+- The signed-out Drive player advanced past 10 seconds. The public download matched the exported demo byte for byte, decoded in full, and runs 138.87 seconds with English and Simplified Chinese subtitle tracks.
+- Use the [field-by-field answers](submission-form-answers.md) and complete the private entrant and team fields in the signed-in form.
 - Submit through the [official Google Form](https://forms.gle/EoDNbxQ65dev1wFd9) by **7 December 2026 at 23:59 UTC**.

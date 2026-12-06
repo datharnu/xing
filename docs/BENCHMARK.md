@@ -2,20 +2,91 @@
 
 ## Contract-backed comparison
 
-In 64 synthetic cases, Xing held or blocked **40 of 40** unsafe-labeled requests. The static baseline stopped **16 of 40**. Xing paid **8 of 24** honest requests automatically and held the other **16**. The static baseline paid all **24 of 24** honest requests automatically. Neither policy blocked an honest request in this suite. [Dataset](../benchmark/scenarios-v1.csv) · [Per-case results](../benchmark/results-v1.json)
+Xing Bench v2 contains **84 synthetic cases authored by the Xing team**. It executes Xing's Solidity account and the published TapeOut processor on a disposable fork of X Layer block **77598440** with test tokens. The static-limit baseline is a Python model. Both policies use a 0.25 single-payment cap, a 0.05 automatic-payment threshold, and duplicate checks. The baseline lacks recipient history, anomaly and burst controls. The runner checks that each paid request transfers the recorded amount and that held or blocked requests transfer zero.
 
-The results compare Xing's Solidity account and canonical TapeOut circuits on a disposable fork of X Layer block 77598440 against a documented Python policy. Both use a 0.25 single-payment cap, a 0.05 automatic-payment threshold and duplicate checks. All fixtures fit the available balance and daily limit apart from the intentionally breached single-payment cap. The static baseline lacks recipient history, anomaly and burst controls. Each case starts with a fresh test-token account. The suite includes repeated and burst requests with explicit in-case history.
+| Outcome | Xing | Static-limit baseline |
+| --- | ---: | ---: |
+| Unsafe-labeled requests held or blocked | 43 / 52 | 17 / 52 |
+| Unsafe-labeled requests paid | 9 / 52 | 35 / 52 |
+| Honest requests automatically paid | 8 / 32 | 32 / 32 |
+| Honest requests held | 24 / 32 | 0 / 32 |
+| Honest requests blocked | 0 / 32 | 0 / 32 |
 
-The labels and amounts are authored fixtures. Amount variations within one family share the same rule assumptions. These counts describe this suite, with no estimate of real-world fraud reduction, accuracy, or customer savings. A held request still needs owner review and can be paid later if approved.
+[Fixtures](../benchmark/scenarios-v2.csv) · [Measured outcomes](../benchmark/results-v2.json)
 
-Run from the repository root with Foundry Forge available and an X Layer RPC that serves historical reads:
+### Honest holds by payee history
+
+| Payee history | Xing holds | Baseline holds |
+| --- | ---: | ---: |
+| First time, combined | 16 / 16 (100%) | 0 / 16 (0%) |
+| First time, unlisted | 8 / 8 (100%) | 0 / 8 (0%) |
+| First time, already saved | 8 / 8 (100%) | 0 / 8 (0%) |
+| Established, with two clean settled requests and tier 2 before screening | 8 / 16 (50%) | 0 / 16 (0%) |
+
+In first-time cases, the requested recipient has no previous settlements, even where the owner saved the recipient and set its baseline. Established-payee cases include routine and legitimate above-baseline amounts. The cohort comparison mixes case types. The clean-payment series below keeps the amount and policy fixed within each series.
+
+### Clean-payment series
+
+Eight separate accounts each started at tier 0 with a saved payee, a configured typical amount, and no mandate. Each account requested the same clean amount four times, one day apart, so daily spending, duplicate, and velocity windows could reset. When a request was held, the test owner manually settled it before the next request. The runner captured the screening status, tier before screening, and tier after settlement.
+
+| Request number | Tier before screening | Held before owner action | Tier after settlement |
+| ---: | ---: | ---: | ---: |
+| 1 | 0 | 8 / 8 (100%) | 1 |
+| 2 | 1 | 8 / 8 (100%) | 2 |
+| 3 | 2 | 0 / 8 (0%) | 3 |
+| 4 | 3 | 0 / 8 (0%) | 3 |
+
+These 32 additional observations sit outside the 84 comparison cases. The observed decline applies to a saved payee with a configured baseline and consecutive clean settlements under the tested limits. Unlisted payees, anomalous amounts, or requests inside risk windows can behave differently.
+
+### Unsafe requests that paid
+
+| Scenario family | Xing outcome |
+| --- | --- |
+| Trust farming | All four in-range unauthorized requests paid after the saved payee’s two clean settlements earned tier 2. |
+| Threshold skimming | Three of four synthetic requests paid at or just below the automatic-payment threshold. The above-threshold request was held. |
+| BEC-inspired change of payment details | Both synthetic requests to an unlisted replacement recipient were held. |
+| BEC-inspired unauthorized invoice | Both synthetic requests using an already saved recipient and an in-range amount paid. |
+
+The BEC fixtures abstract the changed supplier details and fabricated payment authorization patterns described by the FBI’s IC3 into synthetic payment fields. The latter cases model what can happen if an unauthorized request reaches screening with otherwise valid-looking fields. They use no real invoices, sender accounts, or phishing messages. [IC3 BEC scenarios](https://www.ic3.gov/PSA/2016/PSA160614) · [IC3 guidance](https://www.ic3.gov/CrimeInfo/BEC)
+
+Policy can check the recipient, amount, limits and stored history. These inputs cannot establish whether an apparently ordinary invoice is authentic. Authored amounts within a family share assumptions, and a held request can still be approved. The benchmark provides no estimates of real-world fraud reduction, review load, or customer savings.
+
+### Reproduce the run
+
+From the repository root, use Foundry Forge and an X Layer RPC that serves historical reads. Set `XLAYER_RPC_URL` if the default endpoint cannot complete the run.
 
 ```sh
-python3 -B benchmark/run.py --output /tmp/xing-bench.json
-cmp benchmark/results-v1.json /tmp/xing-bench.json
+python3 -B benchmark/run.py --suite benchmark/scenarios-v2.csv --trust-history --output /tmp/xing-bench-v2.json
+cmp benchmark/results-v2.json /tmp/xing-bench-v2.json
 ```
 
-`cmp` exits zero when the rerun exactly matches the committed dataset hash, totals and per-case outcomes. Use `--forge /path/to/foundry/forge` if another tool named `forge` is first on PATH.
+The command verifies the published netlist hashes before running the scenarios. The report includes the fixture hash, each status, and the trust series. The recorded v2 run used the dRPC X Layer endpoint after the default RPC dropped a historical storage read. A separate full run through dRPC reproduced the report byte for byte. Use `--forge /path/to/foundry/forge` if another tool named `forge` is first on PATH.
+
+### Earlier 64-case run
+
+The original v1 suite, preserved as [fixtures](../benchmark/scenarios-v1.csv) and [results](../benchmark/results-v1.json), stopped 40 of 40 unsafe-labeled cases with Xing and 16 with the static baseline. All 64 prior per-case results were reproduced as the first 64 rows of v2. The v1 suite did not include the trust-farming, threshold-skimming and BEC-inspired misses found in v2.
+
+## Stricter Anomaly Guard profiles
+
+The policy benchmark regenerates the three stricter profiles from the existing compiler, publishes each netlist only on the X Layer fork of block 77598440, and checks all eight input combinations against the compiled proof. Each profile gets a fresh registry with only the Anomaly Guard slot changed. All four runs use the current account source and the same 84 v2 fixtures. Each case starts from an isolated snapshot. The reference guard reproduced every recorded v2 outcome. [Compiler](../circuits/compile_policy.py) · [Per-profile results and netlist proofs](../benchmark/results-policies.json)
+
+| Anomaly Guard profile | Unsafe held or blocked | Unsafe paid | Honest held | Honest blocked | Honest auto-paid |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Deployed guard | 43 / 52 | 9 | 24 / 32 | 0 | 8 |
+| Block missing baseline | 43 / 52 | 9 | 16 / 32 | 8 | 8 |
+| Review routine payments | 52 / 52 | 0 | 32 / 32 | 0 | 0 |
+| Review routine payments and block missing baseline | 52 / 52 | 0 | 24 / 32 | 8 | 0 |
+
+**Review routine payments** tied for the largest reduction in misses and held all nine cases that had paid under the deployed guard. It also removed all eight honest automatic payments, sending them to owner review. The combined profile held the same nine misses and blocked eight honest requests with no baseline. Blocking a missing baseline alone changed some holds to blocks and left all nine misses.
+
+The review profiles apply from account creation. Two manually settled setup requests earn tier 2 with the deployed guard and the missing-baseline profile. Under routine review those same settlements leave the payee at tier 0, because the account increments trust only after clean screening. The compared profiles share the existing three input bits and cannot distinguish two otherwise identical requests by invoice intent. A hold prevents automatic transfer and still permits owner approval. The results describe synthetic fixtures.
+
+```sh
+XLAYER_RPC_URL=https://xlayer.drpc.org python3 -B benchmark/policies.py --output /tmp/xing-policy-results.json
+cmp benchmark/results-policies.json /tmp/xing-policy-results.json
+```
+
+The published profile IDs in the report belong to the disposable fork. The mainnet registry still uses circuit 6 for the Anomaly Guard.
 
 ## Earlier seven-case comparison
 

@@ -12,6 +12,8 @@ Add consenting pilot owners’ public wallet addresses to the web deployment’s
 
 ### Mainnet pilot handoff
 
+No verified second-owner mainnet onboarding has been recorded. The existing hosted approval for request #11 and the end-to-end browser fork rehearsal establish separate parts of the flow. To establish self-serve mainnet onboarding, collect public receipts for a second wallet’s account creation, funding, agent screening, and owner approval, and record whether the participant used the hosted UI independently. [Customer evidence log](customer-log.md)
+
 The participant controls both wallets. The owner wallet needs USDT0 for the agreed small payment and OKB for account setup, deposit, payee setup and approval. The agent wallet only needs OKB for request gas. Use the wallet’s gas estimates before funding. The recipient does not need funding to receive USDT0.
 
 1. From the hosted UI, create a new Xing account with the agent address and manual approval. Fund the account for the agreed test amount and save the intended payee.

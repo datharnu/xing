@@ -8,7 +8,7 @@ import SiteHeader from "../site-header";
 import journal from "../../../deployments/xlayer-demo.json";
 import invoiceReviews from "../../../demos/openrouter-review.evidence.json";
 import forkEvidence from "../../../demos/payment-control.evidence.json";
-import benchmark from "../../../benchmark/results-v1.json";
+import benchmark from "../../../benchmark/results-v2.json";
 
 const benchmarkPolicies = [
   { name: "Xing", ...benchmark.totals.xing },
