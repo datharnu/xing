@@ -25,6 +25,17 @@ On 6 December 2026, a second X Layer owner created an account at the published f
 
 This is transaction evidence for a team-funded test. The receipts establish the signers and on-chain state. The supplied screenshots also show a connected OKX wallet and the account's Funds view on mobile. The [written dashboard feedback](customer-log.md#6-december-2026--outside-tester-feedback) is a separate record.
 
+<details>
+<summary>View the supplied mobile screenshots</summary>
+
+<p>
+  <a href="evidence/second-account-okx-wallet.png"><img src="evidence/second-account-okx-wallet.png" width="220" alt="Xing Settings showing the connected OKX Wallet and second Xing account on X Layer" /></a>
+  <a href="evidence/second-account-funds.png"><img src="evidence/second-account-funds.png" width="220" alt="Xing Funds view showing an account balance and daily limit of 0.01 USDT0" /></a>
+  <a href="evidence/second-account-settlement.png"><img src="evidence/second-account-settlement.png" width="220" alt="OKLink settlement showing a 0.01 USDT0 transfer from the second Xing account to the recipient" /></a>
+</p>
+
+</details>
+
 ## Live bytecode and pinned source
 
 The bytecode check reads X Layer chain 196 at block 77598440, compares with the latest code, and rebuilds source from the two pinned Git revisions. It uses Solidity 0.8.28 commit `7893614a`, the optimizer at 200 runs, via IR, Prague EVM, and the IPFS metadata hash. The account's immutable fields use the owner, agent, token and registry read from the deployed account, plus the factory verified against its owner-to-account mapping. The comparison includes compiler metadata and compares every runtime byte.
