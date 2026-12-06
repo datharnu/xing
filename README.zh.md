@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>精确重放已记录的智能体支付决策。有状态检查会<a href="docs/tapeout-verification.md">记录规则执行前后的状态</a>。</strong><br>
-  <strong>在 X Layer 分叉上用团队编写的 84 个用例与静态限额比较：<a href="docs/BENCHMARK.md#contract-backed-comparison">Xing 暂缓或拦截了 52 个不安全请求中的 43 个，基线为 17 个</a>。</strong>
+  <strong>在 X Layer 分叉上用团队编写的 84 个用例与静态限额比较：<a href="docs/BENCHMARK.md#contract-backed-comparison">Xing 暂缓或拦截了 52 个不安全请求中的 43 个，基线为 17 个</a>。</strong><br>
+  <strong>在这些用例中，已部署的规则<a href="docs/BENCHMARK.md#stricter-anomaly-guard-profiles">暂缓了 32 个正常请求中的 24 个</a>。在单独的正常付款测试中，已保存的收款方获得 2 级信任后，<a href="docs/BENCHMARK.md#clean-payment-series">暂缓数从 8/8 降至 0/8</a>。</strong>
 </p>
 
 <p align="center">
@@ -127,11 +128,12 @@ Xing 的演示中，这笔金额更高的请求将收款方的信任等级从 **
 一位外部测试者连接钱包并体验了控制台。对方认为整体流程清晰，希望增加面向首次使用者的引导，并表示在对安全性和可靠性更有信心后会考虑真实付款，也列出了愿意付费的条件。这是一次早期测试，尚无付费承诺。[原文反馈](docs/customer-log.md#6-december-2026--outside-tester-feedback)
 
 <a id="changed-after-user-testing"></a>
+<a id="user-testing-and-onboarding-changes"></a>
 
-### 用户测试后的改进
+### 用户测试与首次付款引导
 
-- **反馈记录于 2026 年 12 月 6 日。** 测试者希望为首次使用者更清楚地说明各项操作的作用。[原文反馈](docs/customer-log.md#6-december-2026--outside-tester-feedback)
-- **改进完成于 2026 年 12 月 6 日。** 首次付款引导标出了资金、收款人簿和智能体入口。工作区说明了存款、收款方设置、筛查和批准或拒绝的效果。这些引导提供英文和简体中文。[引导改进提交](https://github.com/datharnu/xing/commit/5b0406b443592082fbd60248d1359f80dc2c9c17)
+- **引导改进于 2026 年 12 月 6 日 04:35（西非时间）提交。** 首次付款引导标出了资金、收款人簿和智能体入口。工作区说明了存款、收款方设置、筛查和批准或拒绝的效果。这些引导提供英文和简体中文。[引导改进提交](https://github.com/datharnu/xing/commit/5b0406b443592082fbd60248d1359f80dc2c9c17)
+- **反馈日志于 2026 年 12 月 6 日 04:36（西非时间）提交。** 测试者希望为首次使用者更清楚地说明各项操作的作用。日志记录了反馈日期，具体时间未记录。[原文反馈](docs/customer-log.md#6-december-2026--outside-tester-feedback) · [反馈日志提交](https://github.com/datharnu/xing/commit/6b21d61658add0fd36eaf07c18377daa7b298896)
 
 <a id="xing-gives-agents-a-request-key"></a>
 
@@ -153,7 +155,9 @@ Xing 最初面向已使用稳定币向供应商付款的小型运营和采购团
 
 ### 拟议收入模式
 
-拟议定价包括**个人免费**、**团队每月 29 美元**，以及团队 **每条已记录的筛查请求收费 0.005 USDT0**，从预存的费用余额扣除，拟按 **70% 给 Xing、30% 给符合条件的电路设计者** 分成。若按 1 USDT0 等于 1 美元计算，团队每月筛查 1,000 次，示例费用约为 34 美元。定价尚未经过验证，演示当前免费。共同审批和收费仍在开发计划中。[拟议定价与单位经济模型](docs/BUSINESS.md#proposed-pricing)
+拟议定价包括**个人免费**、**团队每月 29 美元**，以及团队 **每条已记录的筛查请求收费 0.005 USDT0**，从预存的费用余额扣除，拟按 **70% 给 Xing、30% 给符合条件的电路设计者** 分成。若按 1 USDT0 等于 1 美元计算，团队每月筛查 1,000 次，示例费用约为 34 美元。定价尚未经过验证，公开演示免费。共同审批和面向客户的收费仍在计划中。[拟议定价与单位经济模型](docs/BUSINESS.md#proposed-pricing)
+
+**已在 X Layer 主网验证。** 2026 年 12 月 6 日，团队使用独立的预付费模块为第 12 号请求的筛查扣除 **0.005 USDT0**，退出时向账户所有者退回未使用的 **0.005 USDT0**。付款请求仍处于待审批状态。此次测试由团队出资，未产生客户收入。[扣费凭证](https://www.oklink.com/x-layer/tx/0x5c65120942d707b86926eaa2f84809545ea2f6040e3e7655032699d2cebd69ed) · [退款凭证](https://www.oklink.com/x-layer/tx/0x20eddb8bdfddc2281c5cce9601cdae4ff2f0115cc2fb454a41d3fdc1617b66fe) · [测试记录](docs/screening-fee.md#mainnet-test-record)
 
 ### 用户付费并持续使用的理由
 
@@ -322,7 +326,7 @@ Xing 的公开收件箱直接根据 X Layer 上的 Hub 核验 TapeSend 投递，
 
 - **第三方上架、购买及在线启用策略。** 目录为只读，展示 Xing 编译器的产物。主网账户使用九个固定的电路。启用候选电路需要兼容的注册表，以及所有者明确选择。[目录与部署范围](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **智能体转账权限。** 仅能提交请求的密钥将转账权限保留给账户规则与所有者。[权限检查](src/XingAccount.sol#L187-L241)
-- **主网收费与多所有者审批。** 需要主动启用的预付费模块已在分叉上完成一次扣款、拒绝重复扣款及退款。按记录的余额，演示所有者钱包持有足够 USDT0 进行拟议演练。主网执行仍需授权、部署模块、指定计费与资金接收地址，以及签名权限。设计者分成与多所有者审批仍在计划中。[钱包余额和部署估算](docs/screening-fee.md#mainnet-debit-and-refund-blocker) · [拟议价格](docs/BUSINESS.md)
+- **客户收费与多所有者审批。** 正式收费、电路设计者分成和多所有者审批仍在计划中。[拟议价格](docs/BUSINESS.md)
 
 <a id="threat-model-and-limitations"></a>
 <a id="current-limits"></a>

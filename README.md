@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Exact replay of recorded agent payment decisions, with <a href="docs/tapeout-verification.md">rule state recorded before and after stateful checks</a>.</strong><br>
-  <strong>Measured against static limits in 84 team-authored cases on an X Layer fork: <a href="docs/BENCHMARK.md#contract-backed-comparison">43 of 52 unsafe requests held or blocked by Xing, versus 17 of 52 by the baseline</a>.</strong>
+  <strong>Measured against static limits in 84 team-authored cases on an X Layer fork: <a href="docs/BENCHMARK.md#contract-backed-comparison">43 of 52 unsafe requests held or blocked by Xing, versus 17 of 52 by the baseline</a>.</strong><br>
+  <strong>The deployed guard <a href="docs/BENCHMARK.md#stricter-anomaly-guard-profiles">held 24 of 32 honest requests</a> in those cases. In a separate clean-payment series, <a href="docs/BENCHMARK.md#clean-payment-series">holds fell from 8 of 8 to 0 of 8</a> after saved payees earned tier 2.</strong>
 </p>
 
 <p align="center">
@@ -120,10 +121,12 @@ Compare two mainnet payment paths. **Request #5** passed a live mandate and paid
 
 One outside tester connected a wallet and explored the dashboard. They found it straightforward, asked for more first-time guidance, said they would consider real payments after building confidence in security and reliability, and listed what would make them pay. This was a single early test with no payment commitment. [Verbatim answers](docs/customer-log.md#6-december-2026--outside-tester-feedback)
 
-### Changed after user testing
+<a id="changed-after-user-testing"></a>
 
-- **Feedback recorded 6 December 2026.** The tester asked for clearer guidance on what each action does for a first-time user. [Verbatim answers](docs/customer-log.md#6-december-2026--outside-tester-feedback)
-- **Changes made 6 December 2026.** The first-payment walkthrough now points users to Funds, Payee book, and Agent. The workspace explains deposits, payee settings, screening, and the effects of approving or rejecting. The guidance is available in English and Simplified Chinese. [Onboarding changes](https://github.com/datharnu/xing/commit/5b0406b443592082fbd60248d1359f80dc2c9c17)
+### User testing and onboarding changes
+
+- **Onboarding changes committed 6 December 2026 at 04:35 WAT.** The first-payment walkthrough now points users to Funds, Payee book, and Agent. The workspace explains deposits, payee settings, screening, and the effects of approving or rejecting. The guidance is available in English and Simplified Chinese. [Onboarding changes](https://github.com/datharnu/xing/commit/5b0406b443592082fbd60248d1359f80dc2c9c17)
+- **Feedback log committed 6 December 2026 at 04:36 WAT.** The tester asked for clearer guidance on what each action does for a first-time user. The log gives the date of the feedback and leaves the time unspecified. [Verbatim answers](docs/customer-log.md#6-december-2026--outside-tester-feedback) · [Feedback log commit](https://github.com/datharnu/xing/commit/6b21d61658add0fd36eaf07c18377daa7b298896)
 
 ## Xing gives agents a request key
 
@@ -141,7 +144,9 @@ Xing’s first prospective buyers are small operations and procurement teams alr
 
 ### Revenue model (proposed)
 
-The proposed prices are **free for individuals**, **$29/month for teams**, and **0.005 USDT0 per recorded team screening** from a prepaid fee balance, split **70% Xing / 30% eligible circuit designers**. At 1,000 screenings, the illustrative bill is $34/month assuming 1 USDT0 equals $1. Prices are untested, and the demo collects no fees. Shared approvals and fee collection remain roadmap work. [Proposed pricing and unit economics](docs/BUSINESS.md#proposed-pricing)
+The proposed prices are **free for individuals**, **$29/month for teams**, and **0.005 USDT0 per recorded team screening** from a prepaid fee balance, split **70% Xing / 30% eligible circuit designers**. At 1,000 screenings, the illustrative bill is $34/month assuming 1 USDT0 equals $1. Prices are untested, and the public demo is free. Shared approvals and customer billing remain roadmap work. [Proposed pricing and unit economics](docs/BUSINESS.md#proposed-pricing)
+
+**Verified on X Layer mainnet.** In a team-run test on 6 December 2026, the separate prepaid fee module charged **0.005 USDT0** for screening request #12 and refunded **0.005 USDT0** of unused credit to the owner on opt-out. The request stayed pending. The team-funded test generated no customer revenue. [Debit receipt](https://www.oklink.com/x-layer/tx/0x5c65120942d707b86926eaa2f84809545ea2f6040e3e7655032699d2cebd69ed) · [Refund receipt](https://www.oklink.com/x-layer/tx/0x20eddb8bdfddc2281c5cce9601cdae4ff2f0115cc2fb454a41d3fdc1617b66fe) · [Test record](docs/screening-fee.md#mainnet-test-record)
 
 ### Why users pay and keep using it
 
@@ -301,7 +306,7 @@ All nine circuits run on processor `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` 
 
 - **Third-party listings, purchases, and live policy activation.** The catalog is read-only and shows Xing’s own compiler outputs. Mainnet accounts use nine pinned circuits. Activating a candidate would require a compatible registry and explicit owner selection. [Catalog and deployment scope](docs/pilot-readiness.md#replay-a-compiled-policy)
 - **Agent transfer permissions.** The request-only key keeps transfer authority with the account rules and the owner. [Permission checks](src/XingAccount.sol#L187-L241)
-- **Live fees and multi-owner approval.** The opt-in prepaid fee module passed one debit, a duplicate rejection, and a refund on a fork. The demo owner wallet has enough USDT0 for the proposed rehearsal at the recorded balance. Mainnet execution awaits approval, module deployment, designated meter and treasury addresses, and signing access. Designer payouts and multi-owner approval remain future work. [Wallet balances and deployment estimate](docs/screening-fee.md#mainnet-debit-and-refund-blocker) · [Proposed prices](docs/BUSINESS.md)
+- **Customer billing and multi-owner approval.** Production billing, designer payouts and multi-owner approval remain future work. [Proposed prices](docs/BUSINESS.md)
 
 <a id="threat-model-and-limitations"></a>
 <a id="current-limits"></a>

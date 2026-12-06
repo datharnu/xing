@@ -20,11 +20,11 @@ The command verifies the receipt and a valid slot-zero Decision at least twelve 
 
 `forge test --offline --match-contract XingScreeningFeeTest` covers the opt-in boundary, an unauthorized meter, duplicate debit, insufficient credit, exact refund, and conservation. In the recorded fork run, the owner prepaid 10,000 test-token base units. The preflight verified a real TapeOut decision. The meter debited 5,000 units once, the duplicate preflight failed, and opting out refunded the remaining 5,000 units. Add `--fee` to the [MCP rehearsal command](../demos/invoice-review.md) to repeat it. [Fork transaction record](../demos/payment-control.evidence.json)
 
-The contract tests were run locally. The GitHub Actions workflow is prepared locally and still needs a credential with permission to publish workflows. The module has yet to be deployed on mainnet. The public demo currently collects no fees.
+The contract tests were run locally. The GitHub Actions workflow is prepared locally and still needs a credential with permission to publish workflows. The separate test module was deployed on X Layer mainnet. The public demo currently collects no fees.
 
-### Mainnet debit and refund blocker
+### Initial mainnet planning estimates
 
-The X Layer deployment manifest contains no fee-module deployment. The read-only checks at X Layer block [77754342](https://www.oklink.com/x-layer/block/77754342), 6 December 2026 at 03:16 WAT, confirmed that the factory recognizes the demo owner’s Xing account, the account was unfrozen, and the factory uses the configured USDT0 token. [X Layer network information](https://web3.okx.com/ja/onchainos/dev-docs/xlayer/developer/build-on-xlayer/network-information)
+The predeployment checks at X Layer block [77754342](https://www.oklink.com/x-layer/block/77754342), 6 December 2026 at 03:16 WAT, confirmed that the factory recognizes the demo owner’s Xing account, the account was unfrozen, and the factory uses the configured USDT0 token. [X Layer network information](https://web3.okx.com/ja/onchainos/dev-docs/xlayer/developer/build-on-xlayer/network-information)
 
 | Holder | OKB | USDT0 | What the balance covers |
 | --- | ---: | ---: | --- |
@@ -36,7 +36,7 @@ At the observed gas price of 20,000,001 wei per gas, the unsigned estimates were
 
 For a balance check, a budget of 1.2 million gas for deployment and 200,000 each for approval, funding, opt-out and an owner-signed debit would use **0.000040000002 OKB** in execution gas. One million gas for agent screening would use **0.000020000001 OKB**. These are planning allowances at the observed price. Funding, debit and opt-out still need estimates against the deployed module. Final fees depend on the approved transactions and network conditions.
 
-Mainnet execution awaits confirmation, final meter and treasury addresses, and signing access for the deployer, owner, agent and meter. A separate meter must have its own OKB for the debit. The treasury only receives USDT0. The agent submits a fresh screenable request after opt-in, and the meter waits for the receipt and twelve following blocks before preflight and debit. The owner then signs opt-out to refund the unused credit. No transaction was signed or broadcast for this check. The recorded debit and refund used test tokens on an X Layer fork.
+This initial check was read-only. A separate meter would need its own OKB for the debit. The treasury only receives USDT0. The full mainnet receipts are below.
 
 ### Approval plan for one mainnet debit and refund
 
@@ -68,4 +68,20 @@ Before execution, confirm that the treasury is controlled by the team and that u
 
 At the pinned block, the owner held 0.020484239483303469 OKB and 1.354860 USDT0. The agent held 0.000675274082319707 OKB. [Demo owner](https://www.oklink.com/x-layer/address/0x2d8035480831ae699d1bf678d6fcb006b9c6448a) · [Demo agent](https://www.oklink.com/x-layer/address/0x685f9e9f87337a8e016fe2fbc6b5d23ef5a2dbb5)
 
-Execution remains gated on the user's confirmation and access to the owner and agent signing interfaces.
+## Mainnet test record
+
+On 6 December 2026, the project owner confirmed control of the treasury and approved the mainnet test. A fresh rehearsal pinned to [X Layer block 77761144](https://www.oklink.com/x-layer/block/77761144) reproduced the balances, gas quote and six execution gas measurements above. The screening stayed pending and the payment account's balance stayed unchanged.
+
+The owner deployed the fee module at `0x97EB839A6A1c302126731060aA3f57fe311a1E40` on X Layer mainnet. The successful deployment used 882,122 gas at 20,000,001 wei per gas. Read-only checks verified the factory, meter, treasury, USDT0 token and fee. [Deployment receipt](https://www.oklink.com/x-layer/tx/0x885b8328a056e75fea3b938d2379e9b3ddfbe63438fbbd5e266ca1a8f9f5e5f0)
+
+The owner authorized the fee module to pull exactly 10,000 USDT0 base units. The approval used 53,353 gas at 20,000,001 wei per gas. The on-chain allowance matched and fee credit was still zero. The deposit estimated successfully from the owner address. [Approval receipt](https://www.oklink.com/x-layer/tx/0xdfb841511457f67d7b04888f8f7416733ccbbc3ed8e069210d37ffceccd879c9)
+
+The owner funded the module with 10,000 USDT0 base units. The deposit used 133,367 gas at 20,000,001 wei per gas. The module recorded 10,000 base units of credit, consumed the entire allowance and set request #12 as the first billable request. A read-only call from the agent returned request #12 for the planned screening. [Deposit receipt](https://www.oklink.com/x-layer/tx/0xdfadd1052b583243ddcef1e3b12c92f16895c256a1de1f1cdce2f132bb0bbf36)
+
+The agent submitted request #12. Screening used 721,999 gas at 20,000,001 wei per gas. At verification the request was pending, and the receipt contained no USDT0 transfer. The fee preflight verified the slot-zero decision and confirmation depth and simulated one debit from the designated meter for 5,000 base units. [Screening receipt](https://www.oklink.com/x-layer/tx/0x7c32d84597328b6bfddebb7921e24a3d0b5525c811cd357d84ebd6f780ab7efc)
+
+The meter debited request #12 once. The USDT0 transfer log shows 5,000 base units moved from the module to the confirmed treasury. The debit used 94,724 gas at 20,000,001 wei per gas. The module marked the request charged and retained 5,000 base units of unused credit. The opt-out estimated successfully from the owner address. [Debit receipt](https://www.oklink.com/x-layer/tx/0x5c65120942d707b86926eaa2f84809545ea2f6040e3e7655032699d2cebd69ed)
+
+The owner opted out. The USDT0 transfer log shows 5,000 base units returned from the module to the owner. The refund used 74,794 gas at 20,000,001 wei per gas. Read-only checks confirmed zero fee credit, a cleared opt-in and a zero USDT0 balance in the module. Request #12 stayed pending. [Refund receipt](https://www.oklink.com/x-layer/tx/0x20eddb8bdfddc2281c5cce9601cdae4ff2f0115cc2fb454a41d3fdc1617b66fe)
+
+The six mainnet receipts recorded **1,960,359 gas** and **0.000039207181960359 OKB** total execution fees. The owner paid **0.00002476720123836 OKB** and the agent paid **0.000014439980721999 OKB**. These figures cover the six test transactions. Separate TapeSend relay activity is outside the total.

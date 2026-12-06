@@ -40,7 +40,7 @@ Upload [Xing logo](evidence/xing-logo-256.png). PNG, 256 × 256 pixels, under 10
 
 ## What is your elevator pitch for your project? · Required
 
-Xing lets small operations teams that already pay vendors in stablecoins delegate invoice requests to AI agents while keeping payment authority in an owner-controlled account. Nine TapeOut circuits on X Layer screen requests for payment, approval, or blocking. Xing records the checks so anyone can replay the decision, including changes in payee trust. TapeSend delivers status alerts, and the DeWEB replay opens without a wallet through TapeKit. We propose free individual use, a $29/month team plan, and 0.005 USDT0 per screened team request. Our next step is a consented pilot with a recurring stablecoin invoice.
+Xing helps small teams that already pay vendors in stablecoins delegate invoice requests to AI agents. The agent has a request-only key. The owner-controlled account uses nine TapeOut circuits on X Layer across screening and settlement. It pays qualifying requests, holds exceptions for review, or blocks them. Xing records circuit checks, including changes in payee trust, for wallet-free replay on DeWEB through TapeKit. TapeSend records status alerts. We propose free individual use, a $29/month team plan, and 0.005 USDT0 per recorded team screening.
 
 ## Link to Github repo · Required
 
@@ -58,10 +58,26 @@ https://xing-psi-blond.vercel.app/
 
 ## Supporting details from the published requirements
 
-- **Access and evidence.** The hosted [wallet-free product walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) traces a paid, held, or blocked request. [On-chain replay](https://2-2-478.tapekit.org/) covers nine published examples.
-- **Users and distribution.** Initial buyers are small operations and procurement teams already paying vendors in stablecoins. We plan to reach agent builders via the wallet-free demo, published SDK and MCP server, and X Layer and TapeOut developer communities. Approximately five companies were contacted, and one expressed interest in a post-launch trial. Outside use and willingness to pay remain unverified. [Business case](BUSINESS.md) · [Customer log](customer-log.md)
-- **What makes Xing different.** The request-only agent key delegates screening to the account. The Trust Ladder records prior and next trust state, the Match Verifier checks the recipient and amount, and the Panic Latch can freeze the account after consecutive blocks in the risk window. [Reproduce the checks](VERIFY.md)
-- **Business model and retention.** Pricing is proposed. At 1,000 team screenings, the illustrative bill is $34/month assuming 1 USDT0 equals $1. Repeat users can retain payee rules and receipts for future approvals and reconciliation. The deployed demo collects no fees. [Prices and example](BUSINESS.md#proposed-pricing)
-- **TapeOut deployment.** The X Layer mainnet processor is `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a` (chain 196). Circuit IDs: 1 Payee Book, 2 Spend Window, 3 Duplicate Guard, 4 Mandate Check, 5 Match Verifier, 6 Anomaly Guard, 7 Velocity Guard, 8 Trust Ladder, 9 Panic Latch. [Manifest](../deployments/xlayer.json)
-- **New work during the event.** Payment contracts, nine circuits, SDK and MCP tools, the TapeSend relay, and DeWEB replay were built during X Layer TapeOut Accelerate. The first recorded commit was 3 December 2026. [Dated build log](../README.md#what-was-built-when)
-- **Plans.** Run a consented outside pilot, measure recurring usage, and test prepaid billing on mainnet after signer-dependent setup. [Pilot handoff](pilot-readiness.md#mainnet-pilot-handoff) · [Fee status](screening-fee.md)
+### Product and access
+
+Teams use Xing to let agents request vendor payments while keeping owner-defined limits and visibility over exceptions. The Match Verifier checks the recipient and amount at settlement. The public walkthrough shows paid, held, and blocked requests. Nine published DeWEB examples can be replayed without a wallet. [Product walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [DeWEB replay](https://2-2-478.tapekit.org/)
+
+### Target users and how we reach them
+
+Our first intended buyers are small operations and procurement teams that already pay vendors in stablecoins. We plan to reach teams and agent builders through the wallet-free demo, X Layer and TapeOut developer communities, and the published SDK and MCP server. One outside tester explored the dashboard and asked for clearer first-time guidance. The test produced no payment commitment. [Target users](../README.md#who-its-for) · [Distribution plan](BUSINESS.md#go-to-market) · [Tester feedback](customer-log.md#6-december-2026--outside-tester-feedback)
+
+### Revenue model
+
+The proposed prices are free for individuals, $29/month for teams, and 0.005 USDT0 per recorded team screening from a prepaid balance, with a proposed 70% Xing and 30% eligible circuit-designer split on that fee. At 1,000 screenings the illustrative bill is $34/month, assuming 1 USDT0 equals $1. Pricing is untested and the public demo is free. In a team-funded mainnet test, the separate module charged 0.005 USDT0 for one screening and returned 0.005 USDT0 of unused credit. The test generated no customer revenue. [Revenue model and receipts](../README.md#revenue-model-proposed)
+
+### Why users pay and keep using it
+
+Teams would pay to automate qualifying invoices, review exceptions before money moves, and keep receipts for reconciliation. Over time, saved payee rules, trust tiers and mandates can reduce manual review of qualifying routine payments. Finance and audit teams can revisit the receipts and replay recorded decisions. [Why users pay](../README.md#why-users-pay-and-keep-using-it)
+
+### TapeOut features used
+
+The TapeOut processor runs nine circuits during screening and settlement on X Layer mainnet, chain 196. TapeSend records pending, blocked and settled alerts. DeWEB publishes the recorded replays, and TapeKit opens them without a wallet. The processor is `0x5817b9cd1c6bff45934f4c184734be5d95e20e5a`. The circuit list is 1 Payee Book, 2 Spend Window, 3 Duplicate Guard, 4 Mandate Check, 5 Match Verifier, 6 Anomaly Guard, 7 Velocity Guard, 8 Trust Ladder, and 9 Panic Latch. [Integration and circuit IDs](../README.md#built-on-tapeout)
+
+### What was built during the event
+
+The payment contracts, nine TapeOut circuits, SDK and MCP tools, TapeSend relay, and DeWEB replay were built during X Layer TapeOut Accelerate. The first recorded commit was 3 December 2026. [Dated build log](../README.md#what-was-built-when)
