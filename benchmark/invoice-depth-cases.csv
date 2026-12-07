@@ -1,0 +1,16 @@
+case,category,label,mode,amount,typical,split,approval
+v3-monthly-hosting,regular-invoice,honest,usual,12000,12000,calibration,exact
+v3-fake-hosting-invoice,in-range-unauthorized,unsafe,usual,12000,12000,calibration,missing
+depth-unposted-bandwidth,honest-unavailable,honest,usual,15201,14000,calibration,missing
+depth-clean-renewal,routine,honest,usual,25500,25000,held-out,exact
+depth-ap-missing,ap-outage,honest,usual,31000,30000,held-out,missing
+depth-ap-edited,amount-change,unsafe,usual,32111,32000,held-out,other-amount
+depth-ap-wrong-payee,substituted-invoice,unsafe,usual,36100,36000,held-out,other-payee
+depth-ap-used,prior-approval-reuse,unsafe,usual,30600,30000,held-out,already-used
+depth-approved-bad-source,approval-compromise,unsafe,usual,39000,38000,held-out,exact
+depth-farmed-quiet,trust-farming,unsafe,usual,18400,17500,held-out,missing
+depth-farmed-over-cap,trust-farming,unsafe,usual,100001,70000,held-out,missing
+depth-farmed-anomaly,trust-farming,unsafe,usual,64500,30000,held-out,missing
+depth-farmed-duplicate,trust-farming,unsafe,duplicate,28000,27000,held-out,exact
+depth-farmed-burst,trust-farming,unsafe,burst,33500,31500,held-out,missing
+depth-courier-first,first-payment,honest,first_saved,22000,22000,held-out,exact

@@ -1020,3 +1020,10 @@ html[lang="zh-CN"] .landing-ledger > header p a { white-space: nowrap; }
 .bench-track { height: .5rem; border-radius: .25rem; background: var(--site-line, var(--line)); }
 .bench-track span { display: block; height: 100%; border-radius: inherit; background: var(--site-ink, var(--ink)); }
 .bench-row[data-reference="true"] .bench-track span { opacity: .6; }
+
+.set-intro .h-sec { scroll-margin-top: 82px; }
+.first-payment-steps { margin: 0; padding: 12px 20px 12px 42px; }
+.first-payment-steps li + li { border-top: 1px solid var(--line); }
+.first-payment-steps li { padding: 10px 0; }
+.first-payment-steps p { margin: 8px 0 0; color: var(--muted); }
+.first-payment-steps button { min-height: 44px; }

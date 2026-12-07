@@ -1,9 +1,11 @@
 "use client";
 
+import { tapeSendDigest } from "../../lib/tapesend-digest.mjs";
+
 import { useEffect, useState } from "react";
 import { LocalLink as Link, useLocale } from "../locale";
 import { separateRecipientAlert } from "../../lib/demo-records";
-import { concatHex, decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
+import { decodeEventLog, hexToString, keccak256, parseAbi, parseAbiItem, slice } from "viem";
 import { explorer, reader } from "../../lib/chain";
 import SiteHeader from "../site-header";
 import TelegramTest from "./telegram-test";
@@ -89,7 +91,7 @@ function AlertEvidence({ alert }: { alert: typeof alerts[number] }) {
         reader.readContract({ address: hub, abi, functionName: "inboxAt", args: [endpoint, args.inboxIndex] }),
         reader.readContract({ address: hub, abi, functionName: "inboxCount", args: [endpoint] }),
       ]);
-      const digest = keccak256(concatHex([args.ref, keccak256(args.payload)]));
+      const digest = tapeSendDigest(args.ref, args.payload);
       if (digest !== alert.digest || entry.digest !== digest || entry.from !== args.from || entry.blockNumber !== receipt.blockNumber || args.inboxIndex >= count) {
         throw new Error("The event did not match the stored inbox entry.");
       }

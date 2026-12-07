@@ -17,7 +17,7 @@ const xing = createXingClient({ account: process.env.XING_ACCOUNT! });
 const current = await xing.getStatus(1n);
 ```
 
-The SDK and MCP server are available on npm. [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
+The SDK and MCP server are available on npm. [Xing SDK on npm](https://registry.npmjs.org/xing-sdk/0.1.0) · [Xing MCP on npm](https://registry.npmjs.org/xing-mcp/0.1.0)
 
 To submit requests, provide a `XingSigner` for the account’s registered agent address. Pass the request block to `waitForReceipt`, or omit it to look up the request event. Searches are limited to 12,000 blocks from the current head. A receipt exists only after settlement.
 

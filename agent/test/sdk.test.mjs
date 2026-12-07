@@ -28,13 +28,25 @@ test("status and receipt reconcile the stored recipient and amount", async () =>
     transactionHash: hash, blockHash: hash, blockNumber: "0x1002",
     transactionIndex: "0x0", logIndex: "0x0", removed: false,
   };
-  const transport = custom({ async request({ method }) {
+  const requested = parseAbiItem("event Requested(uint256 indexed id, address indexed payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash)");
+  const requestLog = {
+    ...log,
+    blockNumber: "0x1001",
+    data: encodeAbiParameters([{ type: "uint256" }, { type: "bytes32" }, { type: "bytes32" }], [10_000n, hash, hash]),
+    topics: encodeEventTopics({ abi: [requested], eventName: "Requested", args: { id: requestedId, payee } }),
+  };
+  const transport = custom({ async request({ method, params }) {
     if (method === "eth_chainId") return "0xc4";
     if (method === "eth_getBlockByNumber") return block;
     if (method === "eth_call") {
       return encodeFunctionResult({ abi: accountAbi, functionName: "payments", result: [payee, 10_000n, 0x900n, 3] });
     }
-    if (method === "eth_getLogs") return [log];
+    if (method === "eth_getTransactionReceipt") {
+      return { status: "0x1", transactionHash: hash, blockNumber: "0x1002", logs: [log] };
+    }
+    if (method === "eth_getLogs") {
+      return params[0].topics[0] === requestLog.topics[0] ? [requestLog] : [log];
+    }
     throw new Error(method);
   } }, { retryCount: 0 });
   const client = createXingClient({ account, transport });
@@ -42,32 +54,39 @@ test("status and receipt reconcile the stored recipient and amount", async () =>
   const result = await client.waitForReceipt(requestedId, { fromBlock: 0x1000n });
   assert.equal(result.receipt.hash, hash);
   assert.equal(result.amount, 10_000n);
+  assert.equal((await client.waitForReceipt(requestedId)).receipt.block, 0x1002n);
+  assert.equal((await client.waitForReceipt(requestedId, { settlementHash: hash })).receipt.block, 0x1002n);
+  await assert.rejects(client.waitForReceipt(2n, { settlementHash: hash }), /did not match/);
+  await assert.rejects(client.waitForReceipt(requestedId, { fromBlock: 0x1005n }), /12000 blocks.*Pass requestBlock/);
 });
 
-test("preflight returns an unknown outcome when the RPC cannot simulate consecutive calls", async () => {
-  let calls = 0;
-  const transport = custom({ async request({ method }) {
-    if (method === "eth_chainId") return "0xc4";
-    if (method === "eth_getBlockByNumber") return block;
-    if (method === "eth_call") {
-      calls++;
-      return calls === 1
-        ? encodeFunctionResult({ abi: accountAbi, functionName: "agent", result: agent })
-        : encodeFunctionResult({ abi: accountAbi, functionName: "request", result: 8n });
-    }
-    throw new Error("Unsupported RPC");
-  } }, { retryCount: 0 });
-  const client = createXingClient({ account, transport });
-  const result = await client.preflight({ payee, usdt0: "0.01" });
-  assert.deepEqual(result, { id: 8n, block: 0x1004n, outcome: "unknown", source: "eth_call" });
-});
+for (const [payeeStatus, outcome] of [[0, "unlisted_payee"], [2, "outcome_unavailable"]]) {
+  test(`preflight returns ${outcome} when the RPC cannot confirm the decision`, async () => {
+    let calls = 0;
+    const transport = custom({ async request({ method }) {
+      if (method === "eth_chainId") return "0xc4";
+      if (method === "eth_getBlockByNumber") return block;
+      if (method === "eth_call") {
+        calls++;
+        if (calls === 3) return encodeFunctionResult({ abi: accountAbi, functionName: "payees", result: payeeStatus });
+        return calls === 1
+          ? encodeFunctionResult({ abi: accountAbi, functionName: "agent", result: agent })
+          : encodeFunctionResult({ abi: accountAbi, functionName: "request", result: 8n });
+      }
+      throw new Error("Unsupported RPC");
+    } }, { retryCount: 0 });
+    const client = createXingClient({ account, transport });
+    const result = await client.preflight({ payee, usdt0: "0.01" });
+    assert.deepEqual(result, { id: 8n, block: 0x1004n, outcome, source: "eth_call" });
+  });
+}
 
 test("MCP starts in read-only configuration and exposes exactly four scoped tools", async () => {
   const client = new Client({ name: "xing-smoke", version: "0.1.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: ["dist/mcp.js"],
-    env: { XING_ACCOUNT: account },
+    env: {},
   });
   try {
     await client.connect(transport);

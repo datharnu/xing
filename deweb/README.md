@@ -1,6 +1,6 @@
 # Xing on DeWEB
 
-Open `index.html` locally to preview this self-contained mainnet evidence page. Upload only `index.html` to the X Layer site container for Xing processor circuit #2. The public TapeSend inbox stays at the same address. This static edition links to the hosted console for wallet actions and processor replay.
+The DeWEB page is a self-contained mainnet replay served from the X Layer site container for Xing processor circuit #2. Use the generated replay HTML for the current candidate. `index.html` in the repository is the original static edition.
 
 Verify the uploaded file and open the activated site in TapeKit before listing it as live. A successful upload alone does not verify public access.
 
@@ -16,13 +16,9 @@ A retrospective X Layer read returned `monthlyFee() = 0` at block 77548992, imme
 
 ## Live replay edition
 
-Build the upload from the repository root:
+Read back the published edition using the verifier below. The checkout generates the extended candidate separately.
 
-```sh
-python3 -B deweb/build.py --output /tmp/xing-deweb-replay/index.html
-```
-
-The build allows only the X Layer JSON-RPC endpoint. Scripts, styles, and scenario references are embedded. The page fetches the recorded transaction receipt, identifies Xing's `Decision` and `LatchState` events, and calls the processor at the receipt block. The local build is 7,350 bytes with SHA-256 `0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a`. SiteRegistry reports one chunk for the replay edition. Its metadata hash and a fresh SHA-256 over all returned bytes both match the build. In a clean browser session on the public TapeKit site, the trust-reset transaction matched 8 of 8 evaluations, including Trust Ladder latch state from 0x02 to 0x00. The successful replay `putFile` transaction at block 77550554 contains the same container and path and the 7,350-byte payload matching the replay SHA-256. [Replay upload receipt](https://www.oklink.com/x-layer/tx/0x169c4fe90fc4c03e5b967cf9d63f0bba9fec6c67e8408f50d9d571580153d737).
+The build allows only the X Layer JSON-RPC endpoint. Scripts, styles, and scenario references are embedded. The page fetches the recorded transaction receipt, identifies Xing's `Decision` and `LatchState` events, and calls the processor at the receipt block. The published edition is 7,350 bytes with SHA-256 `0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a`. SiteRegistry reports one chunk for the replay edition. Its metadata hash and a fresh SHA-256 over all returned bytes both match the build. In a clean browser session on the public TapeKit site, the trust-reset transaction matched 8 of 8 evaluations, including Trust Ladder latch state from 0x02 to 0x00. The successful replay `putFile` transaction at block 77550554 contains the same container and path and the 7,350-byte payload matching the replay SHA-256. [Replay upload receipt](https://www.oklink.com/x-layer/tx/0x169c4fe90fc4c03e5b967cf9d63f0bba9fec6c67e8408f50d9d571580153d737).
 
 
 ### Gateway coverage
@@ -36,16 +32,24 @@ The explorer histories show the operator permissions, gas funding and refunds al
 - First operator: [gas funding](https://www.oklink.com/x-layer/tx/0xd5a07c78401bd05891000d574ee1c8a06e6b703ac7b7d6aef0dbd5865dcd4bd6), [permission](https://www.oklink.com/x-layer/tx/0x8526ca93c4829e15ceb9aec5d736f5d79f62fa90ca3ea8b7207cdf93af8febcf), [additional file call](https://www.oklink.com/x-layer/tx/0x1c6e123f335fbd6a74d8b8e608633c6deeb45b08d3d37f9513c7835caf55d955), [fallback setting](https://www.oklink.com/x-layer/tx/0x3c1e1f9d3a293e2f8fc0419ec1b5cb90a77c0028bb65b7b046a396992538b632), [gas refund](https://www.oklink.com/x-layer/tx/0x058fdc35ab97b911bc98b74cee27bf6c837d85909fb20bca2a113801e5a994d7).
 - Replay operator: [gas funding](https://www.oklink.com/x-layer/tx/0x88ed1acf3c8fd2007e36d37b2f72a4e88ff39baa2b938e807ec743db0880e20c), [permission](https://www.oklink.com/x-layer/tx/0xc18728886d96c6ed121f0ba1a357e619cbc4936dc176f907261deba1a46824d8), [gas refund](https://www.oklink.com/x-layer/tx/0x6bbd2940fef314c11d70bf1b0e8c996faaeda32a791dec12d461b0529828b76d).
 
-Reproduce the chain-to-console comparison from the repository root with Node.js 22 and Foundry on PATH:
+Reproduce the chain-to-console comparison from the repository root with Node.js 20 or later and Foundry on PATH:
 
 ```sh
 node deweb/verify-published.mjs
 ```
 
-### Unpublished replay candidate
+### Extended replay candidate
 
-`python3 -B deweb/build.py --candidate --output /tmp/xing-unpublished-candidate.html` adds the X Layer receipts for requests #8, #9 and #10 and the settlement of #10. The receipt hashes and block numbers are pinned in [candidate-transactions.json](candidate-transactions.json). The candidate is **7,903 bytes**, SHA-256 `c4985e183d4ef6eb2f401e761c5912154e58077b25d07aca3d2fc8bb28fac5cc`. These are local build measurements, separate from the published replay.
+The extended selector adds requests #7–#12, the settlements of #10 and #11, and the second account’s request #1 and settlement. Each entry specifies its receipt and block. The second account entries pin that account explicitly. [Receipt manifest](candidate-transactions.json)
 
-The on-chain registry readback was repeated for the existing edition. Its **7,350 bytes** still match SHA-256 `0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a`. Publishing and reading back the extended candidate are outside this change because they would replace published evidence.
+```sh
+python3 -B deweb/build.py --candidate --output /tmp/xing-deweb/index.html
+node deweb/verify-published.mjs --candidate /tmp/xing-deweb/index.html
+XING_DEWEB_FORK_BLOCK=77550554 node deweb/rehearse-upload.mjs /tmp/xing-deweb/index.html
+```
 
-The candidate’s four added transactions were replayed read-only against X Layer. Requests #8, #9 and #10 matched eight evaluations each, and the settlement of #10 matched 52. Those are 76 additional matches. They are not included in the published 255 count.
+The candidate matched **466 of 466 circuit evaluations across 19 scenarios** against the hosted console API. The file is **9,794 bytes**. Its SHA-256 is `920036e9e4f5186e5968ae161b5b530840663e8b2e45284e67ad9453676f9c79`. The rehearsal at the earlier publication block wrote this exact file on a disposable fork and compared the full, ABI-decoded SiteRegistry response byte for byte. The fork upload used 2,271,127 gas. Its estimate of 2,321,301 gas at the observed quote of 20,000,001 wei per gas is approximately 0.00004643 OKB. An unsigned mainnet estimate from the container owner returned 2,346,985 gas, about 0.00004694 OKB at that gas price. The previous upload operator’s mainnet estimate reverted.
+
+The public gateway still serves the nine-scenario edition, whose bytes were independently read back. After an authorized mainnet upload, run `node deweb/verify-published.mjs --published-build /tmp/xing-deweb/index.html` to compare the published bytes and replay. A fork upload does not modify the public gateway.
+
+Install the web dependencies with `npm ci --prefix web` and run `npm run test:tapesend` to check the two recorded request #11 inbox digests. The regression exercises the same digest function used by the alert API and inbox, including mutations to the payload and reference.

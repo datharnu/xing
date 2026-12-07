@@ -70,3 +70,21 @@ XLAYER_FORK_BLOCK=77598440 XLAYER_RPC_URL=https://xlayer.drpc.org \
 These hashes belong to the disposable fork. A new rehearsal uses fresh addresses and produces new hashes.
 
 [Compiled policy, owner recovery, and phone-alert verification](pilot-readiness.md)
+
+## Verify it yourself in 3 commands
+
+From the parent directory of your Xing checkout, use Node.js 20 or later and an X Layer RPC that serves historical calls.
+
+```sh
+cd xing
+node --version
+npm run replay -- 0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19
+```
+
+Each row shows the recorded input and output, plus the prior and next state where present. The last line for this receipt is `PASS 8/8 processor evaluations at block 77530299`. A different hash, an unsuccessful receipt, a mismatch, or an RPC failure returns a nonzero exit status. The CLI replays direct calls to accounts registered with the pinned Xing factory and uses the processor and circuit ID in the receipt. It compares recorded prior state with the receipt as well as re-running the computation. Different prior states can produce the same new state when a circuit resets.
+
+Set `XLAYER_RPC_URL` to use a different historical X Layer provider. With Foundry’s Anvil installed, `npm run test:replay` starts a zero-account fork and checks that changing the recorded prior state in memory is detected. It also verifies that a changed next state fails against the processor result.
+
+### Simulated stricter profile
+
+`npm run replay:counterfactual` verifies each listed historical request on X Layer, then evaluates the compiled routine-review netlist on the same recorded Anomaly Guard inputs. A review vote leaves existing hard blocks intact. The independent comparison freezes historical facts for each request, so a simulated hold leaves the next historical request's inputs and prior state as recorded. Of 13 recorded requests, only #5 changed from paid to held. Five guard votes changed from clear to review, including four requests that were already held. The run simulates request verdicts only. It produces no simulated settlement receipt or balance history. [Per-request simulation](../benchmark/counterfactual-mainnet.json)

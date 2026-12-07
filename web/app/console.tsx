@@ -6,8 +6,8 @@ import Overview from "./overview";
 import { ThemeIcon, ThemeToggle, themes, useTheme } from "./theme";
 import WalletDialog, { WalletIcon } from "./wallet-dialog";
 import { laterDemoRecords } from "../lib/demo-records";
-import { useEffect, useEffectEvent, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
+import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { BaseError, encodeFunctionData, formatEther, isAddress, isHash, keccak256, stringToHex, zeroHash, type Address, type Hex } from "viem";
 import {
   accountAbi, accountSnapshot, amount, deployment, explain, explorer, factory, factoryAbi, findRequest,
   getAddress, money, names, paymentOutcomes, payments, reader, readProof, replay, short, statuses, token,
@@ -18,7 +18,26 @@ import { discoverWallets, DISCONNECTED, WALLET_KEY, type WalletOption } from "..
 type View = "Overview" | "Requests" | "Decision log" | "Account";
 type Snapshot = Awaited<ReturnType<typeof accountSnapshot>>;
 const views: View[] = ["Overview", "Requests", "Decision log", "Account"];
-const explanation = (error: unknown) => error instanceof Error ? error.message.split("\n\n")[0] : "Something went wrong.";
+function explanation(error: unknown) {
+  const cause = error instanceof BaseError ? error.walk((item) => typeof item === "object" && item !== null && "code" in item) : error;
+  const code = typeof cause === "object" && cause !== null && "code" in cause ? String(cause.code) : "";
+  if (code === "4001") return "You declined the wallet action. Review it and try again.";
+  if (code === "-32002") return "Your wallet already has a request open. Unlock it and respond there.";
+  if (code === "4900" || code === "4901") return "Reconnect your wallet and switch to X Layer Mainnet.";
+  if (error instanceof BaseError) {
+    const message = error.shortMessage;
+    if (/insufficient funds|gas required exceeds/i.test(message)) return "This wallet needs more OKB on X Layer to pay the network fee.";
+    return "X Layer could not complete this action. Check the network and wallet, then try again.";
+  }
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
+function localizedError(t: ReturnType<typeof translator>, message: string) {
+  const submitted = /^Transaction submitted: (0x[0-9a-f]{64})\. Check its status before retrying\.$/i.exec(message);
+  if (submitted) return t("Transaction submitted: {0}. Check its status before retrying.", submitted[1]);
+  const reverted = /^Transaction reverted: (0x[0-9a-f]{64})$/i.exec(message);
+  if (reverted) return t("Transaction reverted: {0}", reverted[1]);
+  return t(message);
+}
 const addressOf = (value: string) => {
   if (!isAddress(value.trim(), { strict: false }) || getAddress(value.trim()) === zeroAddress) {
     throw new Error("Enter a valid public 0x address.");
@@ -58,11 +77,15 @@ function Panel({ title, aside, children }: { title: string; aside?: ReactNode; c
   return <section className="panel card"><div className="panel-head card-head ruled"><h2 className="h-card">{title}</h2>{aside}</div>{children}</section>;
 }
 
-function Field({ name, label, placeholder, defaultValue, numeric }: {
+function Field({ name, label, placeholder, defaultValue, numeric, help, optional }: {
   name: string; label: string; placeholder?: string; defaultValue?: string; numeric?: boolean;
+  help?: string; optional?: boolean;
 }) {
+  const hint = useId();
   return <label className="field"><span>{label}</span><input name={name} placeholder={placeholder}
-    defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off" required /></label>;
+    defaultValue={defaultValue} inputMode={numeric ? "decimal" : "text"} autoComplete="off"
+    aria-describedby={help ? hint : undefined} required={!optional} />
+    {help && <small className="muted" id={hint}>{help}</small>}</label>;
 }
 
 function latchValue(t: ReturnType<typeof translator>, slot: number, value?: Hex) {
@@ -174,7 +197,7 @@ function SettingsSection({ id, title, description, children }: {
   id: string; title: string; description: string; children: ReactNode;
 }) {
   return <section className="set-sec" aria-labelledby={id}>
-    <div className="set-intro"><h2 className="h-sec" id={id}>{title}</h2><p className="workspace-note">{description}</p></div>
+    <div className="set-intro"><h2 className="h-sec" id={id} tabIndex={-1}>{title}</h2><p className="workspace-note">{description}</p></div>
     {children}
   </section>;
 }
@@ -541,6 +564,16 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
     });
   }
 
+  function openSetting(tab: Setting, section: string) {
+    setSetting(tab);
+    navigate("Account");
+    window.requestAnimationFrame(() => {
+      const heading = document.getElementById(section);
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+    });
+  }
+
   function navigationButtons() {
     return views.map((name) => <button type="button" key={name} aria-current={view === name ? "page" : undefined}
       onClick={() => navigate(name)}>{t(name === "Account" ? "Settings" : name)}</button>);
@@ -584,7 +617,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
           <button className="primary" disabled={!!busy}>{t("Open")}</button>
         </form>
         {busy && <p className="notice" role="status">{t(busy)}…</p>}
-        {error && <p className="notice danger" role="alert">{t(error)}</p>}
+        {error && <p className="notice danger" role="alert">{localizedError(t, error)}</p>}
       </div>
     </dialog>
 
@@ -609,7 +642,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             <div className="identity-title"><h1 id="account-title">{t("Xing payments")}</h1><span>USDT0</span></div>
             <div className="identity-actions">
               {demoMode ? <a className="primary" href={`?tx=${demo.anomaly}`}><Icon name="Decision log" />{t("Replay trust reset")}</a>
-                : <button className="primary" onClick={() => setView("Account")}>
+                : <button className="primary" onClick={() => openSetting("Account", "settings-account")}>
                   <Icon name="Account" />{account ? t("Manage account") : t("Create account")}
                 </button>}
               <Link type="address" value={deployment.factory}>{t("View factory")}</Link>
@@ -660,9 +693,26 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
           </div>
         </Panel>}
         {busy && !(showRecordedEvidence && !snapshot) && <p className="notice" role="status">{t(busy)}…</p>}
-        {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{t(error)}</p>}
+        {error && !(showRecordedEvidence && !snapshot) && <p className="notice danger" role="alert">{localizedError(t, error)}</p>}
         {transaction && <p className="notice split" role="status"><strong>{t("Transaction confirmed on X Layer")}</strong> <Link type="tx" value={transaction}>{t("View transaction")}</Link></p>}
 
+        {!demoMode && (view === "Overview" || view === "Account") && (!snapshot || snapshot.count === 0n || (snapshot.count === 1n && rows.some(row => row.status === 2))) &&
+          <Panel title={t("Set up your first agent payment")}>
+            <ol className="first-payment-steps">
+              <li><button type="button" className="secondary" disabled={!!busy}
+                onClick={() => wallet ? openSetting("Account", "settings-account") : setWalletMenu(true)}>
+                {account ? t("Manage account") : wallet ? t("Create Xing account") : t("Connect wallet")}</button>
+                <p>{t("Connect the owner wallet, then create an account with a separate request-only agent address. Set the automatic limit to 0 for manual approval.")}</p></li>
+              <li><button type="button" className="secondary" onClick={() => openSetting("Funds", "settings-funds")}>{t("Funds")}</button>
+                <p>{t("Deposit a small test amount of USDT0. The owner and agent both need OKB for network fees.")}</p></li>
+              <li><button type="button" className="secondary" onClick={() => openSetting("Payee book", "settings-payees")}>{t("Payee book")}</button>
+                <p>{t("Save the intended recipient before you send a request. Check the address against your invoice records.")}</p></li>
+              <li><button type="button" className="secondary" onClick={() => openSetting("Agent", "settings-agent")}>{t("Agent")}</button>
+                <p>{t("Keep the Xing account open. Switch to its agent wallet, then submit the saved recipient and amount for screening.")}</p></li>
+              <li><button type="button" className="secondary" onClick={() => navigate("Requests")}>{t("Requests")}</button>
+                <p>{t("Switch back to the owner wallet. Review the recipient and amount, approve or reject, then inspect the receipt.")}</p></li>
+            </ol>
+          </Panel>}
         {view === "Overview" && (snapshot && account ? <>
           <Overview balance={snapshot.balance} count={snapshot.count} daily={snapshot.limits[1]} spentToday={snapshot.spentToday}
             perPayment={snapshot.limits[0]} automatic={snapshot.limits[2]} requests={rows} isLatestPage={cursor === snapshot.count}
@@ -737,7 +787,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
                     const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: confirm, args: [selected.id] }));
                     await openAccount(account);
                     if (confirm === "settle") { setProof(await readProof(hash)); setView("Decision log"); }
-                  })}>{t("Confirm")}</button><button className="quiet" onClick={() => setConfirm(undefined)}>{t("Cancel")}</button></div></div>}
+                  })}>{busy === "Confirm in wallet" ? t("Waiting for wallet or X Layer…") : t("Confirm")}</button><button className="quiet" disabled={!!busy} onClick={() => setConfirm(undefined)}>{t("Cancel")}</button></div></div>}
                 {!requestProof && <p className="muted">{t("Open the original screening receipt to see the rules and plain-language reason for this request.")}</p>}
                 <div className="actions"><button className="secondary" disabled={!!busy}
                   onClick={() => void run("Finding request receipt", () => findDecision(selected, searchBlock))}>{searchBlock !== undefined ? t("Search earlier blocks") : t("View screening reason and evidence")}</button></div>
@@ -800,14 +850,14 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
                     })}>{snapshot.frozen ? t("Unfreeze account") : t("Freeze account")}</button>}</div>
                 </SettingsRow>
               </div> : demoMode ? <div className="set-card workspace-note">{t("Open the mainnet demo to load its account details.")}</div>
-                : <form className="set-card" onSubmit={(event) => submit(event, "Create account in wallet", create)}>
-                  <Field name="agent" label={t("Request-only agent address")} placeholder="0x…" />
-                  <div className="field-grid"><Field name="deposit" label={t("Initial deposit (USDT0)")} defaultValue="0" numeric />
-                    <Field name="single" label={t("Per-payment limit (USDT0)")} defaultValue="1" numeric />
-                    <Field name="daily" label={t("Daily limit (USDT0)")} defaultValue="5" numeric />
-                    <Field name="autoPay" label={t("Automatic limit (USDT0)")} defaultValue="0" numeric /></div>
+                : <form className="set-card" aria-busy={busy === "Create account in wallet"} onSubmit={(event) => submit(event, "Create account in wallet", create)}>
+                  <Field name="agent" label={t("Request-only agent address")} placeholder="0x…" help={t("Use the public address of a separate wallet that will submit requests.")} />
+                  <div className="field-grid"><Field name="deposit" label={t("Initial deposit (USDT0)")} defaultValue="0" numeric help={t("Leave at 0 to fund the account later from Funds.")} />
+                    <Field name="single" label={t("Per-payment limit (USDT0)")} defaultValue="1" numeric help={t("The most the account can pay for one request.")} />
+                    <Field name="daily" label={t("Daily limit (USDT0)")} defaultValue="5" numeric help={t("The most the account can spend in a UTC day.")} />
+                    <Field name="autoPay" label={t("Automatic limit (USDT0)")} defaultValue="0" numeric help={t("Start at 0 so an owner reviews the first payment.")} /></div>
               <p className="workspace-note">{t("The contract fixes these limits at creation. A nonzero deposit may require a separate token approval.")}{" "}{t("Set the automatic limit to 0 to start with owner approval.")}</p>
-                  <button className="primary" disabled={!wallet || !!busy}>{t("Create Xing account")}</button>
+                  <button className="primary" disabled={!wallet || !!busy}>{busy === "Create account in wallet" ? t("Waiting for wallet or X Layer…") : t("Create Xing account")}</button>
                 </form>}
             </SettingsSection>
 
@@ -824,7 +874,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               <SettingsRow title={t("Account balance")} description={t("USDT0 held by the Xing contract.")}><span className="mono">{snapshot ? money(snapshot.balance) : "—"} USDT0</span></SettingsRow>
               <SettingsRow title={t("Daily limit")}><span className="mono">{snapshot ? money(snapshot.limits[1]) : "—"} USDT0</span></SettingsRow>
             </div>
-            {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm USDT0 transfer in wallet", async (form) => {
+            {account && isOwner ? <form className="set-card" aria-busy={busy === "Confirm USDT0 transfer in wallet"} onSubmit={(event) => submit(event, "Confirm USDT0 transfer in wallet", async (form) => {
               const value = amount(String(form.get("amount")));
               if (value === 0n) throw new Error("Enter an amount above zero.");
               const withdraw = form.get("direction") === "withdraw";
@@ -836,12 +886,12 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             })}><h3 className="h-card">{t("Move funds")}</h3><div className="field-grid"><label className="field"><span>{t("Action")}</span>
                 <select name="direction"><option value="deposit">{t("Deposit to Xing")}</option><option value="withdraw">{t("Withdraw to owner")}</option></select></label>
               <Field name="amount" label={t("Amount (USDT0)")} numeric /></div><p className="workspace-note">{t("A deposit adds to your Xing balance for future payments. A withdrawal returns funds to the owner wallet.")}{" "}{t("Review the token amount and destination in your wallet.")}</p>
-              <button className="primary" disabled={!!busy}>{t("Continue in wallet")}</button></form>
+              <button className="primary" disabled={!!busy}>{busy === "Confirm USDT0 transfer in wallet" ? t("Waiting for wallet or X Layer…") : t("Continue in wallet")}</button></form>
               : <p className="workspace-note">{demoMode ? t("This demo is read-only.") : t("Connect the account owner to move funds.")}</p>}
           </SettingsSection>}
 
           {setting === "Payee book" && <SettingsSection id="settings-payees" title={t("Payee book")} description={t("Set recipient status and the amounts used to screen future requests.")}>
-            {account && isOwner ? <form className="set-card" onSubmit={(event) => submit(event, "Confirm payee update in wallet", async (form) => {
+            {account && isOwner ? <form className="set-card" aria-busy={busy === "Confirm payee update in wallet"} onSubmit={(event) => submit(event, "Confirm payee update in wallet", async (form) => {
               const payee = addressOf(String(form.get("payee")));
               const status = Number(form.get("status"));
               const risk = status === 2 ? [amount(String(form.get("typical"))), amount(String(form.get("cap")))] as const : undefined;
@@ -852,7 +902,7 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
               <div className="field-grid"><Field name="typical" label={t("Typical amount (USDT0)")} defaultValue="0" numeric />
                 <Field name="cap" label={t("Trust cap (USDT0)")} defaultValue="0" numeric /></div>
               <small className="muted">{t("Use the wallet that should receive the payment. The typical amount is its usual payment size. A trust cap of 0 disables automatic payments based on earned trust.")}{" "}{t("Saving a payee asks for a second confirmation to set its risk limits.")}</small>
-              <button className="primary" disabled={!!busy}>{t("Update payee")}</button></form>
+              <button className="primary" disabled={!!busy}>{busy === "Confirm payee update in wallet" ? t("Waiting for wallet or X Layer…") : t("Update payee")}</button></form>
               : <div className="set-card workspace-note">{t("Only the account owner can update the payee book.")}</div>}
           </SettingsSection>}
 
@@ -881,16 +931,24 @@ export default function Console({ demo, initialMode, recordedEvidence }: {
             <div className="set-card set-rows"><SettingsRow title={t("Request-only address")}>
               {snapshot ? <Link type="address" value={snapshot.agent} /> : <span className="muted">{t("No account selected")}</span>}
             </SettingsRow></div>
-            {account && isAgent && <form className="set-card" onSubmit={(event) => submit(event, "Confirm agent request in wallet", async (form) => {
+            {account && isAgent && <form className="set-card" aria-busy={busy === "Confirm agent request in wallet"} onSubmit={(event) => submit(event, "Confirm agent request in wallet", async (form) => {
               const recipient = addressOf(String(form.get("recipient")));
-              const reference = String(form.get("reference"));
+              const reference = String(form.get("reference") ?? "").trim();
+              const value = amount(String(form.get("amount")));
+              if (value === 0n) throw new Error("Enter an amount above zero.");
               const hash = await send(account, encodeFunctionData({ abi: accountAbi, functionName: "request",
-                args: [recipient, amount(String(form.get("amount"))), reference ? keccak256(stringToHex(reference)) : zeroHash, zeroHash] }));
+                args: [recipient, value, reference ? keccak256(stringToHex(reference)) : zeroHash, zeroHash] }));
               await openAccount(account); setProof(await readProof(hash)); setView("Decision log");
             })}><h3 className="h-card">{t("Submit a request")}</h3><Field name="recipient" label={t("Recipient address")} placeholder="0x…" />
-              <Field name="amount" label={t("Amount (USDT0)")} numeric /><Field name="reference" label={t("Invoice reference (hashed on submission)")} />
+              <Field name="amount" label={t("Amount (USDT0)")} numeric /><Field name="reference" label={t("Invoice reference (hashed on submission)")} help={t("Optional. Use a reference you can match to your records.")} optional />
                 <p className="workspace-note">{t("Use the same recipient address saved in the Payee book. If screening sends the request to review, switch to the owner wallet and open Requests.")}</p>
-                <button className="primary" disabled={!!busy}>{t("Submit for screening")}</button></form>}
+                <button className="primary" disabled={!!busy}>{busy === "Confirm agent request in wallet" ? t("Waiting for wallet or X Layer…") : t("Submit for screening")}</button></form>}
+            {account && !isAgent && <div className="set-card">
+              <p className="workspace-note">{t("Switch to the request-only wallet shown above to send a payment request.")}</p>
+              <button type="button" className="secondary" disabled={!!busy} onClick={() => wallet
+                ? void run("Switching wallet account", switchWalletAccount) : setWalletMenu(true)}>
+                {wallet ? t("Switch account") : t("Connect wallet")}</button>
+            </div>}
           </SettingsSection>}
         </div>}
         <footer className="footer"><span>{t("Xing on X Layer")}</span><Link type="address" value={deployment.registry}>{t("Circuit registry")}</Link></footer>

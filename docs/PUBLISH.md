@@ -1,6 +1,6 @@
 # Package release checklist
 
-Version `0.1.0` of both packages is public on npm. The registry checksums matched the tested tarballs, and a clean public install passed the live read-only smoke test. The official MCP Registry lists `io.github.datharnu/xing@0.1.0` as active. [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu/xing) [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
+Version `0.1.0` of both packages is public on npm. The registry checksums matched the tested tarballs, and a clean public install passed the live read-only smoke test. The official MCP Registry lists `io.github.datharnu/xing@0.1.0` as active. [Registry record](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu/xing) [Xing SDK on npm](https://registry.npmjs.org/xing-sdk/0.1.0) · [Xing MCP on npm](https://registry.npmjs.org/xing-mcp/0.1.0)
 
 ## Verified public install
 

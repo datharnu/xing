@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 
@@ -9,12 +10,24 @@ const registry = '0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6';
 const container = '0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed';
 const expectedHash = '0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a';
 const args = [registry, 'read(address,string)(bytes)', container, 'index.html'];
-const hex = execFileSync(process.env.CAST_BIN || 'cast',
-  ['call', ...args, '--rpc-url', rpc], { encoding: 'utf8' }).trim();
-assert.match(hex, /^0x[0-9a-f]+$/i);
-const html = Buffer.from(hex.slice(2), 'hex');
-assert.equal(html.length, 7350);
-assert.equal(createHash('sha256').update(html).digest('hex'), expectedHash);
+const [mode, file, extra] = process.argv.slice(2);
+assert.ok(!extra && (!mode || (["--candidate", "--published-build"].includes(mode) && file)),
+  "Usage: node deweb/verify-published.mjs [--candidate <html> | --published-build <html>]");
+let html;
+if (mode === "--candidate") {
+  html = readFileSync(file);
+} else {
+  const hex = execFileSync(process.env.CAST_BIN || 'cast',
+    ['call', ...args, '--rpc-url', rpc], { encoding: 'utf8' }).trim();
+  assert.match(hex, /^0x[0-9a-f]+$/i);
+  html = Buffer.from(hex.slice(2), 'hex');
+  if (mode === "--published-build") {
+    assert.deepEqual(html, readFileSync(file), "Published SiteRegistry bytes differ from the local build");
+  } else {
+    assert.equal(html.length, 7350);
+    assert.equal(createHash('sha256').update(html).digest('hex'), expectedHash);
+  }
+}
 const scripts = [...html.toString('utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length, 1);
 
@@ -40,7 +53,7 @@ const context = vm.createContext({
 });
 vm.runInContext(scripts[0][1], context);
 const scenarios = vm.runInContext('scenarios', context);
-assert.equal(Object.keys(scenarios).length, 9);
+if (!mode) assert.equal(Object.keys(scenarios).length, 9);
 let total = 0;
 for (const [name, scenario] of Object.entries(scenarios)) {
   const response = await fetch(consoleOrigin + '/api/decisions/' + scenario.hash, {
@@ -50,7 +63,7 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   const proof = await response.json();
   assert.equal(proof.hash, scenario.hash, name);
   assert.equal(BigInt(proof.block), BigInt(scenario.block), name);
-  assert.equal(proof.account.toLowerCase(), vm.runInContext('account', context).toLowerCase(), name);
+  assert.equal(proof.account.toLowerCase(), (scenario.account ?? vm.runInContext('account', context)).toLowerCase(), name);
   selector.value = name;
   await replay();
   assert.equal(rows.length, proof.decisions.length, name + ': ' + status.textContent);
@@ -67,5 +80,6 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   console.log(name + ': ' + rows.length + '/' + rows.length + ' match · ' + scenario.hash);
   total += rows.length;
 }
-assert.equal(total, 255);
-console.log('Verified 255/255 evaluations across 9 published scenarios against the hosted console API.');
+if (!mode) assert.equal(total, 255);
+console.log(`Verified ${total}/${total} evaluations across ${Object.keys(scenarios).length} ${mode === "--candidate" ? "local candidate" : "published"} scenarios against the hosted console API.`);
+console.log("SHA-256 " + createHash("sha256").update(html).digest("hex"));

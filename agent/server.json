@@ -11,7 +11,7 @@
     "version": "0.1.0",
     "transport": { "type": "stdio" },
     "environmentVariables": [
-      { "name": "XING_ACCOUNT", "description": "Public Xing account address", "isRequired": true },
+      { "name": "XING_ACCOUNT", "description": "Public Xing account address. Defaults to the read-only demo. Required when signing" },
       { "name": "XLAYER_RPC_URL", "description": "Optional X Layer RPC URL", "isSecret": true },
       { "name": "XING_AGENT_KEYSTORE", "description": "Optional local Foundry agent keystore name" },
       { "name": "XING_AGENT_PASSWORD_FILE", "description": "Path to the protected local keystore password file", "isSecret": true }

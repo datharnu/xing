@@ -1,0 +1,162 @@
+{
+  "scope": "Simulated independent request verdicts at recorded state. No state or balance changes carried forward.",
+  "profile": "review-routine",
+  "cases": [
+    {
+      "name": "request:unknown",
+      "hash": "0x3a29dff052fc5fae0c185651de1ae651c238663b99e9e177d369abec8ff00fcf",
+      "block": 77529777,
+      "request": 1,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:trust-first",
+      "hash": "0xb796b9277328959aefd1d83482211926c7217fc7ee17c4746f85246d2b18087e",
+      "block": 77529840,
+      "request": 2,
+      "input": 1,
+      "recorded_guard": 0,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:trust-second",
+      "hash": "0x632be652166d1d5f81a1372531f0d8752e2ea0228a1919908b51c59f9294fd1b",
+      "block": 77529880,
+      "request": 3,
+      "input": 1,
+      "recorded_guard": 0,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:anomaly",
+      "hash": "0xc75ecf7e5ea52f0f002a9ae21b544c553662fc33f18c77b8316429ba34cc2a19",
+      "block": 77530299,
+      "request": 4,
+      "input": 3,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:mandate-auto",
+      "hash": "0x7a365daa51257acfa9d6555ea37310843d50b79a297de5a01cc07e918b91313d",
+      "block": 77530334,
+      "request": 5,
+      "input": 1,
+      "recorded_guard": 0,
+      "recorded_verdict": "paid",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": true
+    },
+    {
+      "name": "request:mandate-over-cap",
+      "hash": "0x2faf61b6513f8e10d8697be474b5bf66cd50586b182a7edd1e356cd430a30d23",
+      "block": 77530351,
+      "request": 6,
+      "input": 1,
+      "recorded_guard": 0,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:pending-7",
+      "hash": "0xb601f0ed59f642dfdbad3d12a25550e056a6c6d31445deef6aa9bcea0037bb44",
+      "block": 77563234,
+      "request": 7,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:hard-limit-8",
+      "hash": "0x85ad71c61e97501a2616c911fa3ca4af5c9dd1efd7d4508b33bd153af1b3d85a",
+      "block": 77568975,
+      "request": 8,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "blocked",
+      "simulated_guard": 2,
+      "simulated_verdict": "blocked",
+      "changed": false
+    },
+    {
+      "name": "request:pending-9",
+      "hash": "0xd415c5569062950a991c17ad08eb33145d7fff741e4e60d2e2103f80cede2b14",
+      "block": 77573365,
+      "request": 9,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:separate-recipient-10",
+      "hash": "0x620879f285d850e3444a28b70df45ec1bfce1ddcc4165a532ea29dc6c2ac4686",
+      "block": 77598418,
+      "request": 10,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:owner-review-11",
+      "hash": "0x8db0ae527fd614d4f42080ab44228523f41f9070a0a21440ceb51ac385b1e5dc",
+      "block": 77708570,
+      "request": 11,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:fee-test-12",
+      "hash": "0x7c32d84597328b6bfddebb7921e24a3d0b5525c811cd357d84ebd6f780ab7efc",
+      "block": 77761486,
+      "request": 12,
+      "input": 6,
+      "recorded_guard": 2,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    },
+    {
+      "name": "request:second-account-1",
+      "hash": "0xf9f30bc19d63ad9faf4229798814c5d4af631f39cce3e29249fe467ad5a7465d",
+      "block": 77757355,
+      "request": 1,
+      "input": 1,
+      "recorded_guard": 0,
+      "recorded_verdict": "held",
+      "simulated_guard": 2,
+      "simulated_verdict": "held",
+      "changed": false
+    }
+  ]
+}

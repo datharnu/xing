@@ -4,11 +4,11 @@ Xing uses TapeOut for payment decisions, TapeSend for alerts, and DeWEB plus Tap
 
 ## FabX
 
-FabX documents circuit design tasks, reference vectors, on-chain tapeout, and circuit trading. Obtaining an independently authored payment-policy circuit would benefit Xing. A mining task or market listing alone does not establish that the circuit understands a Xing slot or can preserve its spend limits. The evaluated external deployment below shows why a compatibility check is required before adoption. [FabX documentation](https://fabx.tech/en/about#netlist-encoding)
+FabX documents circuit design tasks, reference vectors, on-chain tapeout, and circuit trading. Obtaining an independently authored payment-policy circuit would benefit Xing. An adapter would need a candidate processor address, circuit ID, pinned netlist hash, matching input and output widths, and a truth table or state transition proof with Xing’s input meanings. FabX verification checks a design against its task reference. A passing mining vector or market sale supplies no such proof for Xing. I did not find a listed circuit with the candidate data and compatible payment semantics. The evaluated external deployment below shows why a compatibility check is required before adoption. [FabX documentation](https://fabx.tech/en/about)
 
 ## TapeCode
 
-TapeCode offers an app builder and on-chain publishing flow. Xing already publishes the 7,350-byte replay document through the DeWEB registry and verifies its bytes and recorded decisions. A second publication surface does not remove a payment or replay step from that workflow. There is no verified TapeCode integration in the current product. [TapeCode product page](https://tapecode.ai/) · [Existing DeWEB publication](../deweb/README.md#live-replay-edition)
+TapeCode offers an app builder and on-chain publishing flow. Xing already publishes the 7,350-byte replay document through the DeWEB registry and verifies its bytes and recorded decisions. To verify a TapeCode adapter, Xing would need a documented way to import the reviewed HTML bytes, select the existing X Layer container and path, and return a transaction from which the same bytes could be read back. The public product page did not expose a documented import or existing-container publication interface. Xing uses the direct SiteRegistry write and read-back path for this artifact. [TapeCode product page](https://tapecode.ai/) · [Existing DeWEB publication](../deweb/README.md#live-replay-edition)
 
 ## Checked third-party circuit
 

@@ -2,6 +2,11 @@
   "name": "xing",
   "private": true,
   "scripts": {
-    "bench": "python3 -B benchmark/reproduce.py"
+    "bench": "python3 -B benchmark/reproduce.py",
+    "replay": "node scripts/replay.mjs",
+    "test:replay": "node --test test/XingReplayFork.test.mjs",
+    "bench:invoice": "python3 -B benchmark/invoice_depth.py",
+    "replay:counterfactual": "python3 -B scripts/counterfactual.py",
+    "test:tapesend": "node --test test/TapeSendDigest.test.mjs"
   }
 }

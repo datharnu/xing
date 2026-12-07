@@ -135,3 +135,25 @@ Both simplified policies apply a hard cap of 10 synthetic units and reject dupli
 | Earned trust | 3 | 1 |
 
 Static does better on the disguised bad invoice that matches the historical amount but exceeds the static threshold. Static also passes an unfamiliar small routine payment that earned trust holds. Earned trust passes the trusted larger routine request that static holds. Both catch the over-cap request and duplicate. These cases illustrate a distinct set of policy tradeoffs.
+
+## Invoice approval on a fork
+
+Run `npm run bench:invoice` with Foundry, Solidity 0.8.28 and an X Layer historical RPC. The comparison uses X Layer block 77598440, published TapeOut code, test balances, and actual Xing account requests and settlements. It publishes the experimental netlist only inside the fork. A test-only processor adapter supplies the fourth bit from a synthetic invoice approval fixture. The current mainnet account accepts the original three inputs for the guard.
+
+The two hosting cases have the same recipient setup, amount and typical amount. The deployed guard paid both. The candidate paid the approved hosting bill and held the fake invoice. The extra input indicates that an independent, unused approval matches the invoice reference, recipient and amount. The NAND netlist preserves existing hard blocks, and missing approval sends a previously clear request to review. The compiler checks all 16 inputs and the fork verifies all 16 at the published processor before running the comparison.
+
+We fixed the [15 cases and split](../benchmark/invoice-depth-cases.csv) before implementing the candidate. The runner verifies the exact fixture hash and keeps calibration and held-out counts separate. These are team-authored cases. The adapter consumes a fixture flag, and the comparison does not establish that a real AP system can provide a trustworthy signal. A production implementation would need to bind that signal to the account, chain and invoice details, enforce expiry, and spend the approval atomically so it cannot authorize another payment. An attacker who controls the approval source may create a matching record.
+
+- Calibration, three cases. The baseline caught 0 of 1 unsafe cases, and the candidate caught 1 of 1. Honest holds rose from 0 of 2 to 1 of 2. The candidate held the otherwise routine bandwidth bill whose approval was missing.
+- Held-out, 12 cases. The baseline caught 4 of 9 unsafe cases, and the candidate caught 8 of 9. Honest holds rose from 1 of 3 to 2 of 3. The added hold represents an unavailable AP record. Neither guard blocked an honest request. The remaining paid case had an exact approval from a compromised source.
+- The held-out duplicate and burst cases began the final request at tier 3 because the setup itself made qualifying automatic payments. Other farming cases began at tier 2 after two owner-approved seeds.
+
+### Trust farming observations
+
+- Quiet in-range request. Baseline paid, tier 2 → 3. With the invoice approval check, it held, tier 2 → 0.
+- Above the trust cap. Baseline held, tier 2 → 2. With a missing approval, the candidate held and reset trust, tier 2 → 0.
+- Amount anomaly. Both held and reset trust, tier 2 → 0.
+- Recent duplicate. Both blocked and reset trust, tier 3 → 0.
+- Request burst. Both blocked and reset trust, tier 3 → 0.
+
+[Per-case verdicts, balances checked on the fork, and truth table](../benchmark/invoice-depth-results.json)

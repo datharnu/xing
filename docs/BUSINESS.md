@@ -37,7 +37,7 @@ The agent pays the gas for its request transactions. Owner transactions have the
 
 ## Pilot targets
 
-These dates are targets. Both npm packages and the official MCP Registry listing are already public. [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
+These dates are targets. Both npm packages and the official MCP Registry listing are already public. [Xing SDK on npm](https://registry.npmjs.org/xing-sdk/0.1.0) · [Xing MCP on npm](https://registry.npmjs.org/xing-mcp/0.1.0) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.datharnu%2Fxing)
 
 - **10 January 2027.** Aim for 10 outside owners and three pilot teams.
 - **16 February 2027.** Aim for 25 cumulative outside owners and 500 cumulative screened pilot requests. Target a testnet fee-module trial with a verifiable owner opt-in and debit.
@@ -77,4 +77,4 @@ Request Finance covers the broader accounts-payable workflow. Xing focuses on ag
 
 ## Go-to-market
 
-We plan to share the wallet-free demo in X Layer and TapeOut developer communities and use the published SDK and MCP server to reach agent builders. Agent builders can run `npm install xing-sdk@0.1.0 xing-mcp@0.1.0`. [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
+We plan to share the wallet-free demo in X Layer and TapeOut developer communities and use the published SDK and MCP server to reach agent builders. Agent builders can run `npm install xing-sdk@0.1.0 xing-mcp@0.1.0`. [Xing SDK on npm](https://registry.npmjs.org/xing-sdk/0.1.0) · [Xing MCP on npm](https://registry.npmjs.org/xing-mcp/0.1.0)

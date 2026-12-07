@@ -9,6 +9,7 @@ import { createXingClient, type XingSigner } from "./sdk.js";
 
 const exec = promisify(execFile);
 const rpcUrl = process.env.XLAYER_RPC_URL ?? "https://rpc.xlayer.tech";
+const demoAccount = "0xc4caddfec442d6de398e54edebd43c22cef02a5b";
 const keystore = process.env.XING_AGENT_KEYSTORE;
 const passwordFile = process.env.XING_AGENT_PASSWORD_FILE;
 
@@ -51,17 +52,20 @@ async function tool(action: () => Promise<unknown>) {
   try { return response(await action()); }
   catch (error) {
     const failure = error as { code?: string | number; shortMessage?: string; message?: string };
-    const info = typeof failure.code === "number"
+    let cause: unknown = error;
+    while (cause instanceof Error && cause.name !== "XingRpcError") cause = cause.cause;
+    const info = cause instanceof Error ? cause.message : (typeof failure.code === "number"
       ? "The local signer or RPC command failed. Check the keystore and transaction activity before retrying."
-      : failure.shortMessage ?? failure.message ?? "Xing operation failed";
+      : failure.shortMessage ?? failure.message ?? "Xing operation failed");
     return { ...response({ error: info.split("\n")[0] }), isError: true };
   }
 }
 
 async function main() {
-  if (!process.env.XING_ACCOUNT) throw new Error("Set XING_ACCOUNT to a deployed Xing account");
+  const account = process.env.XING_ACCOUNT;
+  if (!account && (keystore || passwordFile)) throw new Error("Set XING_ACCOUNT explicitly to enable signing");
   const signer = await localAgentSigner();
-  const client = createXingClient({ account: process.env.XING_ACCOUNT, rpcUrl, signer });
+  const client = createXingClient({ account: account ?? demoAccount, rpcUrl, signer });
   const server = new McpServer({ name: "xing", version: "0.1.0" });
   server.registerTool("xing_request", {
     description: "Submit a payment request using the configured request-only agent. Costs OKB gas and may trigger owner-authorized auto-pay. Use only when the user authorizes submission.",
@@ -70,7 +74,7 @@ async function main() {
   }, (input) => tool(() => client.request(input)));
 
   server.registerTool("xing_preflight", {
-    description: "Simulate the actual request without sending a transaction. Outcome is unknown when the RPC only returns the provisional request ID.",
+    description: "Simulate without sending a transaction. Outcomes: blocked (rules stop it), pending (owner review), settled (automatic payment), expired (review window elapsed in simulation), unlisted_payee (payee book has no configured entry and the RPC cannot confirm the decision), outcome_unavailable (RPC cannot confirm the decision for a listed payee).",
     inputSchema: payment,
     annotations: { readOnlyHint: true },
   }, (input) => tool(() => client.preflight(input)));
@@ -82,11 +86,11 @@ async function main() {
   }, ({ id }) => tool(() => client.getStatus(BigInt(id))));
 
   server.registerTool("xing_receipt", {
-    description: "Wait for a matching settlement receipt or a terminal request state. Pass the block returned by xing_request.",
-    inputSchema: { id: digits, requestBlock: digits, timeoutMs: z.number().int().min(1).max(180_000).optional() },
+    description: "Wait for a matching settlement receipt or a terminal request state. Omit requestBlock to look up the request event. Searches are limited to 12000 blocks from the current head. Pass settlementHash to verify a known settlement transaction directly, including older settlements.",
+    inputSchema: { id: digits, requestBlock: digits.optional(), settlementHash: hashInput.optional(), timeoutMs: z.number().int().min(1).max(180_000).optional() },
     annotations: { readOnlyHint: true },
-  }, ({ id, requestBlock, timeoutMs }, { signal }) =>
-    tool(() => client.waitForReceipt(BigInt(id), { fromBlock: BigInt(requestBlock), timeoutMs, signal })));
+  }, ({ id, requestBlock, settlementHash, timeoutMs }, { signal }) =>
+    tool(() => client.waitForReceipt(BigInt(id), { fromBlock: requestBlock === undefined ? undefined : BigInt(requestBlock), settlementHash: settlementHash && isHash(settlementHash) ? settlementHash : undefined, timeoutMs, signal })));
 
   await server.connect(new StdioServerTransport());
 }

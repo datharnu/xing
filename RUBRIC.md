@@ -4,6 +4,13 @@ Audit snapshot: 5 December 2026, release `0f916fb`. Scores are my assessment out
 
 The scores below describe the audit snapshot. Later evidence includes the [live model review and separate MCP fork run](demos/invoice-review.md), the [64-case benchmark](docs/BENCHMARK.md#contract-backed-comparison), and the [prepaid fee fork rehearsal](docs/screening-fee.md).
 
+## Depth-pass evidence
+
+- Product value and readiness. [Monthly cost and payment-risk example](docs/worked-example.md) and [first-payment user-test script](docs/outside-users.md). The cost model is illustrative and the log contains no new participant reports.
+- Innovation. [CLI replay and simulated stricter profile](docs/VERIFY.md#verify-it-yourself-in-3-commands), [held-out fork benchmark and trust traces](docs/BENCHMARK.md#invoice-approval-on-a-fork).
+- Ecosystem. [Extended DeWEB fork upload and exact read-back](deweb/README.md#extended-replay-candidate), [FabX and TapeCode integration requirements](docs/ecosystem-fit.md).
+- Submission. [Narration draft](docs/demo-script.md) and [form answers](docs/submission-form-answers.md).
+
 ## 1. User Value and Commercial Potential · 2.5 / 5
 
 **Evidence.** The target is small operations or procurement teams already paying vendors in stablecoins. Xing combines bounded automation, an exception queue, and replayable receipts. The public SDK and MCP packages give agent builders a distribution path. Visa, BILL, and Billtrust reported a live agent invoice payment pilot. In AFP’s 2026 survey, 76% of responding organizations reported attempted or actual payments fraud in 2025. These establish industry context. The Xing team reports that one of about five companies contacted expressed interest. [Business case](docs/BUSINESS.md) · [Distribution](docs/BUSINESS.md#go-to-market) · [Visa pilot](https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-bill-billtrust-launch-pilot.html) · [AFP survey](https://www.financialprofessionals.org/training-resources/resources/survey-research-economic-data/Details/payments-fraud)

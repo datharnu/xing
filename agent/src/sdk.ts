@@ -1,5 +1,5 @@
 import {
-  createPublicClient, decodeEventLog, defineChain, encodeFunctionData, getAddress, http, isAddress,
+  HttpRequestError, TimeoutError, createPublicClient, decodeEventLog, defineChain, encodeFunctionData, getAddress, http, isAddress,
   isHash, parseAbi, parseAbiItem, parseUnits, zeroAddress, zeroHash,
   type Address, type Chain, type Hex, type Transport,
 } from "viem";
@@ -10,12 +10,45 @@ export const xLayer: Chain & { id: 196 } = defineChain({
 });
 export const accountAbi = parseAbi([
   "function agent() view returns (address)",
+  "function payees(address payee) view returns (uint8)",
   "function request(address payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash) returns (uint256)",
   "function payments(uint256 id) view returns (address payee, uint256 amount, uint256 expiresAt, uint8 status)",
   "event Requested(uint256 indexed id, address indexed payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash)",
 ]);
+const requestedEvent = parseAbiItem("event Requested(uint256 indexed id, address indexed payee, uint256 amount, bytes32 invoiceRef, bytes32 memoHash)");
 const receiptEvent = parseAbiItem("event Receipt(uint256 indexed id, address indexed payee, uint256 amount)");
 const states = ["missing", "blocked", "pending", "settled", "rejected", "expired"] as const;
+
+const receiptLookback = 12_000n;
+const logBatchSize = 500n;
+const receiptRangeError = "Receipt searches are limited to 12000 blocks from the current head. Pass requestBlock (SDK: fromBlock) within that range and at or before settlement. For older settlements, pass settlementHash to verify the recorded transaction directly.";
+
+class XingRpcError extends Error {
+  override name = "XingRpcError";
+}
+
+function rpcTransport(url: string): Transport {
+  const transport = http(url, { timeout: 12_000, retryCount: 1 });
+  return (options) => {
+    const connection = transport(options);
+    return {
+      ...connection,
+      async request(args) {
+        try {
+          return await connection.request(args);
+        } catch (error) {
+          if (!(error instanceof HttpRequestError || error instanceof TimeoutError)) throw error;
+          const endpoint = new URL(url);
+          const displayUrl = endpoint.origin + (endpoint.pathname !== "/" ? "/…" : "");
+          const cause = error.cause as { code?: string; cause?: { code?: string } } | undefined;
+          const reason = error instanceof TimeoutError ? "request timed out"
+            : error.status ? `HTTP ${error.status}` : cause?.cause?.code ?? cause?.code ?? error.shortMessage;
+          throw new XingRpcError(`X Layer RPC ${displayUrl} failed (${reason}). Check the connection or set XLAYER_RPC_URL to a reachable X Layer RPC (SDK: rpcUrl).`);
+        }
+      },
+    };
+  };
+}
 
 export type XingSigner = { address: Address; send: (transaction: { to: Address; data: Hex; chainId: 196 }) => Promise<Hex> };
 export type PaymentRequest = { payee: string; usdt0: string; invoiceRef?: string; memoHash?: string };
@@ -52,7 +85,7 @@ export function createXingClient(config: {
 }) {
   const account = validAddress(config.account);
   const client = createPublicClient({
-    chain: xLayer, transport: config.transport ?? http(config.rpcUrl, { timeout: 12_000, retryCount: 1 }),
+    chain: xLayer, transport: config.transport ?? rpcTransport(config.rpcUrl ?? xLayer.rpcUrls.default.http[0]),
   });
 
   async function checkChain() {
@@ -100,13 +133,20 @@ export function createXingClient(config: {
       if (submission.status === "success" && submission.result === id && payment.status === "success") {
         const [payee, amount, expiry, status] = payment.result;
         if (payee === args[0] && amount === args[1]) {
-          return { id, block: block.number, outcome: paymentStatus(status, expiry, simulated.timestamp), source: "eth_simulateV1" as const };
+          const outcome = paymentStatus(status, expiry, simulated.timestamp);
+          if (outcome === "blocked" || outcome === "pending" || outcome === "settled" || outcome === "expired") {
+            return { id, block: block.number, outcome, source: "eth_simulateV1" as const };
+          }
         }
       }
     } catch {
       // Standard eth_call only exposes the provisional request ID.
     }
-    return { id, block: block.number, outcome: "unknown" as const, source: "eth_call" as const };
+    const payeeStatus = await client.readContract({
+      address: account, abi: accountAbi, functionName: "payees", args: [args[0]], blockNumber: block.number,
+    });
+    const outcome = payeeStatus === 0 ? "unlisted_payee" : "outcome_unavailable";
+    return { id, block: block.number, outcome, source: "eth_call" as const };
   }
 
   async function request(input: PaymentRequest) {
@@ -143,22 +183,58 @@ export function createXingClient(config: {
     return { id: event.id, hash: receipt.transactionHash, block: receipt.blockNumber };
   }
 
-  async function waitForReceipt(id: bigint, options: { fromBlock: bigint; timeoutMs?: number; signal?: AbortSignal }) {
+  async function waitForReceipt(id: bigint, options: { fromBlock?: bigint; settlementHash?: Hex; timeoutMs?: number; signal?: AbortSignal } = {}) {
     const timeout = options.timeoutMs ?? 60_000;
+    let fromBlock = options.fromBlock;
     if (!Number.isInteger(timeout) || timeout < 1 || timeout > 180_000) throw new Error("Timeout must be 1–180000 ms");
-    if (options.fromBlock < 0n) throw new Error("Start block must be nonnegative");
+    if (fromBlock !== undefined && fromBlock < 0n) throw new Error("Start block must be nonnegative");
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
       options.signal?.throwIfAborted();
       const payment = await getStatus(id);
-      if (payment.status === "settled") {
-        if (options.fromBlock > payment.block || payment.block - options.fromBlock > 12_000n) {
-          throw new Error("Use the request block or a start block within 12000 blocks of the current head");
+      if (options.settlementHash) {
+        if (payment.status !== "settled") throw new Error("The request is not settled");
+        const transaction = await client.getTransactionReceipt({ hash: options.settlementHash });
+        const events = transaction.logs.flatMap((log) => {
+          if (log.address.toLowerCase() !== account.toLowerCase()) return [];
+          try {
+            const event = decodeEventLog({ abi: [receiptEvent], topics: log.topics, data: log.data });
+            return event.args.id === id ? [event.args] : [];
+          } catch {
+            return [];
+          }
+        });
+        const [event] = events;
+        if (transaction.status !== "success" || events.length !== 1
+            || event.payee !== payment.payee || event.amount !== payment.amount) {
+          throw new Error("Settlement transaction did not match the stored payment");
         }
-        for (let end = payment.block; end >= options.fromBlock;) {
+        return { ...payment, receipt: { hash: transaction.transactionHash, block: transaction.blockNumber } };
+      }
+      if (payment.status === "settled") {
+        const earliest = payment.block > receiptLookback ? payment.block - receiptLookback : 0n;
+        if (fromBlock === undefined) {
+          for (let end = payment.block; end >= earliest;) {
+            options.signal?.throwIfAborted();
+            if (Date.now() >= deadline) return { id, status: "timeout" as const, receipt: null };
+            const start = end - earliest >= logBatchSize ? end - logBatchSize + 1n : earliest;
+            const [requested] = await client.getLogs({
+              address: account, event: requestedEvent, args: { id }, fromBlock: start, toBlock: end, strict: true,
+            });
+            if (requested?.blockNumber != null) {
+              fromBlock = requested.blockNumber;
+              break;
+            }
+            end = start - 1n;
+          }
+        }
+        if (fromBlock === undefined || fromBlock > payment.block || fromBlock < earliest) {
+          throw new Error(receiptRangeError);
+        }
+        for (let end = payment.block; end >= fromBlock;) {
           options.signal?.throwIfAborted();
           if (Date.now() >= deadline) return { id, status: "timeout" as const, receipt: null };
-          const start = end + 1n - options.fromBlock > 500n ? end - 499n : options.fromBlock;
+          const start = end - fromBlock >= logBatchSize ? end - logBatchSize + 1n : fromBlock;
           const logs = await client.getLogs({ address: account, event: receiptEvent, args: { id }, fromBlock: start, toBlock: end, strict: true });
           const [event] = logs;
           if (event) {

@@ -24,7 +24,7 @@ Upload [Xing logo](evidence/xing-logo-256.png). PNG, 256 × 256 pixels, under 10
 
 ## Project X Account · Required
 
-[Confirmed public project X URL or @handle]
+https://x.com/xing8097
 
 ## Team contact email address · Required
 

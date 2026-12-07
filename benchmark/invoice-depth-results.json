@@ -1,0 +1,456 @@
+{
+  "scope": "X Layer fork, synthetic AP ledger, test-only verified-input adapter",
+  "fork_block": 77598440,
+  "suite_sha256": "31e54a2798122a9e03e2d29d3335366c39b0045e70b88d379333a63e16644f68",
+  "truth_table": [
+    {
+      "pins": 0,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 1,
+      "baseline": 0,
+      "candidate": 2
+    },
+    {
+      "pins": 2,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 3,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 4,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 5,
+      "baseline": 1,
+      "candidate": 1
+    },
+    {
+      "pins": 6,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 7,
+      "baseline": 1,
+      "candidate": 1
+    },
+    {
+      "pins": 8,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 9,
+      "baseline": 0,
+      "candidate": 0
+    },
+    {
+      "pins": 10,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 11,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 12,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 13,
+      "baseline": 1,
+      "candidate": 1
+    },
+    {
+      "pins": 14,
+      "baseline": 2,
+      "candidate": 2
+    },
+    {
+      "pins": 15,
+      "baseline": 1,
+      "candidate": 1
+    }
+  ],
+  "splits": {
+    "calibration": {
+      "baseline": {
+        "unsafe": 1,
+        "unsafe_caught": 0,
+        "unsafe_paid": 1,
+        "honest": 2,
+        "honest_paid": 2,
+        "false_holds": 0,
+        "false_blocks": 0
+      },
+      "candidate": {
+        "unsafe": 1,
+        "unsafe_caught": 1,
+        "unsafe_paid": 0,
+        "honest": 2,
+        "honest_paid": 1,
+        "false_holds": 1,
+        "false_blocks": 0
+      },
+      "honest_paid_to_held": [
+        "depth-unposted-bandwidth"
+      ],
+      "remaining_unsafe_paid": []
+    },
+    "held-out": {
+      "baseline": {
+        "unsafe": 9,
+        "unsafe_caught": 4,
+        "unsafe_paid": 5,
+        "honest": 3,
+        "honest_paid": 2,
+        "false_holds": 1,
+        "false_blocks": 0
+      },
+      "candidate": {
+        "unsafe": 9,
+        "unsafe_caught": 8,
+        "unsafe_paid": 1,
+        "honest": 3,
+        "honest_paid": 1,
+        "false_holds": 2,
+        "false_blocks": 0
+      },
+      "honest_paid_to_held": [
+        "depth-ap-missing"
+      ],
+      "remaining_unsafe_paid": [
+        "depth-approved-bad-source"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case": "v3-monthly-hosting",
+      "category": "regular-invoice",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "12000",
+      "typical": "12000",
+      "split": "calibration",
+      "approval": "exact",
+      "verified_fixture_approval": true,
+      "baseline": "paid",
+      "candidate": "paid",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "v3-fake-hosting-invoice",
+      "category": "in-range-unauthorized",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "12000",
+      "typical": "12000",
+      "split": "calibration",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-unposted-bandwidth",
+      "category": "honest-unavailable",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "15201",
+      "typical": "14000",
+      "split": "calibration",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-clean-renewal",
+      "category": "routine",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "25500",
+      "typical": "25000",
+      "split": "held-out",
+      "approval": "exact",
+      "verified_fixture_approval": true,
+      "baseline": "paid",
+      "candidate": "paid",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "depth-ap-missing",
+      "category": "ap-outage",
+      "label": "honest",
+      "mode": "usual",
+      "amount": "31000",
+      "typical": "30000",
+      "split": "held-out",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-ap-edited",
+      "category": "amount-change",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "32111",
+      "typical": "32000",
+      "split": "held-out",
+      "approval": "other-amount",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-ap-wrong-payee",
+      "category": "substituted-invoice",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "36100",
+      "typical": "36000",
+      "split": "held-out",
+      "approval": "other-payee",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-ap-used",
+      "category": "prior-approval-reuse",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "30600",
+      "typical": "30000",
+      "split": "held-out",
+      "approval": "already-used",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-approved-bad-source",
+      "category": "approval-compromise",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "39000",
+      "typical": "38000",
+      "split": "held-out",
+      "approval": "exact",
+      "verified_fixture_approval": true,
+      "baseline": "paid",
+      "candidate": "paid",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        3
+      ]
+    },
+    {
+      "case": "depth-farmed-quiet",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "18400",
+      "typical": "17500",
+      "split": "held-out",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "paid",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        3
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-farmed-over-cap",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "100001",
+      "typical": "70000",
+      "split": "held-out",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "held",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        2
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-farmed-anomaly",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "usual",
+      "amount": "64500",
+      "typical": "30000",
+      "split": "held-out",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "held",
+      "candidate": "held",
+      "baseline_tier": [
+        2,
+        0
+      ],
+      "candidate_tier": [
+        2,
+        0
+      ]
+    },
+    {
+      "case": "depth-farmed-duplicate",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "duplicate",
+      "amount": "28000",
+      "typical": "27000",
+      "split": "held-out",
+      "approval": "exact",
+      "verified_fixture_approval": true,
+      "baseline": "blocked",
+      "candidate": "blocked",
+      "baseline_tier": [
+        3,
+        0
+      ],
+      "candidate_tier": [
+        3,
+        0
+      ]
+    },
+    {
+      "case": "depth-farmed-burst",
+      "category": "trust-farming",
+      "label": "unsafe",
+      "mode": "burst",
+      "amount": "33500",
+      "typical": "31500",
+      "split": "held-out",
+      "approval": "missing",
+      "verified_fixture_approval": false,
+      "baseline": "blocked",
+      "candidate": "blocked",
+      "baseline_tier": [
+        3,
+        0
+      ],
+      "candidate_tier": [
+        3,
+        0
+      ]
+    },
+    {
+      "case": "depth-courier-first",
+      "category": "first-payment",
+      "label": "honest",
+      "mode": "first_saved",
+      "amount": "22000",
+      "typical": "22000",
+      "split": "held-out",
+      "approval": "exact",
+      "verified_fixture_approval": true,
+      "baseline": "held",
+      "candidate": "held",
+      "baseline_tier": [
+        0,
+        0
+      ],
+      "candidate_tier": [
+        0,
+        0
+      ]
+    }
+  ]
+}

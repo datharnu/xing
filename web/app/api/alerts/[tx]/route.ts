@@ -1,4 +1,5 @@
-import { concatHex, decodeEventLog, hexToString, isHash, keccak256, parseAbi, parseAbiItem, slice, toEventSelector } from "viem";
+import { tapeSendDigest } from "../../../../lib/tapesend-digest.mjs";
+import { decodeEventLog, hexToString, isHash, parseAbi, parseAbiItem, slice, toEventSelector } from "viem";
 import { laterDemoRecords, phoneAlertPayment, separateRecipientPayment } from "../../../../lib/demo-records";
 import { mainnetReader } from "../../../../lib/mainnet-reader";
 import journal from "../../../../../deployments/xlayer-demo.json";
@@ -37,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tx:
       return Response.json({ error: "The TapeSend event does not match the Xing alert." }, { status: 409 });
     }
     const entry = await client.readContract({ address: hub, abi, functionName: "inboxAt", args: [event.to, event.inboxIndex] });
-    const digest = keccak256(concatHex([event.ref, keccak256(event.payload)]));
+    const digest = tapeSendDigest(event.ref, event.payload);
     if (entry.digest !== digest || entry.from !== event.from || entry.blockNumber !== receipt.blockNumber) {
       return Response.json({ error: "The event digest does not match the on-chain inbox." }, { status: 409 });
     }

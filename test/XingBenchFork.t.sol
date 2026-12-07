@@ -40,6 +40,43 @@ interface BenchBEM {
     function transfer(address recipient, uint256 amount) external returns (bool);
 }
 
+// The fork fixture supplies a pre-verified invoice bit. Production needs an
+// authoritative commitment and atomic consumption inside its request boundary.
+contract BenchInvoiceProcessor is ITapeOut {
+    ITapeOut private immutable processor;
+    uint256 private immutable candidate;
+    address private immutable fixture = msg.sender;
+    bool private approved = true;
+
+    constructor(ITapeOut published, uint256 id) {
+        processor = published;
+        candidate = id;
+    }
+
+    function setApproved(bool value) external {
+        require(msg.sender == fixture, "benchmark fixture only");
+        approved = value;
+    }
+
+    function circuitInfo(uint256 id) external view returns (uint32, uint32, uint32, uint32) {
+        (, uint32 outputs, uint32 state, uint32 gates) = processor.circuitInfo(id);
+        return (3, outputs, state, gates);
+    }
+
+    function netlist(uint256 id) external view returns (bytes memory) {
+        return processor.netlist(id);
+    }
+
+    function eval(uint256 id, bytes calldata inputs) external view returns (bytes memory) {
+        require(id == candidate && inputs.length == 1, "unexpected fixture call");
+        return processor.eval(id, abi.encodePacked(uint8(inputs[0]) | (approved ? uint8(8) : uint8(0))));
+    }
+
+    function step(uint256, bytes calldata, bytes calldata) external pure returns (bytes memory, bytes memory) {
+        revert("invoice guard is combinational");
+    }
+}
+
 contract XingBenchForkTest {
     BenchVm private constant vm = BenchVm(address(uint160(uint256(keccak256("hevm cheat code")))));
     address private constant CONSOLE = 0x000000000000000000636F6e736F6c652e6c6f67;
@@ -71,6 +108,36 @@ contract XingBenchForkTest {
     }
 
     CircuitRegistry private benchmarkRegistry = REGISTRY;
+    BenchInvoiceProcessor private invoiceProcessor;
+    bool private traceInvoiceCases;
+    bool[] private approvals;
+
+    function testInvoiceApprovalComparisonOnFork() external {
+        string memory enabled = vm.envOr("XING_BENCH_INVOICE_DEPTH", "0");
+        if (keccak256(bytes(enabled)) != keccak256("1")) {
+            vm.skip(true);
+            return;
+        }
+        vm.createSelectFork(vm.envOr("XING_BENCH_RPC", ""), 77598440);
+        require(block.chainid == 196, "expected X Layer fork");
+        Scenario[] memory scenarios = abi.decode(vm.envBytes("XING_BENCH_CASES"), (Scenario[]));
+        approvals = abi.decode(vm.envBytes("XING_BENCH_APPROVALS"), (bool[]));
+        require(approvals.length == scenarios.length, "fixture lengths differ");
+        (bytes memory netlist, uint256 nandCount, uint8[] memory verdicts) =
+            abi.decode(vm.envBytes("XING_BENCH_INVOICE_PROFILE"), (bytes, uint256, uint8[]));
+        uint256 start = block.timestamp;
+        traceInvoiceCases = true;
+        runSuite(scenarios, start, 0, false, true, 0);
+
+        CircuitRegistry.Circuit[9] memory entries = checkedEntries();
+        ITapeOut processor = entries[5].processor;
+        require(verdicts.length == 16, "incomplete invoice truth table");
+        entries[5] = publishNetlist(processor, netlist, nandCount, 4, verdicts);
+        invoiceProcessor = new BenchInvoiceProcessor(processor, entries[5].id);
+        entries[5].processor = ITapeOut(address(invoiceProcessor));
+        benchmarkRegistry = new CircuitRegistry(entries);
+        runSuite(scenarios, start, 1, false, true, 0);
+    }
 
     function testXingBenchAgainstPublishedProcessor() external {
         string memory rpc = vm.envOr("XING_BENCH_RPC", string(""));
@@ -116,29 +183,37 @@ contract XingBenchForkTest {
     }
 
     function publish(ITapeOut processor, Profile memory profile) private returns (CircuitRegistry.Circuit memory) {
+        uint8[] memory verdicts = new uint8[](8);
+        for (uint256 index; index < 8; ++index) verdicts[index] = profile.verdicts[index];
+        return publishNetlist(processor, profile.netlist, profile.nandCount, 3, verdicts);
+    }
+
+    function publishNetlist(
+        ITapeOut processor, bytes memory netlist, uint256 nandCount, uint32 width, uint8[] memory verdicts
+    ) private returns (CircuitRegistry.Circuit memory) {
         uint256 fee = TRANSISTORS.protocolFee();
         vm.prank(BEM_HOLDER);
         require(BEM.transfer(PUBLISHER, fee), "fork mint fee funding failed");
         vm.prank(PUBLISHER);
         require(BEM.approve(address(TRANSISTORS), fee), "mint allowance failed");
         vm.prank(PUBLISHER);
-        TRANSISTORS.mint(0, profile.nandCount);
+        TRANSISTORS.mint(0, nandCount);
         uint256 publicationFee = BenchPublisher(address(processor)).TAPEOUT_FEE();
         vm.deal(PUBLISHER, publicationFee);
         vm.recordLogs();
         vm.prank(PUBLISHER);
-        BenchPublisher(address(processor)).tapeout{value: publicationFee}(profile.netlist, 3, 2);
+        BenchPublisher(address(processor)).tapeout{value: publicationFee}(netlist, width, 2);
         BenchVm.Log[] memory logs = vm.getRecordedLogs();
         bytes32 topic = keccak256("TapedOut(uint256,address,uint32,uint32)");
         for (uint256 index; index < logs.length; ++index) {
             if (logs[index].emitter == address(processor) && logs[index].topics.length > 1
                 && logs[index].topics[0] == topic) {
                 uint256 id = uint256(logs[index].topics[1]);
-                bytes32 digest = keccak256(profile.netlist);
+                bytes32 digest = keccak256(netlist);
                 require(keccak256(processor.netlist(id)) == digest, "compiled netlist publication mismatch");
-                for (uint8 pins; pins < 8; ++pins) {
+                for (uint8 pins; pins < verdicts.length; ++pins) {
                     bytes memory verdict = processor.eval(id, abi.encodePacked(pins));
-                    require(verdict.length == 1 && uint8(verdict[0]) == profile.verdicts[pins],
+                    require(verdict.length == 1 && uint8(verdict[0]) == verdicts[pins],
                             "compiled profile truth table mismatch");
                 }
                 return CircuitRegistry.Circuit(processor, id, digest, PUBLISHER);
@@ -156,15 +231,19 @@ contract XingBenchForkTest {
             uint256 snapshot = isolate ? vm.snapshotState() : 0;
             uint256 caseTime = start + index * 1 days;
             vm.warp(caseTime);
-            uint8 outcome = runCase(scenarios[index], caseTime, reviewRoutine, trustCapPercent);
+            bool approved = address(invoiceProcessor) == address(0) || approvals[index];
+            (uint8 outcome, uint8 beforeTier, uint8 afterTier) =
+                runCase(scenarios[index], caseTime, reviewRoutine, trustCapPercent, approved);
             if (isolate) require(vm.revertToStateAndDelete(snapshot), "case snapshot failed");
+            if (traceInvoiceCases) emitProfile("xing-tier", profile, index, beforeTier * 10 + afterTier);
             if (profile == 0) emitResult(index, outcome);
             else emitProfile("xing-profile", profile, index, outcome);
         }
     }
 
-    function runCase(Scenario memory item, uint256 caseTime, bool reviewRoutine, uint256 trustCapPercent)
-        private returns (uint8)
+    function runCase(
+        Scenario memory item, uint256 caseTime, bool reviewRoutine, uint256 trustCapPercent, bool approved
+    ) private returns (uint8, uint8, uint8)
     {
         uint256 trustCap = trustCapPercent == 0 ? 100_000 : item.typical * trustCapPercent / 100;
         if (trustCap > 100_000) trustCap = 100_000;
@@ -184,8 +263,10 @@ contract XingBenchForkTest {
             for (uint256 i; i < 3; ++i) request(account, SAVED, item.typical + i);
         }
         address recipient = item.mode == 1 ? OTHER : SAVED;
+        uint8 beforeTier = account.trustTier(recipient);
+        if (address(invoiceProcessor) != address(0)) invoiceProcessor.setApproved(approved);
         (, XingAccount.Status status) = screen(account, token, recipient, item.amount);
-        return uint8(status);
+        return (uint8(status), beforeTier, account.trustTier(recipient));
     }
 
     function measureTrustHistory(uint256 start) private {

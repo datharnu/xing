@@ -42,7 +42,7 @@ Run `npm install xing-sdk@0.1.0 xing-mcp@0.1.0` with Node.js 20 or later. A stdi
 
 ## Target users and how to reach them
 
-We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and one expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and install the SDK and MCP server from npm. [Early demand](BUSINESS.md#early-demand) · [Builder quickstart](agent-integration.md#60-second-quickstart) · [Xing SDK on npm](https://www.npmjs.com/package/xing-sdk/v/0.1.0) · [Xing MCP on npm](https://www.npmjs.com/package/xing-mcp/v/0.1.0)
+We’re starting with operations and procurement teams already paying vendors in stablecoins. We contacted approximately five companies, and one expressed interest in trying Xing after launch. Pilot participation and willingness to pay remain unverified. Agent builders can try the wallet-free demo and install the SDK and MCP server from npm. [Early demand](BUSINESS.md#early-demand) · [Builder quickstart](agent-integration.md#60-second-quickstart) · [Xing SDK on npm](https://registry.npmjs.org/xing-sdk/0.1.0) · [Xing MCP on npm](https://registry.npmjs.org/xing-mcp/0.1.0)
 
 ## Revenue model (proposed)
 

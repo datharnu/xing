@@ -79,6 +79,8 @@ No current profile wins on all four measures. Routine review caught all nine req
 
 On 20 new team-authored cases written before tuning, caps of 125%, 150%, and 175% of the usual amount caught **9, 8, and 7 of 10** unsafe requests, respectively, up from **6 of 10** for the reference. They added **4, 3, and 2** honest holds. All three still paid a fake hosting invoice that shared the legitimate invoice’s screening inputs. [New cases, misses, and review costs](docs/BENCHMARK.md#middle-profiles-on-20-new-cases)
 
+A separate fork-only invoice approval experiment distinguished that hosting pair. On 12 held-out cases it caught 8 of 9 unsafe requests, up from 4 of 9, and added one honest hold. The remaining miss carried a matching approval from the compromised approval source in the fixture. [Invoice approval and Trust Ladder observations](docs/BENCHMARK.md#invoice-approval-on-a-fork)
+
 Xing’s payment contracts, nine TapeOut circuits, agent tools, TapeSend relay and DeWEB replay were built during the X Layer TapeOut Accelerate event. [First commit, 3 December 2026](https://github.com/datharnu/xing/commit/e8ea2d27da6bbd4aa358c801e54511991e045248)
 
 **Mobile and languages** · The website is available in English and Simplified Chinese. On a physical phone, the console replayed all eight evaluations for the held invoice. [English walkthrough](https://xing-psi-blond.vercel.app/app?demo=1) · [中文演示](https://xing-psi-blond.vercel.app/zh-CN/app?demo=1) · [Phone evidence](docs/evidence/phone-replay.jpg)
@@ -152,7 +154,7 @@ The proposed prices are **free for individuals**, **$29/month for teams**, and *
 
 ### Why users pay and keep using it
 
-- **Reduce avoidable payment losses.** The value of preventing misdirected or inflated payments depends on invoice size and how often owners catch exceptions. [Worked example](docs/BUSINESS.md#proposed-pricing-example)
+- **Reduce avoidable payment losses.** The value of preventing misdirected or inflated payments depends on invoice size and how often owners catch exceptions. [Worked example](docs/worked-example.md)
 - **The account gets more useful over time.** Payee history, trust tiers and mandates build up in the account, so owners can approve more routine payments automatically and review only unusual ones.
 - **There is a record you can check.** Finance and audit teams can inspect the on-chain receipts and replay recorded circuit decisions at their original blocks.
 
