@@ -8,7 +8,7 @@ const rpc = 'https://rpc.xlayer.tech';
 const consoleOrigin = 'https://xing-psi-blond.vercel.app';
 const registry = '0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6';
 const container = '0x5902e8e9ca83f7cff3b03ab30e2d3900ecaa06ed';
-const expectedHash = '0ee6a562e6b1770add7132916c910306e2a164fcf1b29d0b57f0cdaf386f961a';
+const expectedHash = '920036e9e4f5186e5968ae161b5b530840663e8b2e45284e67ad9453676f9c79';
 const args = [registry, 'read(address,string)(bytes)', container, 'index.html'];
 const [mode, file, extra] = process.argv.slice(2);
 assert.ok(!extra && (!mode || (["--candidate", "--published-build"].includes(mode) && file)),
@@ -24,7 +24,7 @@ if (mode === "--candidate") {
   if (mode === "--published-build") {
     assert.deepEqual(html, readFileSync(file), "Published SiteRegistry bytes differ from the local build");
   } else {
-    assert.equal(html.length, 7350);
+    assert.equal(html.length, 9794);
     assert.equal(createHash('sha256').update(html).digest('hex'), expectedHash);
   }
 }
@@ -53,7 +53,7 @@ const context = vm.createContext({
 });
 vm.runInContext(scripts[0][1], context);
 const scenarios = vm.runInContext('scenarios', context);
-if (!mode) assert.equal(Object.keys(scenarios).length, 9);
+if (!mode) assert.equal(Object.keys(scenarios).length, 19);
 let total = 0;
 for (const [name, scenario] of Object.entries(scenarios)) {
   const response = await fetch(consoleOrigin + '/api/decisions/' + scenario.hash, {
@@ -80,6 +80,6 @@ for (const [name, scenario] of Object.entries(scenarios)) {
   console.log(name + ': ' + rows.length + '/' + rows.length + ' match · ' + scenario.hash);
   total += rows.length;
 }
-if (!mode) assert.equal(total, 255);
+if (!mode) assert.equal(total, 466);
 console.log(`Verified ${total}/${total} evaluations across ${Object.keys(scenarios).length} ${mode === "--candidate" ? "local candidate" : "published"} scenarios against the hosted console API.`);
 console.log("SHA-256 " + createHash("sha256").update(html).digest("hex"));

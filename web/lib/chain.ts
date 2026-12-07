@@ -7,6 +7,7 @@ import manifest from "../../deployments/xlayer.json";
 
 export const deployment = manifest.steps.verifiedDeployment;
 export const factory = getAddress(deployment.factory);
+export const factories = [factory, getAddress("0x25FD79bed82b6F020B6e512339215e40a8dd1CBf")] as const;
 export const token = getAddress(manifest.token);
 export const explorer = "https://www.oklink.com/x-layer";
 export const xLayer = defineChain({
@@ -115,6 +116,23 @@ export async function write(address: Address, data: Hex, signer: Address, provid
   return hash;
 }
 
+async function isRegisteredAccount(
+  client: Pick<typeof reader, "readContract">,
+  owner: Address,
+  account: Address,
+) {
+  const target = getAddress(account);
+  for (const candidate of factories) {
+    try {
+      const registered = await client.readContract({ address: candidate, abi: factoryAbi, functionName: "accounts", args: [owner] });
+      if (getAddress(registered) === target) return true;
+    } catch {
+      // Secondary factory did not exist at earlier blocks; try next factory.
+    }
+  }
+  return false;
+}
+
 export async function accountSnapshot(address: Address, client = reader) {
   const [owner, agent, frozen, limits, count, balance, block] = await Promise.all([
     client.readContract({ address, abi: accountAbi, functionName: "owner" }),
@@ -126,10 +144,10 @@ export async function accountSnapshot(address: Address, client = reader) {
     client.getBlock({ blockTag: "latest" }),
   ]);
   const [registered, spentToday] = await Promise.all([
-    client.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] }),
+    isRegisteredAccount(client, owner, address),
     client.readContract({ address, abi: accountAbi, functionName: "dailySpend", args: [block.timestamp / 86400n], blockNumber: block.number }),
   ]);
-  if (getAddress(registered) !== getAddress(address)) throw new Error("This address is not registered with the Xing factory.");
+  if (!registered) throw new Error("This address is not registered with the Xing factory.");
   return { owner, agent, frozen, limits, count, balance, spentToday, block: block.number, now: block.timestamp };
 }
 
@@ -153,8 +171,7 @@ export async function readProof(hash: Hex, client: Pick<typeof reader, "getTrans
   const receipt = await client.getTransactionReceipt({ hash });
   const proof = decodeProof(receipt, "rpc");
   const owner = await client.readContract({ address: proof.account, abi: accountAbi, functionName: "owner" });
-  const registered = await client.readContract({ address: factory, abi: factoryAbi, functionName: "accounts", args: [owner] });
-  if (getAddress(registered) !== getAddress(proof.account)) throw new Error("This address is not registered with the Xing factory.");
+  if (!await isRegisteredAccount(client, owner, proof.account)) throw new Error("This address is not registered with the Xing factory.");
   if (proof.terminal.length) {
     proof.terminalPayments = await Promise.all(proof.terminal.map(async ({ id }) => {
       const [payee, amount] = await client.readContract({

@@ -4,6 +4,7 @@ import { pathToFileURL } from "node:url";
 import { decisions, matches, word } from "../deweb/replay-core.mjs";
 
 const { factory } = JSON.parse(readFileSync(new URL("../deployments/xlayer.json", import.meta.url))).steps.verifiedDeployment;
+const factories = [factory, "0x25FD79bed82b6F020B6e512339215e40a8dd1CBf"];
 const names = ["Payee Book", "Spend Window", "Duplicate Guard", "Mandate Check", "Match Verifier",
   "Anomaly Guard", "Velocity Guard", "Trust Ladder", "Panic Latch"];
 
@@ -47,8 +48,16 @@ export async function readRecorded(hash, rpc) {
   const block = receipt.blockNumber;
   const owner = await rpc("eth_call", [{ to: account, data: "0x8da5cb5b" }, block]);
   if (!/^0x0{24}[0-9a-f]{40}$/i.test(owner)) throw new Error("Could not verify the account owner.");
-  const registered = await rpc("eth_call", [{ to: factory, data: "0x5e5c06e2" + word(owner) }, block]);
-  if (registered?.toLowerCase() !== "0x" + word(account)) throw new Error("The account was not registered with the published Xing factory.");
+  const expected = "0x" + word(account);
+  let matchedFactory = false;
+  for (const candidate of factories) {
+    const registered = await rpc("eth_call", [{ to: candidate, data: "0x5e5c06e2" + word(owner) }, block]).catch(() => null);
+    if (registered?.toLowerCase() === expected) {
+      matchedFactory = true;
+      break;
+    }
+  }
+  if (!matchedFactory) throw new Error("The account was not registered with a published Xing factory.");
   return { receipt, account, block, checks };
 }
 
